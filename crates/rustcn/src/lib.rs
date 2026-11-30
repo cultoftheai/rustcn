@@ -10,11 +10,13 @@ mod macros;
 mod accordion;
 mod alert;
 mod alert_dialog;
+mod assets;
 mod badge;
 mod button;
 mod card;
 mod checkbox;
 mod dialog;
+mod icon;
 mod input;
 mod label;
 mod progress;
@@ -25,11 +27,13 @@ mod theme;
 pub use accordion::{Accordion, AccordionItem};
 pub use alert::{Alert, AlertVariant};
 pub use alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
+pub use assets::Assets;
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonSize, ButtonVariant};
 pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};
 pub use checkbox::Checkbox;
 pub use dialog::Dialog;
+pub use icon::{Icon, IconName};
 pub use input::{Input, InputEvent, InputState};
 pub use label::Label;
 pub use progress::Progress;
@@ -45,8 +49,8 @@ pub mod prelude {
         Accordion, AccordionItem, ActiveTheme, Alert, AlertDialog, AlertDialogMedia,
         AlertDialogSize, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant,
         Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Dialog,
-        Input, InputEvent, InputState, Label, Progress, Separator, SeparatorOrientation, Switch,
-        Theme, ThemeMode,
+        Icon, IconName, Input, InputEvent, InputState, Label, Progress, Separator,
+        SeparatorOrientation, Switch, Theme, ThemeMode,
     };
 }
 

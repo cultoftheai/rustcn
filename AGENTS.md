@@ -111,7 +111,7 @@ versions.
    Skip these sections:
    - `## Installation`.
    - `## RTL`.
-   - Sections that need something rustcn does not have yet (icons, sizes or slots that
+   - Sections that need something rustcn does not have yet (sizes or slots that
      do not exist, other components that are not ported). Never fake a feature.
 
 5. **Register the page** in `SOURCES` in `examples/demo/src/pages.rs`, and update the array

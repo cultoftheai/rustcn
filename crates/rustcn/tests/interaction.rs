@@ -12,7 +12,7 @@ use gpui::{
 };
 use rustcn::{
     Accordion, AccordionItem, Alert, AlertDialog, AlertDialogMedia, AlertDialogSize, Button,
-    Checkbox, Dialog, Input, InputEvent, InputState,
+    Checkbox, Dialog, Icon, IconName, Input, InputEvent, InputState,
 };
 
 type Log<T> = Rc<RefCell<Vec<T>>>;
@@ -555,4 +555,12 @@ fn small_alert_dialog_footer_splits_two_columns(cx: &mut TestAppContext) {
     });
     let action = cx.debug_bounds("action").expect("action was not rendered");
     assert_eq!(action.size.width, px(140.));
+}
+
+#[gpui::test]
+fn icon_is_16px_unless_sized(cx: &mut TestAppContext) {
+    let default = measure(cx, || Icon::new(IconName::Info).into_any_element());
+    let sized = measure(cx, || Icon::new(IconName::Info).size_6().into_any_element());
+    assert_eq!(default, size(px(16.), px(16.)));
+    assert_eq!(sized, size(px(24.), px(24.)));
 }

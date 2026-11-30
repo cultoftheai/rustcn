@@ -83,7 +83,6 @@ Put every item from step 4 in exactly one of two lists:
 
 - **Cases**: what rustcn will support.
 - **Out of scope**: what it will not support, with one reason from this list:
-  - "rustcn has no icons" (lucide icons, `svg` selectors)
   - "Skipped by AGENTS.md" (the Installation and RTL sections, RTL examples)
   - "Needs <Component>, which is not ported (#<issue>)"
   - "Animations are not ported" (`animate-*`, `transition-*`, `duration-*`)

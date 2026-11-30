@@ -50,7 +50,7 @@ impl Render for AlertDialogDestructive {
                     open={self.open}
                     size={AlertDialogSize::Small}
                     media=<AlertDialogMedia bg={media_bg}>
-                        {svg().path("icons/trash.svg").size_6().text_color(theme.destructive)}
+                        {svg().path("icons/trash-2.svg").size_6().text_color(theme.destructive)}
                     </AlertDialogMedia>
                     title="Delete chat?"
                     description={styled_description}

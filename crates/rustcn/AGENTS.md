@@ -19,8 +19,9 @@ component. To document the component in the demo app, follow the root `AGENTS.md
    | Controlled on/off state (`checked` + `on_change`) | `src/checkbox.rs`, `src/switch.rs` |
    | Text editing, focus, keyboard actions | `src/input.rs` (`InputState` entity) |
    | Overlay above the page, backdrop | `src/dialog.rs` |
+   | An icon (`<ChevronDownIcon />`) | `src/icon.rs`, see "Icons" below |
 
-3. Never fake a feature. If a case needs something rustcn does not have (icons, animations,
+3. Never fake a feature. If a case needs something rustcn does not have (animations,
    a component that is not ported), leave it out and list it as out of scope.
 4. Keep the public API of existing components. You can add methods. Rename or remove a
    method only when the spec marks it as a breaking change.
@@ -93,11 +94,28 @@ class strings in `component.tsx`. A `data-[slot=x]` selector styles the part `x`
 | `ring-3 ring-ring/50` | `.shadow(vec![BoxShadow { color: theme.ring.opacity(0.5), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(3.) }])` |
 | `dark:...` that is not a token | `if theme.mode() == ThemeMode::Dark` |
 
-Out of scope unless the spec says otherwise: icons and `svg` selectors, `focus-visible`
+Out of scope unless the spec says otherwise: `focus-visible`
 rings on elements that cannot take focus, `animate-*`, `transition-*` and `duration-*`,
 `after:` and `before:` pseudo-elements, `role`, RTL, `text-balance` and `text-pretty`. The
 `aria-*` and `data-*` attributes are web only, but the styles they turn on are states
 (`aria-invalid:border-destructive` becomes an `invalid(bool)` setter).
+
+## Icons
+
+rustcn ships lucide icons, the icon set of shadcn/ui. `Icon::new(IconName::ChevronDown)`
+renders one at 16px (`size-4`) in the text color of its parent, like lucide's
+`currentColor`. Style it like any element: `.size_6()`, `.text_color(theme.muted_foreground)`.
+The SVG files are in `assets/icons/` and `rustcn::Assets` serves them; the app registers it
+with `Application::new().with_assets(rustcn::Assets)`.
+
+- An icon inside a component (the accordion chevron) is an `Icon` the component renders.
+- An icon the user passes (`<InfoIcon />` as a child of `<Alert>`, styled by
+  `has-[>svg]:...` and `*:[svg]:...`) is a slot: `icon(impl IntoElement)`.
+- To add an icon, copy `<name>.svg` unchanged from
+  `https://unpkg.com/lucide-static@latest/icons/` to `assets/icons/` and add
+  `PascalName => "<name>"` to the `icons!` list in `src/icon.rs`, in alphabetical order. Use
+  the lucide file name, not the lucide-react alias: `CheckCircle2Icon` is `circle-check`,
+  `AlertCircleIcon` is `circle-alert`, `AlertTriangleIcon` is `triangle-alert`.
 
 ## Clean code
 

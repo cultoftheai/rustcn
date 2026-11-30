@@ -1,6 +1,5 @@
 //! A GPUI app documenting the `rustcn` components, modelled on the shadcn/ui docs.
 
-mod assets;
 mod docs;
 mod examples;
 mod layout;
@@ -19,7 +18,7 @@ gpui::actions!(rsmarkup_demo, [ToggleTheme, Quit]);
 
 fn main() {
     Application::new()
-        .with_assets(assets::Assets)
+        .with_assets(rustcn::Assets)
         .run(|cx: &mut App| {
             rustcn::init(cx);
             bind_keys(cx);

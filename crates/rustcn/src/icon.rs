@@ -1,0 +1,93 @@
+//! A lucide icon, the icon set of shadcn/ui.
+
+use gpui::{App, StyleRefinement, Window, prelude::*, px, svg};
+
+/// Declares [`IconName`] and the SVG source of each icon from the same list.
+macro_rules! icons {
+    ($($name:ident => $file:literal,)*) => {
+        /// An icon that rustcn ships, named like its file in lucide.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum IconName {
+            $(#[doc = concat!("lucide `", $file, "`.")] $name,)*
+        }
+
+        impl IconName {
+            /// The asset path that [`Assets`](crate::Assets) serves the icon under.
+            pub fn path(self) -> &'static str {
+                match self {
+                    $(Self::$name => concat!("icons/", $file, ".svg"),)*
+                }
+            }
+        }
+
+        /// The SVG source of every icon, by asset path.
+        pub(crate) const ICONS: &[(&str, &[u8])] = &[
+            $((
+                concat!("icons/", $file, ".svg"),
+                include_bytes!(concat!("../assets/icons/", $file, ".svg")),
+            ),)*
+        ];
+    };
+}
+
+icons! {
+    Bluetooth => "bluetooth",
+    ChevronDown => "chevron-down",
+    ChevronUp => "chevron-up",
+    CircleAlert => "circle-alert",
+    CircleCheck => "circle-check",
+    CircleFadingPlus => "circle-fading-plus",
+    Info => "info",
+    Trash2 => "trash-2",
+    TriangleAlert => "triangle-alert",
+}
+
+/// A 16px icon in the text color of its parent, like lucide's `currentColor`.
+/// The app must serve [`Assets`](crate::Assets).
+#[derive(IntoElement)]
+pub struct Icon {
+    name: IconName,
+    style: StyleRefinement,
+}
+
+impl_styled!(Icon);
+
+impl Icon {
+    /// Creates the icon `name`.
+    pub fn new(name: IconName) -> Self {
+        Self {
+            name,
+            style: StyleRefinement::default(),
+        }
+    }
+}
+
+impl RenderOnce for Icon {
+    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+        let mut icon = svg()
+            .path(self.name.path())
+            .flex_none()
+            .size(px(16.))
+            .text_color(window.text_style().color);
+        icon.style().refine(&self.style);
+        icon
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_icon_is_an_svg_file() {
+        for (path, bytes) in ICONS {
+            let source = std::str::from_utf8(bytes).unwrap_or_default();
+            assert!(source.contains("<svg"), "{path}");
+        }
+    }
+
+    #[test]
+    fn icon_path_matches_its_lucide_file() {
+        assert_eq!(IconName::Trash2.path(), "icons/trash-2.svg");
+    }
+}
