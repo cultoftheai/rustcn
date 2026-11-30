@@ -1,5 +1,17 @@
 # AGENTS.md
 
+## Porting a component
+
+Two project skills drive a port from end to end:
+
+| Skill | Input | What it does |
+|---|---|---|
+| `rustcn-spec` | `<issue-number> [shadcn-url]` | Downloads the shadcn sources and writes a spec into the issue: every part, variant, state and example, each mapped to a rustcn API, a demo example and a test. |
+| `rustcn-port` | `<issue-number \| shadcn-url>` | Implements the spec case by case in `crates/rustcn`, with tests, and adds the demo page. |
+
+How to write a component and its tests: `crates/rustcn/AGENTS.md`. How to add the demo
+page: the section below.
+
 ## Documenting a component in the demo
 
 `examples/demo` (`rsmarkup_demo`) is a GPUI app that recreates the

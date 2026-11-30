@@ -1,0 +1,153 @@
+---
+name: rustcn-spec
+description: Write the porting spec of one shadcn/ui component into a GitHub issue. The spec lists every part, variant, size, state, behavior and example of the component, and maps each one to a rustcn API, a demo example and a test. Use when the user gives an issue number and a shadcn docs link, or asks to spec, describe or write the issue for a rustcn component.
+argument-hint: <issue-number> [shadcn-url]
+---
+
+# rustcn-spec
+
+You write a spec that another agent can implement without reading shadcn again. You do not
+write Rust code. Your only outputs are `target/rustcn-spec/<component>/spec.md` and the issue
+body.
+
+Arguments: `$ARGUMENTS`
+
+## 1. Find the inputs
+
+1. The issue number is the first number in the arguments. If there is none, ask the user
+   for it.
+2. Read the issue: `gh issue view <number> --json title,body,state`.
+3. The URL is the `https://ui.shadcn.com/docs/components/...` link in the arguments. If there
+   is none, take the component name from the issue title ("Port Button Group component"
+   becomes `button-group`) and use `https://ui.shadcn.com/docs/components/base/<component>`.
+4. If the issue title says "AI element", stop. Tell the user that this skill covers
+   shadcn/ui components only.
+5. If the issue body is not empty, show it to the user and ask whether to replace it. Stop
+   if they say no.
+
+## 2. Download the sources
+
+Run this from the repository root. It takes the URL or the component name:
+
+```sh
+.claude/skills/rustcn-spec/scripts/fetch-shadcn.sh <url>
+```
+
+It writes these files to `target/rustcn-spec/<component>/` and prints an inventory:
+
+| File | What it contains |
+|---|---|
+| `page.mdx` | The docs page: sections, texts, the examples in order, the API reference. |
+| `component.tsx` | The component: its parts (exported functions), `cva` variants and sizes, props. |
+| `styles.css` | The nova style rules (`.cn-<component>-*`): the real Tailwind classes. |
+| `examples/*.tsx` | One file per example on the page. RTL examples are skipped. |
+
+If it fails, show the error to the user and stop.
+
+## 3. Read
+
+Read every downloaded file completely. Then read:
+
+- `crates/rustcn/AGENTS.md`: the API mapping, the styles table, the test kinds.
+- `crates/rustcn/src/<component>.rs` if it exists (`-` becomes `_`), and `src/lib.rs`.
+- `crates/rustcn/src/theme.rs`: the token names.
+- `examples/demo/docs/<component>.md` if it exists.
+
+Then list the issues once, to find the issue of any component that is not ported yet. The
+ported components are the ones exported in `crates/rustcn/src/lib.rs`.
+
+```sh
+gh issue list --state all --limit 200 --json number,title
+```
+
+## 4. Extract
+
+Make a list of every item below. Look in every place listed. Do not skip an item because it
+looks small.
+
+| Item | Where to look |
+|---|---|
+| Parts | `export { ... }` in `component.tsx` |
+| Variants and sizes, with their default | `cva(...)` `variants` and `defaultVariants` in `component.tsx`, and the matching `.cn-*-variant-*` and `.cn-*-size-*` rules |
+| Base styles of each part | The `.cn-*` rule of each part in `styles.css` and the class strings in `component.tsx` |
+| States | Prefixes in the classes: `hover:`, `active:`, `disabled:`, `data-disabled`, `data-checked`, `data-open`, `aria-invalid:`, `aria-expanded`, `focus-visible:` |
+| Behaviors | Props and handlers: `onClick`, `on*Change`, `value`, `checked`, `open`, `defaultValue`, keyboard handling |
+| Props of each part | The function parameters and the API reference tables in `page.mdx`. If the API reference only links to Base UI, use the props in `component.tsx` and the props that the examples use. Do not fetch base-ui.com. |
+| Dependencies | `import ... from "@/registry/bases/base/ui/..."` in `component.tsx` and the imports of each example |
+| Examples | Every `examples/*.tsx`: which parts, props and states it uses, its texts, its width class |
+| Page sections | Every `##` heading of `page.mdx` and its text. They go to the Demo page table, not to Cases. |
+
+## 5. Decide
+
+Put every item from step 4 in exactly one of two lists:
+
+- **Cases**: what rustcn will support.
+- **Out of scope**: what it will not support, with one reason from this list:
+  - "rustcn has no icons" (lucide icons, `svg` selectors)
+  - "Skipped by AGENTS.md" (the Installation and RTL sections, RTL examples)
+  - "Needs <Component>, which is not ported (#<issue>)"
+  - "Animations are not ported" (`animate-*`, `transition-*`, `duration-*`)
+  - "Not focusable in rustcn" (`focus-visible:` on an element without a focus handle)
+  - "No GPUI equivalent: <what>" (`after:` and `before:` pseudo-elements, `tabular-nums`)
+  - "Not visible and not used by any example" (form props such as `name` and `required`)
+  - "Web only" (`role`, `data-slot`, the `render` prop, links, `text-balance`). The
+    attributes `aria-*` and `data-*` are web only, but the styles they turn on are visible
+    states: `aria-invalid:border-destructive` is a case with an `invalid(bool)` setter.
+
+Rules:
+
+- Map each case to an API with the table "From shadcn to a rustcn API" in
+  `crates/rustcn/AGENTS.md`. Write the exact Rust signature.
+- Keep the existing API. If a case needs a rename or a removal, mark the case
+  **Breaking** and say why.
+- An example that uses a value another component does not have (`Button size="xs"` when
+  `ButtonSize` has no `ExtraSmall`) uses the closest existing value. Say so in the case.
+- An example that uses a component that is not ported:
+  - If that component only lays out content (`Field`, `FieldLabel`, `FieldDescription`,
+    `FieldGroup`), the example rebuilds the layout with `div`, `Label` and text. Say so
+    in the Demo page table.
+  - If it adds behavior (`Slider`, `Popover`, `Select`), the example is out of scope.
+- Parts that only build the DOM (`ProgressTrack`, `SwitchThumb`) have no public API. The
+  parent renders them. Name them as internal in the API section.
+- Decide everything. Do not leave a question for the implementer ("check base-ui.com").
+  When shadcn does not show a detail, choose the simplest behavior and write it in the case.
+- State that only an example has (a timer, a slider that sets a value) is not a case of
+  the component. The example shows it; it needs no test.
+- Give each case one test. Use the test kinds of `crates/rustcn/AGENTS.md` and name the
+  test. Use `visual` only for pure decoration (padding, radius, font weight) that no other
+  test can check.
+- Give each case the demo example that shows it. Example names are the shadcn names with
+  `_`: `alert-action` becomes `alert_action`. Mark an example `view` when it has state:
+  a timer, or anything the user can change (checked, text, open). rustcn components are
+  controlled, so a switch that toggles is a `view` even when shadcn uses `defaultChecked`.
+  Mark it `element` otherwise.
+- Each example appears exactly once in the Demo page table: the demo tests fail when an
+  example is shown twice. The Composition section has text or a Rust code block, never an
+  example.
+- Translate every class with the styles table of `crates/rustcn/AGENTS.md`. Write the GPUI
+  call, not only the class.
+
+## 6. Write the spec
+
+Copy `.claude/skills/rustcn-spec/template.md` to `target/rustcn-spec/<component>/spec.md` and
+fill every section. `.claude/skills/rustcn-spec/example-alert.md` is a complete spec: match
+its level of detail.
+
+Check before you publish:
+
+- [ ] Every part, variant, size, state and example from step 4 is in Cases or Out of scope.
+- [ ] Every case has a shadcn source, a rustcn API, an example and a test.
+- [ ] Every example of `page.mdx` is in the Demo page table or in Out of scope, and no
+  example is in the Demo page table twice.
+- [ ] No case needs something that is out of scope.
+- [ ] No case leaves a question open.
+- [ ] Every test is possible with the test kinds of `crates/rustcn/AGENTS.md`.
+- [ ] The texts are plain markdown: no HTML.
+
+## 7. Publish
+
+```sh
+gh issue edit <number> --body-file target/rustcn-spec/<component>/spec.md
+```
+
+Tell the user the issue URL, the number of cases, and the out-of-scope items.
