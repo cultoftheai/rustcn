@@ -1,10 +1,10 @@
 //! shadcn `<Accordion>`.
 
-use std::{panic::Location, rc::Rc};
+use std::{cell::Cell, panic::Location, rc::Rc, time::Duration};
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window,
-    div, prelude::*, transparent_black,
+    Animation, AnimationExt, AnyElement, App, Div, ElementId, Entity, FontWeight, Pixels,
+    SharedString, Stateful, StyleRefinement, Task, Window, div, prelude::*, px, transparent_black,
 };
 
 use crate::{
@@ -14,6 +14,9 @@ use crate::{
 
 type ChangeHandler = dyn Fn(Vec<SharedString>, &mut Window, &mut App);
 type ToggleHandler = Box<dyn Fn(&mut Window, &mut App)>;
+
+/// How long an item takes to unfold or fold, like shadcn's `animate-accordion-down`.
+const DURATION: Duration = Duration::from_millis(200);
 
 /// A vertically stacked set of [`AccordionItem`]s. The open items are the `value` the caller
 /// passes; a click on a trigger reports the new value to [`Accordion::on_change`].
@@ -103,24 +106,34 @@ impl Accordion {
 }
 
 impl RenderOnce for Accordion {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = cx.theme();
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme().clone();
         let mut root = div()
-            .id(self.id)
+            .id(self.id.clone())
             .flex()
             .flex_col()
             .w_full()
             .text_color(theme.foreground);
         root.style().refine(&self.style);
-        let count = self.items.len();
-        let (value, multiple, on_change) = (self.value, self.multiple, self.on_change);
-        root.children(self.items.into_iter().enumerate().map(|(ix, item)| {
+        let Self {
+            id,
+            value,
+            multiple,
+            on_change,
+            items,
+            ..
+        } = self;
+        let count = items.len();
+        let mut rendered = Vec::with_capacity(count);
+        for (ix, item) in items.into_iter().enumerate() {
             let open = value.contains(&item.value);
             let toggle = on_change
                 .as_ref()
                 .map(|on_change| toggle_handler(&value, &item.value, multiple, on_change));
-            item.render(theme, open, ix + 1 == count, toggle)
-        }))
+            let panel = Panel::sync(&id, &item.value, open, window, cx);
+            rendered.push(item.render(&theme, open, panel, ix + 1 == count, toggle));
+        }
+        root.children(rendered)
     }
 }
 
@@ -152,6 +165,7 @@ impl AccordionItem {
         self,
         theme: &Theme,
         open: bool,
+        panel: Panel,
         last: bool,
         toggle: Option<ToggleHandler>,
     ) -> AnyElement {
@@ -165,7 +179,7 @@ impl AccordionItem {
             self.disabled,
             toggle,
         ))
-        .when(open, |root| root.child(content(theme, self.children)))
+        .children(panel.render(content(theme, self.children)))
         .into_any_element()
     }
 }
@@ -251,6 +265,143 @@ fn content(theme: &Theme, children: Vec<AnyElement>) -> Div {
         .children(children)
 }
 
+/// Visibility of an item's content: it unfolds and folds over [`DURATION`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Phase {
+    Closed,
+    Opening,
+    Open,
+    Closing,
+}
+
+/// The phase after a render with `open`. Only the timer of a transition settles
+/// `Opening` into `Open` and `Closing` into `Closed`.
+fn next_phase(phase: Phase, open: bool) -> Phase {
+    match (open, phase) {
+        (true, Phase::Open) => Phase::Open,
+        (true, _) => Phase::Opening,
+        (false, Phase::Closed) => Phase::Closed,
+        (false, _) => Phase::Closing,
+    }
+}
+
+/// The height of the content while it unfolds or folds, from its measured full height and
+/// the eased progress of the animation.
+fn animated_height(phase: Phase, full: Option<Pixels>, progress: f32) -> Pixels {
+    let full = full.unwrap_or(px(0.));
+    match phase {
+        Phase::Opening => full * progress,
+        Phase::Closing => full * (1. - progress),
+        Phase::Open | Phase::Closed => full,
+    }
+}
+
+/// CSS `ease-out`: fast at the start, slow at the end.
+fn ease_out(progress: f32) -> f32 {
+    1. - (1. - progress).powi(2)
+}
+
+/// State of one item, kept while the accordion is in the element tree.
+struct ItemState {
+    phase: Phase,
+    height: Rc<Cell<Option<Pixels>>>,
+    transition: Option<Task<()>>,
+}
+
+/// The content area of one item in its current phase.
+struct Panel {
+    key: ElementId,
+    phase: Phase,
+    height: Rc<Cell<Option<Pixels>>>,
+}
+
+impl Panel {
+    /// Reads the item state and moves it to the phase that follows `open`.
+    fn sync(
+        accordion: &ElementId,
+        value: &SharedString,
+        open: bool,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self {
+        let key = ElementId::NamedChild(Box::new(accordion.clone()), value.clone());
+        let state = window.use_keyed_state(key.clone(), cx, |_, _| ItemState {
+            phase: if open { Phase::Open } else { Phase::Closed },
+            height: Rc::default(),
+            transition: None,
+        });
+        let current = state.read(cx).phase;
+        let phase = next_phase(current, open);
+        if phase != current {
+            enter(&state, phase, window, cx);
+        }
+        let height = state.read(cx).height.clone();
+        Self { key, phase, height }
+    }
+
+    /// The content, clipped to its animated height while it unfolds or folds.
+    fn render(self, content: Div) -> Option<AnyElement> {
+        if self.phase == Phase::Closed {
+            return None;
+        }
+        let measured = self.height.clone();
+        let wrapper = div()
+            .flex()
+            .flex_col()
+            .overflow_hidden()
+            .on_children_prepainted(move |bounds, _, _| {
+                if let Some(bounds) = bounds.first() {
+                    measured.set(Some(bounds.size.height));
+                }
+            })
+            .child(content.flex_none());
+        Some(match self.phase {
+            Phase::Opening | Phase::Closing => animated(wrapper, self).into_any_element(),
+            Phase::Open | Phase::Closed => wrapper.into_any_element(),
+        })
+    }
+}
+
+fn animated(wrapper: Div, panel: Panel) -> impl IntoElement {
+    let Panel { key, phase, height } = panel;
+    let name = if phase == Phase::Opening {
+        "unfold"
+    } else {
+        "fold"
+    };
+    wrapper.with_animation(
+        ElementId::NamedChild(Box::new(key), name.into()),
+        Animation::new(DURATION).with_easing(ease_out),
+        move |wrapper, progress| wrapper.h(animated_height(phase, height.get(), progress)),
+    )
+}
+
+/// Stores `phase` and, for a transition, a timer that settles it after [`DURATION`].
+/// Replacing the timer cancels the previous one.
+fn enter(state: &Entity<ItemState>, phase: Phase, window: &mut Window, cx: &mut App) {
+    let settled = match phase {
+        Phase::Opening => Some(Phase::Open),
+        Phase::Closing => Some(Phase::Closed),
+        Phase::Open | Phase::Closed => None,
+    };
+    let transition = settled.map(|settled| {
+        let state = state.clone();
+        window.spawn(cx, async move |cx| {
+            cx.background_executor().timer(DURATION).await;
+            state
+                .update(cx, |state, cx| {
+                    state.phase = settled;
+                    cx.notify();
+                })
+                .ok();
+        })
+    });
+    state.update(cx, |state, _| {
+        state.phase = phase;
+        state.transition = transition;
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -286,6 +437,36 @@ mod tests {
         assert!(item.trigger.is_some());
         assert!(item.disabled);
         assert_eq!(item.children.len(), 1);
+    }
+
+    #[test]
+    fn phase_follows_open() {
+        let cases = [
+            (Phase::Closed, true, Phase::Opening),
+            (Phase::Opening, true, Phase::Opening),
+            (Phase::Open, true, Phase::Open),
+            (Phase::Closing, true, Phase::Opening),
+            (Phase::Closed, false, Phase::Closed),
+            (Phase::Opening, false, Phase::Closing),
+            (Phase::Open, false, Phase::Closing),
+            (Phase::Closing, false, Phase::Closing),
+        ];
+        for (phase, open, next) in cases {
+            assert_eq!(next_phase(phase, open), next, "{phase:?} {open}");
+        }
+    }
+
+    #[test]
+    fn content_height_follows_the_animation() {
+        let full = Some(px(80.));
+        assert_eq!(animated_height(Phase::Opening, full, 0.), px(0.));
+        assert_eq!(animated_height(Phase::Opening, full, 0.5), px(40.));
+        assert_eq!(animated_height(Phase::Opening, None, 0.5), px(0.));
+        assert_eq!(animated_height(Phase::Closing, full, 0.), px(80.));
+        assert_eq!(animated_height(Phase::Closing, full, 1.), px(0.));
+        assert_eq!(ease_out(0.), 0.);
+        assert_eq!(ease_out(1.), 1.);
+        assert!(ease_out(0.5) > 0.5);
     }
 
     #[test]

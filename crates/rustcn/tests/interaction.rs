@@ -614,3 +614,70 @@ fn icon_button_is_a_32px_square(cx: &mut TestAppContext) {
     });
     assert_eq!(measured, size(px(32.), px(32.)));
 }
+
+type Probe = Rc<Cell<gpui::Pixels>>;
+
+fn toggled_accordion(
+    cx: &mut TestAppContext,
+    open: Rc<Cell<bool>>,
+) -> (&mut VisualTestContext, Probe) {
+    let probe = Probe::default();
+    let height = probe.clone();
+    let cx = open_window(cx, move |_, _| {
+        let value = if open.get() { vec!["a"] } else { vec![] };
+        let height = height.clone();
+        div()
+            .on_children_prepainted(move |bounds, _, _| height.set(bounds[0].size.height))
+            .child(
+                Accordion::new().value(value).child(
+                    AccordionItem::new()
+                        .value("a")
+                        .trigger("A")
+                        .child(div().h(px(60.)).child("Body")),
+                ),
+            )
+            .into_any_element()
+    });
+    (cx, probe)
+}
+
+fn rerender(cx: &mut VisualTestContext) {
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
+}
+
+#[gpui::test]
+fn opening_item_unfolds_then_stays_open(cx: &mut TestAppContext) {
+    let open = Rc::new(Cell::new(false));
+    let (cx, height) = toggled_accordion(cx, open.clone());
+    let closed = height.get();
+
+    open.set(true);
+    rerender(cx);
+    let unfolding = height.get();
+
+    cx.executor().advance_clock(Duration::from_millis(200));
+    rerender(cx);
+    let open_height = height.get();
+    assert!(
+        unfolding < open_height - px(30.),
+        "{unfolding:?} unfolded at once"
+    );
+    assert_eq!(open_height, closed + px(70.));
+}
+
+#[gpui::test]
+fn closing_item_folds_then_disappears(cx: &mut TestAppContext) {
+    let open = Rc::new(Cell::new(true));
+    let (cx, height) = toggled_accordion(cx, open.clone());
+    let full = height.get();
+
+    open.set(false);
+    rerender(cx);
+    let folding = height.get();
+    assert!(folding > full - px(30.), "{folding:?} folded at once");
+
+    cx.executor().advance_clock(Duration::from_millis(200));
+    rerender(cx);
+    assert_eq!(height.get(), full - px(70.));
+}
