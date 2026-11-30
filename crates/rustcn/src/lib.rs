@@ -7,6 +7,7 @@
 #[macro_use]
 mod macros;
 
+mod accordion;
 mod alert;
 mod badge;
 mod button;
@@ -20,6 +21,7 @@ mod separator;
 mod switch;
 mod theme;
 
+pub use accordion::{Accordion, AccordionItem};
 pub use alert::{Alert, AlertVariant};
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonSize, ButtonVariant};
@@ -38,10 +40,10 @@ use gpui::App;
 /// Everything needed to build UIs with `rustcn` in one import.
 pub mod prelude {
     pub use crate::{
-        ActiveTheme, Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant,
-        Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Dialog,
-        Input, InputEvent, InputState, Label, Progress, Separator, SeparatorOrientation, Switch,
-        Theme, ThemeMode,
+        Accordion, AccordionItem, ActiveTheme, Alert, AlertVariant, Badge, BadgeVariant, Button,
+        ButtonSize, ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader,
+        CardTitle, Checkbox, Dialog, Input, InputEvent, InputState, Label, Progress, Separator,
+        SeparatorOrientation, Switch, Theme, ThemeMode,
     };
 }
 

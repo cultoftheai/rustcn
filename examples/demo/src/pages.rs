@@ -17,7 +17,7 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components in alphabetical order.
-const SOURCES: [(&str, &str); 3] = pages!["introduction", "components", "alert"];
+const SOURCES: [(&str, &str); 4] = pages!["introduction", "components", "accordion", "alert"];
 
 /// Every page. Panics with the file name when a page does not parse, which the tests catch.
 pub fn all() -> Vec<Page> {

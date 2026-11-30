@@ -91,9 +91,5 @@ pub enum Preview {
     /// A stateless element, rebuilt on every frame.
     Element(fn(&mut Window, &mut App) -> AnyElement),
     /// A stateful view, created once and kept while the app runs.
-    #[expect(
-        dead_code,
-        reason = "used by `view_example!`; remove this attribute when the first stateful example is added"
-    )]
     View(fn(&mut Window, &mut App) -> AnyView),
 }

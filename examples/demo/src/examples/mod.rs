@@ -2,6 +2,12 @@
 //! source is shown below the example, like the registry examples of the shadcn docs. Pages
 //! show an example with `<ComponentPreview name="file_name" />`.
 
+mod accordion_basic;
+mod accordion_borders;
+mod accordion_card;
+mod accordion_demo;
+mod accordion_disabled;
+mod accordion_multiple;
 mod alert_action;
 mod alert_basic;
 mod alert_colors;
@@ -31,10 +37,6 @@ macro_rules! element_example {
 }
 
 /// An example rendering a stateful view created with `$view::new(window, cx)`.
-#[expect(
-    unused_macros,
-    reason = "kept for stateful examples (checkbox, input, dialog...); remove this attribute when the first one is added"
-)]
 macro_rules! view_example {
     ($module:ident, $view:ident) => {
         Example {
@@ -50,6 +52,12 @@ macro_rules! view_example {
 /// Every example, in alphabetical order.
 pub fn all() -> Vec<Example> {
     vec![
+        view_example!(accordion_basic, AccordionBasic),
+        view_example!(accordion_borders, AccordionBorders),
+        view_example!(accordion_card, AccordionCard),
+        view_example!(accordion_demo, AccordionDemo),
+        view_example!(accordion_disabled, AccordionDisabled),
+        view_example!(accordion_multiple, AccordionMultiple),
         element_example!(alert_action),
         element_example!(alert_basic),
         element_example!(alert_colors, cx),
