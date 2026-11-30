@@ -195,11 +195,11 @@ fn measure(
 }
 
 #[gpui::test]
-fn small_button_is_32px_high(cx: &mut TestAppContext) {
+fn small_button_is_28px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         Button::new().size(ButtonSize::Small).child("Go").into_any_element()
     });
-    assert_eq!(size.height, px(32.));
+    assert_eq!(size.height, px(28.));
 }
 ```
 

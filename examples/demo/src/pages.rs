@@ -17,12 +17,13 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components in alphabetical order.
-const SOURCES: [(&str, &str); 5] = pages![
+const SOURCES: [(&str, &str); 6] = pages![
     "introduction",
     "components",
     "accordion",
     "alert",
-    "alert-dialog"
+    "alert-dialog",
+    "button"
 ];
 
 /// Every page. Panics with the file name when a page does not parse, which the tests catch.

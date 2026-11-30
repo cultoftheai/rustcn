@@ -19,6 +19,17 @@ mod alert_dialog_destructive;
 mod alert_dialog_media;
 mod alert_dialog_small;
 mod alert_dialog_small_media;
+mod button_default;
+mod button_demo;
+mod button_destructive;
+mod button_ghost;
+mod button_icon;
+mod button_link;
+mod button_outline;
+mod button_rounded;
+mod button_secondary;
+mod button_size;
+mod button_with_icon;
 
 use gpui::IntoElement;
 
@@ -75,5 +86,16 @@ pub fn all() -> Vec<Example> {
         view_example!(alert_dialog_media, AlertDialogWithMedia),
         view_example!(alert_dialog_small, AlertDialogSmall),
         view_example!(alert_dialog_small_media, AlertDialogSmallWithMedia),
+        element_example!(button_default),
+        element_example!(button_demo),
+        element_example!(button_destructive),
+        element_example!(button_ghost),
+        element_example!(button_icon),
+        element_example!(button_link),
+        element_example!(button_outline),
+        element_example!(button_rounded),
+        element_example!(button_secondary),
+        element_example!(button_size),
+        element_example!(button_with_icon),
     ]
 }

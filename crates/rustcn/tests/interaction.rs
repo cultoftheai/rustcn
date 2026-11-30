@@ -12,7 +12,7 @@ use gpui::{
 };
 use rustcn::{
     Accordion, AccordionItem, Alert, AlertDialog, AlertDialogMedia, AlertDialogSize, Button,
-    Checkbox, Dialog, Icon, IconName, Input, InputEvent, InputState,
+    ButtonSize, Checkbox, Dialog, Icon, IconName, Input, InputEvent, InputState,
 };
 
 type Log<T> = Rc<RefCell<Vec<T>>>;
@@ -591,4 +591,26 @@ fn alert_icon_sits_left_of_title(cx: &mut TestAppContext) {
     let icon = cx.debug_bounds("icon").expect("icon was not rendered");
     let title = cx.debug_bounds("title").expect("title was not rendered");
     assert_eq!(title.origin.x, icon.origin.x + icon.size.width + px(8.));
+}
+
+#[gpui::test]
+fn small_button_is_28px_high(cx: &mut TestAppContext) {
+    let size = measure(cx, || {
+        Button::new()
+            .size(ButtonSize::Small)
+            .child("Go")
+            .into_any_element()
+    });
+    assert_eq!(size.height, px(28.));
+}
+
+#[gpui::test]
+fn icon_button_is_a_32px_square(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        Button::new()
+            .size(ButtonSize::Icon)
+            .child(Icon::new(IconName::ArrowUp))
+            .into_any_element()
+    });
+    assert_eq!(measured, size(px(32.), px(32.)));
 }

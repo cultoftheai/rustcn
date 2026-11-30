@@ -31,12 +31,17 @@ macro_rules! icons {
 }
 
 icons! {
+    ArrowUp => "arrow-up",
+    ArrowUpRight => "arrow-up-right",
     Bluetooth => "bluetooth",
     ChevronDown => "chevron-down",
     ChevronUp => "chevron-up",
     CircleAlert => "circle-alert",
     CircleCheck => "circle-check",
+    CircleFadingArrowUp => "circle-fading-arrow-up",
     CircleFadingPlus => "circle-fading-plus",
+    GitBranch => "git-branch",
+    GitFork => "git-fork",
     Info => "info",
     Trash2 => "trash-2",
     TriangleAlert => "triangle-alert",

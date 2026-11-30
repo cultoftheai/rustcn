@@ -3,11 +3,14 @@
 use std::panic::Location;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, Hsla, Stateful, StyleRefinement,
-    Window, div, prelude::*, px, transparent_black,
+    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, Hsla, Pixels, Stateful,
+    StyleRefinement, Window, div, prelude::*, px, transparent_black,
 };
 
-use crate::theme::{ActiveTheme, Theme};
+use crate::{
+    icon::{Icon, IconName},
+    theme::{ActiveTheme, Theme, ThemeMode},
+};
 
 /// Visual style of a [`Button`].
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -21,14 +24,18 @@ pub enum ButtonVariant {
     Link,
 }
 
-/// Height and padding of a [`Button`].
+/// Height, padding and text size of a [`Button`]. The `Icon*` sizes are squares for an icon only.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ButtonSize {
+    ExtraSmall,
     Small,
     #[default]
     Medium,
     Large,
+    IconExtraSmall,
+    IconSmall,
     Icon,
+    IconLarge,
 }
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -41,6 +48,8 @@ pub struct Button {
     variant: ButtonVariant,
     size: ButtonSize,
     disabled: bool,
+    icon_start: Option<IconName>,
+    icon_end: Option<IconName>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -65,6 +74,8 @@ impl Button {
             variant: ButtonVariant::default(),
             size: ButtonSize::default(),
             disabled: false,
+            icon_start: None,
+            icon_end: None,
             on_click: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -95,6 +106,18 @@ impl Button {
         self
     }
 
+    /// Shows an icon before the label, with less padding on that side.
+    pub fn icon_start(mut self, icon: IconName) -> Self {
+        self.icon_start = Some(icon);
+        self
+    }
+
+    /// Shows an icon after the label, with less padding on that side.
+    pub fn icon_end(mut self, icon: IconName) -> Self {
+        self.icon_end = Some(icon);
+        self
+    }
+
     /// Sets the click handler.
     pub fn on_click(
         mut self,
@@ -109,14 +132,18 @@ impl RenderOnce for Button {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
-        let base = sized(base(self.id, theme, &colors), self.size);
+        let metrics = metrics(self.size, theme);
+        let sides = padding(&metrics, self.icon_start.is_some(), self.icon_end.is_some());
+        let base = sized(base(self.id, &colors), &metrics, sides);
         let mut root = if self.disabled {
-            base.opacity(0.5).cursor_default()
+            base.opacity(0.5)
         } else {
             interactive(base, &colors, self.on_click)
         };
         root.style().refine(&self.style);
-        root.children(self.children)
+        root.children(self.icon_start.map(|icon| sized_icon(icon, &metrics)))
+            .children(self.children)
+            .children(self.icon_end.map(|icon| sized_icon(icon, &metrics)))
     }
 }
 
@@ -131,61 +158,196 @@ struct ButtonColors {
 
 impl ButtonColors {
     fn new(variant: ButtonVariant, theme: &Theme) -> Self {
-        let filled = |background: Hsla, foreground: Hsla, hover: f32| Self {
+        let dark = theme.mode() == ThemeMode::Dark;
+        let filled = |background: Hsla, foreground: Hsla, hover_background: Hsla| Self {
             background,
             foreground,
             border: transparent_black(),
-            hover_background: background.opacity(hover),
+            hover_background,
             hover_underline: false,
         };
         match variant {
-            ButtonVariant::Primary => filled(theme.primary, theme.primary_foreground, 0.9),
-            ButtonVariant::Secondary => filled(theme.secondary, theme.secondary_foreground, 0.8),
+            ButtonVariant::Primary => filled(
+                theme.primary,
+                theme.primary_foreground,
+                theme.primary.opacity(0.8),
+            ),
+            ButtonVariant::Secondary => filled(
+                theme.secondary,
+                theme.secondary_foreground,
+                theme.secondary.blend(theme.foreground.opacity(0.05)),
+            ),
             ButtonVariant::Destructive => {
-                filled(theme.destructive, theme.destructive_foreground, 0.9)
+                let (background, hover) = if dark { (0.2, 0.3) } else { (0.1, 0.2) };
+                filled(
+                    theme.destructive.opacity(background),
+                    theme.destructive,
+                    theme.destructive.opacity(hover),
+                )
             }
-            ButtonVariant::Outline => Self {
-                background: theme.background,
+            ButtonVariant::Outline if dark => Self {
                 border: theme.input,
-                hover_background: theme.accent,
-                ..filled(theme.background, theme.foreground, 1.)
+                ..filled(
+                    theme.input.opacity(0.3),
+                    theme.foreground,
+                    theme.input.opacity(0.5),
+                )
             },
-            ButtonVariant::Ghost => Self {
-                hover_background: theme.accent,
-                ..filled(transparent_black(), theme.foreground, 1.)
+            ButtonVariant::Outline => Self {
+                border: theme.border,
+                ..filled(theme.background, theme.foreground, theme.muted)
             },
+            ButtonVariant::Ghost => {
+                let hover = if dark {
+                    theme.muted.opacity(0.5)
+                } else {
+                    theme.muted
+                };
+                filled(transparent_black(), theme.foreground, hover)
+            }
             ButtonVariant::Link => Self {
                 hover_underline: true,
-                ..filled(transparent_black(), theme.primary, 1.)
+                ..filled(transparent_black(), theme.primary, transparent_black())
             },
         }
     }
 }
 
-fn base(id: ElementId, theme: &Theme, colors: &ButtonColors) -> Stateful<Div> {
+/// Dimensions of a button size.
+#[derive(Debug, PartialEq)]
+struct ButtonMetrics {
+    height: Pixels,
+    width: Option<Pixels>,
+    padding_x: Pixels,
+    icon_padding: Pixels,
+    gap: Pixels,
+    radius: Pixels,
+    text_size: Pixels,
+    icon_size: Pixels,
+}
+
+/// The nova dimensions of each size.
+fn metrics(size: ButtonSize, theme: &Theme) -> ButtonMetrics {
+    let small_icon = |icon_size: Pixels, metrics: ButtonMetrics| ButtonMetrics {
+        icon_size,
+        ..metrics
+    };
+    match size {
+        ButtonSize::ExtraSmall => small_icon(
+            px(12.),
+            labeled(
+                px(24.),
+                px(8.),
+                px(6.),
+                px(4.),
+                theme.radius_md,
+                theme.text_xs,
+            ),
+        ),
+        ButtonSize::Small => small_icon(
+            px(14.),
+            labeled(px(28.), px(10.), px(6.), px(4.), theme.radius_md, px(12.8)),
+        ),
+        ButtonSize::Medium => labeled(
+            px(32.),
+            px(10.),
+            px(8.),
+            px(6.),
+            theme.radius_lg,
+            theme.text_sm,
+        ),
+        ButtonSize::Large => labeled(
+            px(36.),
+            px(10.),
+            px(8.),
+            px(6.),
+            theme.radius_lg,
+            theme.text_sm,
+        ),
+        ButtonSize::IconExtraSmall => small_icon(px(12.), square(px(24.), theme.radius_md, theme)),
+        ButtonSize::IconSmall => square(px(28.), theme.radius_md, theme),
+        ButtonSize::Icon => square(px(32.), theme.radius_lg, theme),
+        ButtonSize::IconLarge => square(px(36.), theme.radius_lg, theme),
+    }
+}
+
+/// Dimensions of a button with a label and 16px icons.
+fn labeled(
+    height: Pixels,
+    padding_x: Pixels,
+    icon_padding: Pixels,
+    gap: Pixels,
+    radius: Pixels,
+    text_size: Pixels,
+) -> ButtonMetrics {
+    ButtonMetrics {
+        height,
+        width: None,
+        padding_x,
+        icon_padding,
+        gap,
+        radius,
+        text_size,
+        icon_size: px(16.),
+    }
+}
+
+/// Dimensions of a square button for a 16px icon only.
+fn square(side: Pixels, radius: Pixels, theme: &Theme) -> ButtonMetrics {
+    ButtonMetrics {
+        width: Some(side),
+        padding_x: px(0.),
+        icon_padding: px(0.),
+        gap: px(0.),
+        ..labeled(side, px(0.), px(0.), px(0.), radius, theme.text_sm)
+    }
+}
+
+/// The left and right padding: smaller on the side of an icon.
+fn padding(metrics: &ButtonMetrics, icon_start: bool, icon_end: bool) -> (Pixels, Pixels) {
+    let side = |icon: bool| {
+        if icon {
+            metrics.icon_padding
+        } else {
+            metrics.padding_x
+        }
+    };
+    (side(icon_start), side(icon_end))
+}
+
+fn base(id: ElementId, colors: &ButtonColors) -> Stateful<Div> {
     div()
         .id(id)
+        .relative()
         .flex()
         .flex_shrink_0()
         .items_center()
         .justify_center()
-        .gap_2()
-        .rounded(theme.radius_md)
+        .whitespace_nowrap()
         .border_1()
         .border_color(colors.border)
         .bg(colors.background)
         .text_color(colors.foreground)
-        .text_size(theme.text_sm)
         .font_weight(FontWeight::MEDIUM)
 }
 
-fn sized(button: Stateful<Div>, size: ButtonSize) -> Stateful<Div> {
-    match size {
-        ButtonSize::Small => button.h(px(32.)).px_3(),
-        ButtonSize::Medium => button.h(px(36.)).px_4(),
-        ButtonSize::Large => button.h(px(40.)).px_8(),
-        ButtonSize::Icon => button.size(px(36.)),
-    }
+fn sized(
+    button: Stateful<Div>,
+    metrics: &ButtonMetrics,
+    (left, right): (Pixels, Pixels),
+) -> Stateful<Div> {
+    button
+        .h(metrics.height)
+        .when_some(metrics.width, |button, width| button.w(width))
+        .pl(left)
+        .pr(right)
+        .gap(metrics.gap)
+        .rounded(metrics.radius)
+        .text_size(metrics.text_size)
+}
+
+fn sized_icon(icon: IconName, metrics: &ButtonMetrics) -> Icon {
+    Icon::new(icon).size(metrics.icon_size)
 }
 
 fn interactive(
@@ -196,7 +358,6 @@ fn interactive(
     let hover_background = colors.hover_background;
     let hover_underline = colors.hover_underline;
     button
-        .cursor_pointer()
         .hover(move |style| {
             let style = style.bg(hover_background);
             if hover_underline {
@@ -205,7 +366,7 @@ fn interactive(
                 style
             }
         })
-        .active(|style| style.opacity(0.8))
+        .active(|style| style.top(px(1.)))
         .when_some(on_click, |button, handler| button.on_click(handler))
 }
 
@@ -220,11 +381,15 @@ mod tests {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Large)
             .disabled(true)
+            .icon_start(IconName::GitBranch)
+            .icon_end(IconName::GitFork)
             .on_click(|_, _, _| {});
         assert_eq!(button.id, ElementId::Name("save".into()));
         assert_eq!(button.variant, ButtonVariant::Ghost);
         assert_eq!(button.size, ButtonSize::Large);
         assert!(button.disabled);
+        assert_eq!(button.icon_start, Some(IconName::GitBranch));
+        assert_eq!(button.icon_end, Some(IconName::GitFork));
         assert!(button.on_click.is_some());
     }
 
@@ -242,5 +407,210 @@ mod tests {
         let first = Button::new();
         let second = Button::new();
         assert_ne!(first.id, second.id);
+    }
+
+    #[test]
+    fn variant_colors_use_theme_tokens() {
+        let light = Theme::light();
+        let dark = Theme::dark();
+        let none = transparent_black();
+        let cases = [
+            (
+                &light,
+                ButtonVariant::Primary,
+                light.primary,
+                light.primary_foreground,
+                none,
+                light.primary.opacity(0.8),
+            ),
+            (
+                &light,
+                ButtonVariant::Secondary,
+                light.secondary,
+                light.secondary_foreground,
+                none,
+                light.secondary.blend(light.foreground.opacity(0.05)),
+            ),
+            (
+                &light,
+                ButtonVariant::Destructive,
+                light.destructive.opacity(0.1),
+                light.destructive,
+                none,
+                light.destructive.opacity(0.2),
+            ),
+            (
+                &dark,
+                ButtonVariant::Destructive,
+                dark.destructive.opacity(0.2),
+                dark.destructive,
+                none,
+                dark.destructive.opacity(0.3),
+            ),
+            (
+                &light,
+                ButtonVariant::Outline,
+                light.background,
+                light.foreground,
+                light.border,
+                light.muted,
+            ),
+            (
+                &dark,
+                ButtonVariant::Outline,
+                dark.input.opacity(0.3),
+                dark.foreground,
+                dark.input,
+                dark.input.opacity(0.5),
+            ),
+            (
+                &light,
+                ButtonVariant::Ghost,
+                none,
+                light.foreground,
+                none,
+                light.muted,
+            ),
+            (
+                &dark,
+                ButtonVariant::Ghost,
+                none,
+                dark.foreground,
+                none,
+                dark.muted.opacity(0.5),
+            ),
+            (&light, ButtonVariant::Link, none, light.primary, none, none),
+        ];
+        for (theme, variant, background, foreground, border, hover) in cases {
+            let colors = ButtonColors::new(variant, theme);
+            assert_eq!(
+                (
+                    colors.background,
+                    colors.foreground,
+                    colors.border,
+                    colors.hover_background
+                ),
+                (background, foreground, border, hover),
+                "{variant:?} {:?}",
+                theme.mode()
+            );
+            assert_eq!(colors.hover_underline, variant == ButtonVariant::Link);
+        }
+    }
+
+    #[test]
+    fn size_metrics_follow_nova() {
+        let theme = Theme::light();
+        let cases = [
+            (
+                ButtonSize::ExtraSmall,
+                24.,
+                None,
+                8.,
+                4.,
+                theme.radius_md,
+                theme.text_xs,
+                12.,
+            ),
+            (
+                ButtonSize::Small,
+                28.,
+                None,
+                10.,
+                4.,
+                theme.radius_md,
+                px(12.8),
+                14.,
+            ),
+            (
+                ButtonSize::Medium,
+                32.,
+                None,
+                10.,
+                6.,
+                theme.radius_lg,
+                theme.text_sm,
+                16.,
+            ),
+            (
+                ButtonSize::Large,
+                36.,
+                None,
+                10.,
+                6.,
+                theme.radius_lg,
+                theme.text_sm,
+                16.,
+            ),
+            (
+                ButtonSize::IconExtraSmall,
+                24.,
+                Some(24.),
+                0.,
+                0.,
+                theme.radius_md,
+                theme.text_sm,
+                12.,
+            ),
+            (
+                ButtonSize::IconSmall,
+                28.,
+                Some(28.),
+                0.,
+                0.,
+                theme.radius_md,
+                theme.text_sm,
+                16.,
+            ),
+            (
+                ButtonSize::Icon,
+                32.,
+                Some(32.),
+                0.,
+                0.,
+                theme.radius_lg,
+                theme.text_sm,
+                16.,
+            ),
+            (
+                ButtonSize::IconLarge,
+                36.,
+                Some(36.),
+                0.,
+                0.,
+                theme.radius_lg,
+                theme.text_sm,
+                16.,
+            ),
+        ];
+        for (size, height, width, padding_x, gap, radius, text_size, icon_size) in cases {
+            let metrics = metrics(size, &theme);
+            assert_eq!(
+                (
+                    metrics.height,
+                    metrics.width,
+                    metrics.padding_x,
+                    metrics.gap
+                ),
+                (px(height), width.map(px), px(padding_x), px(gap)),
+                "{size:?}"
+            );
+            assert_eq!(
+                (metrics.radius, metrics.text_size, metrics.icon_size),
+                (radius, text_size, px(icon_size)),
+                "{size:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn icon_side_has_less_padding() {
+        let theme = Theme::light();
+        let medium = metrics(ButtonSize::Medium, &theme);
+        assert_eq!(padding(&medium, false, false), (px(10.), px(10.)));
+        assert_eq!(padding(&medium, true, false), (px(8.), px(10.)));
+        assert_eq!(padding(&medium, false, true), (px(10.), px(8.)));
+        let extra_small = metrics(ButtonSize::ExtraSmall, &theme);
+        assert_eq!(padding(&extra_small, true, false), (px(6.), px(8.)));
     }
 }
