@@ -1,10 +1,15 @@
 //! shadcn `<Accordion>`.
 
-use std::{cell::Cell, panic::Location, rc::Rc, time::Duration};
+use std::{
+    cell::Cell,
+    panic::Location,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, Div, ElementId, Entity, FontWeight, Pixels,
-    SharedString, Stateful, StyleRefinement, Task, Window, div, prelude::*, px, transparent_black,
+    AnyElement, App, Div, ElementId, Entity, FontWeight, Pixels, SharedString, Stateful,
+    StyleRefinement, Task, Window, div, prelude::*, px, transparent_black,
 };
 
 use crate::{
@@ -285,15 +290,34 @@ fn next_phase(phase: Phase, open: bool) -> Phase {
     }
 }
 
-/// The height of the content while it unfolds or folds, from its measured full height and
-/// the eased progress of the animation.
-fn animated_height(phase: Phase, full: Option<Pixels>, progress: f32) -> Pixels {
-    let full = full.unwrap_or(px(0.));
-    match phase {
-        Phase::Opening => full * progress,
-        Phase::Closing => full * (1. - progress),
-        Phase::Open | Phase::Closed => full,
+/// The share of its full height that an item's content shows: it moves from `from` to `to`
+/// over [`DURATION`] with an ease-out curve.
+#[derive(Clone, Copy, Debug)]
+struct Motion {
+    from: f32,
+    to: f32,
+    started: Instant,
+}
+
+impl Motion {
+    fn at_rest(open: bool) -> Self {
+        let fraction = if open { 1. } else { 0. };
+        Self {
+            from: fraction,
+            to: fraction,
+            started: Instant::now(),
+        }
     }
+
+    fn fraction(&self) -> f32 {
+        fraction(self.from, self.to, self.started.elapsed())
+    }
+}
+
+/// The share shown `elapsed` after a motion from `from` to `to` started.
+fn fraction(from: f32, to: f32, elapsed: Duration) -> f32 {
+    let progress = (elapsed.as_secs_f32() / DURATION.as_secs_f32()).min(1.);
+    from + (to - from) * ease_out(progress)
 }
 
 /// CSS `ease-out`: fast at the start, slow at the end.
@@ -304,19 +328,21 @@ fn ease_out(progress: f32) -> f32 {
 /// State of one item, kept while the accordion is in the element tree.
 struct ItemState {
     phase: Phase,
+    motion: Motion,
     height: Rc<Cell<Option<Pixels>>>,
     transition: Option<Task<()>>,
 }
 
 /// The content area of one item in its current phase.
 struct Panel {
-    key: ElementId,
     phase: Phase,
+    fraction: f32,
     height: Rc<Cell<Option<Pixels>>>,
 }
 
 impl Panel {
-    /// Reads the item state and moves it to the phase that follows `open`.
+    /// Reads the item state, moves it to the phase that follows `open` and asks for the next
+    /// frame while the content moves.
     fn sync(
         accordion: &ElementId,
         value: &SharedString,
@@ -325,8 +351,9 @@ impl Panel {
         cx: &mut App,
     ) -> Self {
         let key = ElementId::NamedChild(Box::new(accordion.clone()), value.clone());
-        let state = window.use_keyed_state(key.clone(), cx, |_, _| ItemState {
+        let state = window.use_keyed_state(key, cx, |_, _| ItemState {
             phase: if open { Phase::Open } else { Phase::Closed },
+            motion: Motion::at_rest(open),
             height: Rc::default(),
             transition: None,
         });
@@ -335,56 +362,53 @@ impl Panel {
         if phase != current {
             enter(&state, phase, window, cx);
         }
-        let height = state.read(cx).height.clone();
-        Self { key, phase, height }
+        if matches!(phase, Phase::Opening | Phase::Closing) {
+            window.request_animation_frame();
+        }
+        let state = state.read(cx);
+        Self {
+            phase,
+            fraction: state.motion.fraction(),
+            height: state.height.clone(),
+        }
     }
 
-    /// The content, clipped to its animated height while it unfolds or folds.
+    /// The content, clipped to its share of the full height while it unfolds or folds. The
+    /// wrapper has no id, so the content keeps its element state when the motion ends.
     fn render(self, content: Div) -> Option<AnyElement> {
         if self.phase == Phase::Closed {
             return None;
         }
-        let measured = self.height.clone();
-        let wrapper = div()
-            .flex()
-            .flex_col()
-            .overflow_hidden()
-            .on_children_prepainted(move |bounds, _, _| {
-                if let Some(bounds) = bounds.first() {
-                    measured.set(Some(bounds.size.height));
-                }
-            })
-            .child(content.flex_none());
-        Some(match self.phase {
-            Phase::Opening | Phase::Closing => animated(wrapper, self).into_any_element(),
-            Phase::Open | Phase::Closed => wrapper.into_any_element(),
-        })
+        let full = self.height.get().unwrap_or(px(0.));
+        let measured = self.height;
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .overflow_hidden()
+                .when(self.phase != Phase::Open, |wrapper| {
+                    wrapper.h(full * self.fraction)
+                })
+                .on_children_prepainted(move |bounds, _, _| {
+                    if let Some(bounds) = bounds.first() {
+                        measured.set(Some(bounds.size.height));
+                    }
+                })
+                .child(content.flex_none())
+                .into_any_element(),
+        )
     }
 }
 
-fn animated(wrapper: Div, panel: Panel) -> impl IntoElement {
-    let Panel { key, phase, height } = panel;
-    let name = if phase == Phase::Opening {
-        "unfold"
-    } else {
-        "fold"
-    };
-    wrapper.with_animation(
-        ElementId::NamedChild(Box::new(key), name.into()),
-        Animation::new(DURATION).with_easing(ease_out),
-        move |wrapper, progress| wrapper.h(animated_height(phase, height.get(), progress)),
-    )
-}
-
-/// Stores `phase` and, for a transition, a timer that settles it after [`DURATION`].
-/// Replacing the timer cancels the previous one.
+/// Stores `phase`. A transition starts its motion from the share shown now, so a click during
+/// a motion reverses it smoothly, and a timer settles it after [`DURATION`].
 fn enter(state: &Entity<ItemState>, phase: Phase, window: &mut Window, cx: &mut App) {
-    let settled = match phase {
-        Phase::Opening => Some(Phase::Open),
-        Phase::Closing => Some(Phase::Closed),
-        Phase::Open | Phase::Closed => None,
+    let (to, settled) = match phase {
+        Phase::Opening => (1., Phase::Open),
+        Phase::Closing => (0., Phase::Closed),
+        Phase::Open | Phase::Closed => return,
     };
-    let transition = settled.map(|settled| {
+    let transition = {
         let state = state.clone();
         window.spawn(cx, async move |cx| {
             cx.background_executor().timer(DURATION).await;
@@ -395,10 +419,15 @@ fn enter(state: &Entity<ItemState>, phase: Phase, window: &mut Window, cx: &mut 
                 })
                 .ok();
         })
-    });
+    };
     state.update(cx, |state, _| {
+        state.motion = Motion {
+            from: state.motion.fraction(),
+            to,
+            started: Instant::now(),
+        };
         state.phase = phase;
-        state.transition = transition;
+        state.transition = Some(transition);
     });
 }
 
@@ -457,16 +486,15 @@ mod tests {
     }
 
     #[test]
-    fn content_height_follows_the_animation() {
-        let full = Some(px(80.));
-        assert_eq!(animated_height(Phase::Opening, full, 0.), px(0.));
-        assert_eq!(animated_height(Phase::Opening, full, 0.5), px(40.));
-        assert_eq!(animated_height(Phase::Opening, None, 0.5), px(0.));
-        assert_eq!(animated_height(Phase::Closing, full, 0.), px(80.));
-        assert_eq!(animated_height(Phase::Closing, full, 1.), px(0.));
-        assert_eq!(ease_out(0.), 0.);
-        assert_eq!(ease_out(1.), 1.);
-        assert!(ease_out(0.5) > 0.5);
+    fn shown_fraction_eases_from_start_to_end() {
+        let ms = Duration::from_millis;
+        assert_eq!(fraction(0., 1., ms(0)), 0.);
+        assert_eq!(fraction(0., 1., ms(100)), 0.75);
+        assert_eq!(fraction(0., 1., ms(200)), 1.);
+        assert_eq!(fraction(0., 1., ms(500)), 1.);
+        assert_eq!(fraction(1., 0., ms(100)), 0.25);
+        assert_eq!(fraction(0.4, 0., ms(0)), 0.4);
+        assert_eq!(fraction(0.4, 0., ms(200)), 0.);
     }
 
     #[test]

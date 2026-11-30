@@ -33,9 +33,7 @@ impl Docs {
         };
         markup! {
             <div flex flex_col overflow_hidden rounded_2xl border_1 border_color={border}>
-                <div flex items_center justify_center w_full min_h={px(PREVIEW_HEIGHT)} p_10>
-                    {preview}
-                </div>
+                {example_area().child(preview)}
                 <div border_t_1 border_color={border} bg={background}>
                     {source}
                 </div>
@@ -103,5 +101,71 @@ fn full_source(ix: usize, example: &Example, scroll: &ScrollHandle, mode: ThemeM
             {contain_scroll(scroller, Some(scroll.clone()))}
             {copy_button(ix, source.into())}
         </div>
+    }
+}
+
+/// The area that shows a live example, centered. It is a column, so the example gets its width
+/// before its height and text that wraps is measured at its final width.
+fn example_area() -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .w_full()
+        .min_h(px(PREVIEW_HEIGHT))
+        .p_10()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{cell::Cell, rc::Rc};
+
+    use gpui::{Pixels, TestAppContext};
+
+    use super::*;
+
+    type Heights = Rc<Cell<(Pixels, Pixels)>>;
+
+    struct Harness(Heights);
+
+    impl Render for Harness {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let (example, content) = (self.0.clone(), self.0.clone());
+            let text = "Returns accepted within 30 days. Items must be unused and in original packaging. Refunds processed within 5-7 business days.";
+            div().w(px(640.)).child(
+                example_area()
+                    .on_children_prepainted(move |bounds, _, _| {
+                        example.set((bounds[0].size.height, example.get().1))
+                    })
+                    .child(
+                        div()
+                            .w_full()
+                            .max_w(px(384.))
+                            .flex()
+                            .flex_col()
+                            .on_children_prepainted(move |bounds, _, _| {
+                                let sum = bounds
+                                    .iter()
+                                    .fold(px(0.), |sum, bounds| sum + bounds.size.height);
+                                content.set((content.get().0, sum))
+                            })
+                            .child(div().h(px(40.)))
+                            .child(div().child(text)),
+                    ),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn example_is_as_tall_as_its_wrapped_content(cx: &mut TestAppContext) {
+        let heights = Heights::default();
+        let probe = heights.clone();
+        let (_, cx) = cx.add_window_view(|_, _| Harness(probe));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let (example, content) = heights.get();
+        assert!(content > px(60.), "the text does not wrap: {content:?}");
+        assert_eq!(example, content);
     }
 }
