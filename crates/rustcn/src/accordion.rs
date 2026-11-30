@@ -368,36 +368,54 @@ impl Panel {
         let state = state.read(cx);
         Self {
             phase,
-            fraction: state.motion.fraction(),
+            fraction: match phase {
+                Phase::Open => 1.,
+                Phase::Closed => 0.,
+                Phase::Opening | Phase::Closing => state.motion.fraction(),
+            },
             height: state.height.clone(),
         }
     }
 
-    /// The content, clipped to its share of the full height while it unfolds or folds. The
-    /// wrapper has no id, so the content keeps its element state when the motion ends.
+    /// The content in a wrapper of explicit height: its share of the full height while it
+    /// unfolds or folds, and the full height once open. A height that does not depend on the
+    /// text lets the parents of the accordion measure it right. When the measured height
+    /// changes, the next frame uses it.
     fn render(self, content: Div) -> Option<AnyElement> {
         if self.phase == Phase::Closed {
             return None;
         }
-        let full = self.height.get().unwrap_or(px(0.));
+        let height = match self.height.get() {
+            Some(full) => Some(full * self.fraction),
+            None if self.phase == Phase::Open => None,
+            None => Some(px(0.)),
+        };
         let measured = self.height;
         Some(
             div()
                 .flex()
                 .flex_col()
                 .overflow_hidden()
-                .when(self.phase != Phase::Open, |wrapper| {
-                    wrapper.h(full * self.fraction)
-                })
-                .on_children_prepainted(move |bounds, _, _| {
-                    if let Some(bounds) = bounds.first() {
+                .when_some(height, |wrapper, height| wrapper.h(height))
+                .on_children_prepainted(move |bounds, window, _| {
+                    let Some(bounds) = bounds.first() else {
+                        return;
+                    };
+                    if height_changed(measured.get(), bounds.size.height) {
                         measured.set(Some(bounds.size.height));
+                        window.request_animation_frame();
                     }
                 })
                 .child(content.flex_none())
                 .into_any_element(),
         )
     }
+}
+
+/// Whether the content height moved by a pixel or more. Smaller differences come from pixel
+/// snapping, and following them would redraw forever.
+fn height_changed(stored: Option<Pixels>, measured: Pixels) -> bool {
+    stored.is_none_or(|stored| (stored - measured).abs() >= px(1.))
 }
 
 /// Stores `phase`. A transition starts its motion from the share shown now, so a click during
@@ -495,6 +513,13 @@ mod tests {
         assert_eq!(fraction(1., 0., ms(100)), 0.25);
         assert_eq!(fraction(0.4, 0., ms(0)), 0.4);
         assert_eq!(fraction(0.4, 0., ms(200)), 0.);
+    }
+
+    #[test]
+    fn snapping_does_not_change_the_height() {
+        assert!(height_changed(None, px(55.5)));
+        assert!(!height_changed(Some(px(55.5)), px(56.)));
+        assert!(height_changed(Some(px(55.5)), px(78.)));
     }
 
     #[test]
