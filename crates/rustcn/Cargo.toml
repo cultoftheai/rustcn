@@ -1,8 +1,10 @@
 [package]
-name = "rsx_ui"
+name = "rustcn"
+description = "shadcn/ui components ported to GPUI, with a light/dark theme. Works well with rsmarkup."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 gpui.workspace = true

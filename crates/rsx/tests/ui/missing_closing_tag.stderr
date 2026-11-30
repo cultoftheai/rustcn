@@ -1,5 +1,0 @@
-error: missing closing tag `</div>`
- --> tests/ui/missing_closing_tag.rs:2:26
-  |
-2 |     let _ = rsx::rsx! { <div>"x" };
-  |                          ^^^

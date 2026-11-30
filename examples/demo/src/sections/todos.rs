@@ -1,8 +1,8 @@
 //! The todo list card.
 
 use gpui::{Context, Div, Entity, SharedString, div, prelude::*, px};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 use crate::app::Demo;
 
@@ -53,7 +53,7 @@ impl Todos {
         };
         Self {
             items: vec![
-                todo("Read docs/rsx-syntax.md", true),
+                todo("Read docs/markup-syntax.md", true),
                 todo("Port a shadcn component", false),
                 todo("Try the dark theme", false),
             ],
@@ -113,7 +113,7 @@ impl Demo {
         let todos = &self.todos;
         let theme = cx.theme();
         let visible = todos.visible();
-        rsx! {
+        markup! {
             <Card flex_1 min_w={px(420.)}>
                 <CardHeader>
                     <div flex items_center justify_between>
@@ -180,7 +180,7 @@ impl Demo {
     fn render_todo(&self, ix: usize, todo: &Todo, cx: &Context<Self>) -> Div {
         let theme = cx.theme();
         let hover_background = theme.accent;
-        rsx! {
+        markup! {
             <div
                 flex
                 items_center

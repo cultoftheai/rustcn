@@ -1,7 +1,8 @@
-//! `rsx_ui`: a port of shadcn/ui to GPUI.
+//! `rustcn`: a port of shadcn/ui to GPUI.
 //!
 //! Every component is a builder: `Component::new()` followed by chainable setters
-//! named after the JSX attributes `rsx!` accepts. Call [`init`] once at startup.
+//! named like JSX attributes, so components work well with the `markup!` macro of
+//! `rsmarkup`. Call [`init`] once at startup.
 
 #[macro_use]
 mod macros;
@@ -34,7 +35,7 @@ pub use theme::{ActiveTheme, Theme, ThemeMode};
 
 use gpui::App;
 
-/// Everything needed to build UIs with `rsx_ui` in one import.
+/// Everything needed to build UIs with `rustcn` in one import.
 pub mod prelude {
     pub use crate::{
         ActiveTheme, Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant,

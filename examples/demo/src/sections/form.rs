@@ -3,8 +3,8 @@
 use gpui::{
     App, ClickEvent, Context, Div, Entity, FontWeight, SharedString, Window, div, prelude::*,
 };
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 use crate::app::Demo;
 
@@ -81,7 +81,7 @@ impl Demo {
     /// The form card: fields, toggles, validation alert and the submit button.
     pub(crate) fn render_form(&self, cx: &Context<Self>) -> Card {
         let form = &self.form;
-        rsx! {
+        markup! {
             <Card flex_1 min_w={gpui::px(420.)}>
                 <CardHeader>
                     <CardTitle>"Create an account"</CardTitle>
@@ -129,7 +129,7 @@ impl Demo {
     pub(crate) fn render_dialog(&self, cx: &Context<Self>) -> Dialog {
         let submitted = self.form.submitted.as_ref();
         let theme = cx.theme();
-        rsx! {
+        markup! {
             <Dialog
                 open={submitted.is_some()}
                 on_close={Self::dismiss_handler(cx)}
@@ -178,7 +178,7 @@ impl Demo {
 }
 
 fn field(label: &'static str, state: &Entity<InputState>, placeholder: &'static str) -> Div {
-    rsx! {
+    markup! {
         <div flex flex_col gap_2>
             <Label>{label}</Label>
             <Input {state} {placeholder} />
@@ -187,7 +187,7 @@ fn field(label: &'static str, state: &Entity<InputState>, placeholder: &'static 
 }
 
 fn summary_row(label: &'static str, value: SharedString, theme: &Theme) -> Div {
-    rsx! {
+    markup! {
         <div flex justify_between py_2 border_b_1 border_color={theme.border} text_sm>
             <div text_color={theme.muted_foreground}>{label}</div>
             <div font_weight={FontWeight::MEDIUM}>{value}</div>

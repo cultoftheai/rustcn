@@ -1,6 +1,6 @@
-# rsx! — syntax contract
+# markup! — syntax contract
 
-`rsx!` is a thin proc macro. It turns JSX-like markup into GPUI builder chains.
+`markup!` is a thin proc macro. It turns JSX-like markup into GPUI builder chains.
 It knows nothing about concrete components: it never checks if a method exists.
 `rustc` does that, and errors point at the user's tokens (spans are preserved).
 
@@ -28,7 +28,7 @@ constructors see the tag position as the caller location.
 | `on_mouse_down={MouseButton::Left, handler}` (comma list) | `.on_mouse_down(MouseButton::Left, handler)` |
 | `on:click={h}` (namespaced `a:b`) | `.on_click(h)` |
 | `footer=<Button>"Ok"</Button>` (slot: element value) | `.footer(Button::new().child("Ok"))` |
-| `footer=<>...</>` (slot: fragment value) | `.footer(::rsx::Fragment)` |
+| `footer=<>...</>` (slot: fragment value) | `.footer(::rsmarkup::Fragment)` |
 
 Values are opaque `syn::Expr`s: closures, `cx.listener(...)`, `move |ev, window, cx| ...` are passed through untouched.
 
@@ -48,7 +48,7 @@ Values are opaque `syn::Expr`s: closures, `cx.listener(...)`, `move |ev, window,
 ## Roots
 
 - One element: the expression is the builder itself (e.g. a `Div`, a `Button`).
-- A fragment `<>...</>` or several root nodes: a `::rsx::Fragment`
+- A fragment `<>...</>` or several root nodes: a `::rsmarkup::Fragment`
   (`Vec<AnyElement>` wrapper, `IntoIterator<Item = AnyElement>`, usable with `.children(...)` or `{..frag}`).
 - Where a single element is expected (e.g. a slot `footer=<>...</>` taking `impl IntoElement`),
   a `Fragment` renders as a row: `div().flex().items_center().gap_2().children(..)`.
@@ -58,5 +58,5 @@ Values are opaque `syn::Expr`s: closures, `cx.listener(...)`, `move |ev, window,
 - With no control flow the output is a plain chain, exactly like the spec:
   `Button::new().variant(ButtonVariant::Primary).on_click(cx.listener(Self::save)).child("Save")`.
 - With control flow the element becomes a block that rebinds a hygienic
-  (`Span::mixed_site()`) local: `{ let __rsx = Div::new()...; let __rsx = if c { __rsx.child(..) } else { __rsx }; __rsx }`.
+  (`Span::mixed_site()`) local: `{ let __markup = Div::new()...; let __markup = if c { __markup.child(..) } else { __markup }; __markup }`.
   No trait (`FluentBuilder`) is required, so it works for any builder whose methods return a value.

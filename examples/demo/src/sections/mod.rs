@@ -12,8 +12,8 @@ pub use footer::footer;
 pub use header::header;
 
 use gpui::{Div, FontWeight, IntoElement, div, prelude::*};
-use rsx::prelude::*;
-use rsx_ui::Theme;
+use rsmarkup::prelude::*;
+use rustcn::Theme;
 
 /// A docs-style block: a heading, a muted description and a bordered preview area.
 fn section(
@@ -22,7 +22,7 @@ fn section(
     preview: impl IntoElement,
     theme: &Theme,
 ) -> Div {
-    rsx! {
+    markup! {
         <div flex flex_col gap_4 w_full>
             <div flex flex_col gap_1>
                 <div text_size={theme.text_xl} font_weight={FontWeight::SEMIBOLD}>{title}</div>

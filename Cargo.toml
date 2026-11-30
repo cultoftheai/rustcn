@@ -1,18 +1,19 @@
 [workspace]
 resolver = "3"
-members = ["crates/rsx_macros", "crates/rsx", "crates/rsx_ui", "examples/demo"]
+members = ["crates/rsmarkup_macros", "crates/rsmarkup", "crates/rustcn", "examples/demo"]
 
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
+repository = "https://github.com/cultoftheai/rsmarkup"
 
 [workspace.dependencies]
 gpui = { version = "0.2.2", features = ["runtime_shaders"] }
 proc-macro2 = "1"
 quote = "1"
 syn = { version = "2", features = ["full"] }
-rsx_macros = { path = "crates/rsx_macros" }
-rsx = { path = "crates/rsx" }
-rsx_ui = { path = "crates/rsx_ui" }
+rsmarkup_macros = { path = "crates/rsmarkup_macros", version = "0.1.0" }
+rsmarkup = { path = "crates/rsmarkup", version = "0.1.0" }
+rustcn = { path = "crates/rustcn", version = "0.1.0" }
 trybuild = "1"

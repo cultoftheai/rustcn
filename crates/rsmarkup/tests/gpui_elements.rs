@@ -1,10 +1,10 @@
-//! Builds real gpui elements with `rsx!`, without opening a window.
+//! Builds real gpui elements with `markup!`, without opening a window.
 
 use gpui::{AnyElement, Div, SharedString, Stateful, div, prelude::*};
-use rsx::prelude::*;
+use rsmarkup::prelude::*;
 
 fn list(items: &[&'static str], header: bool) -> Div {
-    rsx! {
+    markup! {
         <div flex flex_col>
             if header { "Items" }
             for item in items.iter().copied() {
@@ -20,13 +20,13 @@ fn list(items: &[&'static str], header: bool) -> Div {
 
 #[test]
 fn styled_div() {
-    let element: Div = rsx! { <div flex gap_2 text_color={gpui::red()}>"hello"</div> };
+    let element: Div = markup! { <div flex gap_2 text_color={gpui::red()}>"hello"</div> };
     let _: AnyElement = element.into_any_element();
 }
 
 #[test]
 fn id_gives_stateful_div() {
-    let element: Stateful<Div> = rsx! {
+    let element: Stateful<Div> = markup! {
         <div id="row" flex cursor_pointer on:click={|_, _, _| {}}>"click me"</div>
     };
     let _: AnyElement = element.into_any_element();
@@ -34,7 +34,7 @@ fn id_gives_stateful_div() {
 
 #[test]
 fn nested_children() {
-    let element: Div = rsx! {
+    let element: Div = markup! {
         <div flex flex_col>
             <div>"a"</div>
             <div id="b">{SharedString::from("b")}</div>
@@ -46,20 +46,20 @@ fn nested_children() {
 
 #[test]
 fn multi_root_is_a_fragment() {
-    let fragment: Fragment = rsx! { "a" <div /> {SharedString::from("c")} };
+    let fragment: Fragment = markup! { "a" <div /> {SharedString::from("c")} };
     assert_eq!(fragment.into_iter().count(), 3);
 }
 
 #[test]
 fn fragment_root_is_a_fragment() {
-    let fragment: Fragment = rsx! { <><div /></> };
+    let fragment: Fragment = markup! { <><div /></> };
     assert_eq!(fragment.into_iter().count(), 1);
 }
 
 #[test]
 fn fragment_as_children() {
-    let parent: Div = div().children(rsx! { "a" <div /> });
-    let spread: Div = rsx! { <div>{..rsx! { "b" <div /> }}</div> };
+    let parent: Div = div().children(markup! { "a" <div /> });
+    let spread: Div = markup! { <div>{..markup! { "b" <div /> }}</div> };
     let _: AnyElement = parent.into_any_element();
     let _: AnyElement = spread.into_any_element();
 }
@@ -72,7 +72,7 @@ fn control_flow_with_elements() {
 
 #[test]
 fn control_flow_in_fragment() {
-    let fragment: Fragment = rsx! {
+    let fragment: Fragment = markup! {
         <>
             for _ in 0..3 { <div /> }
             if false { "hidden" }
@@ -83,5 +83,5 @@ fn control_flow_in_fragment() {
 
 #[test]
 fn fragment_as_slot_element() {
-    let _: AnyElement = rsx! { <>"a" <div /></> }.into_any_element();
+    let _: AnyElement = markup! { <>"a" <div /></> }.into_any_element();
 }

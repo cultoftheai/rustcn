@@ -1,8 +1,8 @@
 //! The badge row and separators.
 
 use gpui::{Div, div, prelude::*};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 use super::section;
 
@@ -15,7 +15,7 @@ const BADGES: [(BadgeVariant, &str); 4] = [
 
 /// All badge variants, separated from a row of links by horizontal and vertical separators.
 pub fn badges(theme: &Theme) -> Div {
-    let preview = rsx! {
+    let preview = markup! {
         <div flex flex_col gap_4>
             <div flex items_center gap_2>
                 for (variant, name) in BADGES {

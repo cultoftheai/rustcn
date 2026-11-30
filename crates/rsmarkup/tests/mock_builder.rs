@@ -1,6 +1,6 @@
-//! Checks the exact builder calls `rsx!` generates, using a builder that records them.
+//! Checks the exact builder calls `markup!` generates, using a builder that records them.
 
-use rsx::prelude::*;
+use rsmarkup::prelude::*;
 
 /// A builder that records every method call made on it.
 #[derive(Default)]
@@ -119,7 +119,7 @@ mod mocks {
 }
 
 fn sign(n: i32) -> String {
-    rsx! {
+    markup! {
         <Mock>
             if n > 0 { "pos" } else if n < 0 { "neg" } else { "zero" }
         </Mock>
@@ -128,15 +128,15 @@ fn sign(n: i32) -> String {
 }
 
 fn maybe(show: bool) -> String {
-    rsx! { <Mock>"a" if show { "b" } "c"</Mock> }.log()
+    markup! { <Mock>"a" if show { "b" } "c"</Mock> }.log()
 }
 
 fn unwrap(value: Option<&str>) -> String {
-    rsx! { <Mock>if let Some(v) = value { {v} } else { "none" }</Mock> }.log()
+    markup! { <Mock>if let Some(v) = value { {v} } else { "none" }</Mock> }.log()
 }
 
 fn classify(n: i32) -> String {
-    rsx! {
+    markup! {
         <Mock>
             match n {
                 0 => "zero",
@@ -151,17 +151,17 @@ fn classify(n: i32) -> String {
 
 #[test]
 fn constructors() {
-    assert_eq!(rsx! { <Mock /> }.log(), "new");
-    assert_eq!(rsx! { <Mock></Mock> }.log(), "new");
-    assert_eq!(rsx! { <mock /> }.log(), "mock");
-    assert_eq!(rsx! { <mocks::Mock></mocks::Mock> }.log(), "new");
-    assert_eq!(rsx! { <mocks::mock /> }.log(), "mock");
+    assert_eq!(markup! { <Mock /> }.log(), "new");
+    assert_eq!(markup! { <Mock></Mock> }.log(), "new");
+    assert_eq!(markup! { <mock /> }.log(), "mock");
+    assert_eq!(markup! { <mocks::Mock></mocks::Mock> }.log(), "new");
+    assert_eq!(markup! { <mocks::mock /> }.log(), "mock");
 }
 
 #[test]
 fn attribute_forms_in_source_order() {
     let disabled = true;
-    let mock = rsx! {
+    let mock = markup! {
         <Mock
             flag
             label="Save"
@@ -182,7 +182,7 @@ fn attribute_forms_in_source_order() {
 
 #[test]
 fn slot_values() {
-    let mock = rsx! {
+    let mock = markup! {
         <Mock footer=<Mock flag>"Ok"</Mock> header=<>"a" <gpui::div /></> />
     };
     assert_eq!(mock.log(), "new.footer(new.flag().child(Ok)).header(2)");
@@ -190,7 +190,7 @@ fn slot_values() {
 
 #[test]
 fn static_children() {
-    let mock = rsx! {
+    let mock = markup! {
         <Mock>
             "text"
             {40 + 2}
@@ -207,7 +207,7 @@ fn static_children() {
 
 #[test]
 fn nested_elements() {
-    let mock = rsx! {
+    let mock = markup! {
         <Mock>
             <Mock size=1>
                 <mock>"deep"</mock>
@@ -220,7 +220,7 @@ fn nested_elements() {
 #[test]
 fn attributes_before_control_flow_children() {
     let hidden = false;
-    let mock = rsx! { <Mock flag size=3>if hidden { "never" } "end"</Mock> };
+    let mock = markup! { <Mock flag size=3>if hidden { "never" } "end"</Mock> };
     assert_eq!(mock.log(), "new.flag().size(3).child(end)");
 }
 
@@ -246,7 +246,7 @@ fn if_let() {
 #[test]
 fn for_with_pattern() {
     let pairs = [("a", 1), ("b", 2)];
-    let mock = rsx! {
+    let mock = markup! {
         <Mock>
             for (i, (name, n)) in pairs.into_iter().enumerate() {
                 {format!("{i}:{name}")} {n}
@@ -267,7 +267,7 @@ fn match_with_guards_and_arm_bodies() {
 #[test]
 fn nested_control_flow() {
     let rows = [Some(1), None, Some(3)];
-    let mock = rsx! {
+    let mock = markup! {
         <Mock>
             if rows.len() > 1 {
                 for row in rows {
@@ -285,7 +285,7 @@ fn nested_control_flow() {
 
 #[test]
 fn fragment_with_control_flow_is_flattened() {
-    let mock = rsx! {
+    let mock = markup! {
         <Mock>
             <>"a" for n in 1..3 { <Mock size={n} /> }</>
             <Mock>if true { <>"b" "c"</> }</Mock>

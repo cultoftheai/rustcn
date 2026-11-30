@@ -1,17 +1,17 @@
 //! The page title with the light / dark switch.
 
 use gpui::{Div, FontWeight, div, prelude::*, px};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 /// The title row: heading, mode badge and the theme switch.
 pub fn header(theme: &Theme) -> Div {
     let dark = theme.mode() == ThemeMode::Dark;
-    rsx! {
+    markup! {
         <div flex flex_wrap items_end justify_between gap_6>
             <div flex flex_col gap_2>
                 <div flex items_center gap_3>
-                    <div text_size={px(30.)} font_weight={FontWeight::BOLD}>"rsx + shadcn for GPUI"</div>
+                    <div text_size={px(30.)} font_weight={FontWeight::BOLD}>"rsmarkup + shadcn for GPUI"</div>
                     <Badge variant={BadgeVariant::Outline}>{mode_name(theme.mode())}</Badge>
                 </div>
                 <div text_color={theme.muted_foreground}>

@@ -1,4 +1,4 @@
-//! Syntax tree of `rsx!` markup and its parsers.
+//! Syntax tree of `markup!` markup and its parsers.
 
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;

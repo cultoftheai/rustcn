@@ -6,7 +6,7 @@ use gpui::{
     Context, Entity, Focusable, IntoElement, Modifiers, Render, TestAppContext, VisualTestContext,
     Window, div, prelude::*, px,
 };
-use rsx_ui::{Button, Checkbox, Dialog, Input, InputEvent, InputState};
+use rustcn::{Button, Checkbox, Dialog, Input, InputEvent, InputState};
 
 type Log<T> = Rc<RefCell<Vec<T>>>;
 type BuildFn = dyn Fn(&mut Window, &mut Context<Harness>) -> gpui::AnyElement;
@@ -26,7 +26,7 @@ fn open_window(
     cx: &mut TestAppContext,
     build: impl Fn(&mut Window, &mut Context<Harness>) -> gpui::AnyElement + 'static,
 ) -> &mut VisualTestContext {
-    cx.update(rsx_ui::init);
+    cx.update(rustcn::init);
     let (_, cx) = cx.add_window_view(|_, _| Harness {
         build: Box::new(build),
     });

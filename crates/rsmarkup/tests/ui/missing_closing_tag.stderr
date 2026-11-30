@@ -1,0 +1,5 @@
+error: missing closing tag `</div>`
+ --> tests/ui/missing_closing_tag.rs:2:34
+  |
+2 |     let _ = rsmarkup::markup! { <div>"x" };
+  |                                  ^^^

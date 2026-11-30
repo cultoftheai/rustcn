@@ -1,8 +1,8 @@
-//! Expansion of the `rsx!` syntax tree into builder method chains.
+//! Expansion of the `markup!` syntax tree into builder method chains.
 //!
 //! Children without control flow become a plain chain (`Tag::new().a(x).child(y)`).
 //! Children with control flow become a block that rebinds a hygienic local
-//! (`{ let __rsx = Tag::new(); let __rsx = if c { .. } else { __rsx }; __rsx }`).
+//! (`{ let __markup = Tag::new(); let __markup = if c { .. } else { __markup }; __markup }`).
 
 use proc_macro2::{Ident, Span, TokenStream};
 use quote::{ToTokens, quote, quote_spanned};
@@ -66,13 +66,13 @@ fn constructor(path: &Path) -> TokenStream {
 }
 
 fn fragment(nodes: &[Node]) -> TokenStream {
-    builder(quote!(::rsx::Fragment::new()), &[], nodes)
+    builder(quote!(::rsmarkup::Fragment::new()), &[], nodes)
 }
 
 fn builder(constructor: TokenStream, attrs: &[Attr], children: &[Node]) -> TokenStream {
     let head = quote!(#constructor #(#attrs)*);
     if has_control_flow(children) {
-        let var = rsx_var();
+        let var = markup_var();
         let statements = statements(children);
         quote!({ let #var = #head; #statements #var })
     } else {
@@ -106,8 +106,8 @@ fn child_call(node: &Node) -> TokenStream {
     }
 }
 
-fn rsx_var() -> Ident {
-    Ident::new("__rsx", Span::mixed_site())
+fn markup_var() -> Ident {
+    Ident::new("__markup", Span::mixed_site())
 }
 
 fn statements(nodes: &[Node]) -> TokenStream {
@@ -115,7 +115,7 @@ fn statements(nodes: &[Node]) -> TokenStream {
 }
 
 fn statement(node: &Node) -> TokenStream {
-    let var = rsx_var();
+    let var = markup_var();
     match node {
         Node::Fragment(fragment) => statements(&fragment.children),
         Node::If(node) => {
@@ -132,7 +132,7 @@ fn statement(node: &Node) -> TokenStream {
 }
 
 fn branch(nodes: &[Node]) -> TokenStream {
-    let var = rsx_var();
+    let var = markup_var();
     let statements = statements(nodes);
     quote!({ #statements #var })
 }
@@ -149,14 +149,14 @@ fn if_chain(node: &IfNode) -> TokenStream {
 }
 
 fn for_loop(node: &ForNode) -> TokenStream {
-    let var = rsx_var();
+    let var = markup_var();
     let ForNode { pat, iter, body } = node;
     let body = branch(body);
     quote!(let #var = { let mut #var = #var; for #pat in #iter { #var = #body; } #var };)
 }
 
 fn match_arms(node: &MatchNode) -> TokenStream {
-    let var = rsx_var();
+    let var = markup_var();
     let expr = &node.expr;
     let arms = node.arms.iter().map(|arm| {
         let pat = &arm.pat;
@@ -237,7 +237,7 @@ mod tests {
         let expected = quote! {
             Dialog::new()
                 .footer(Button::new().child("Ok"))
-                .header(::rsx::Fragment::new().child("a").child("b"))
+                .header(::rsmarkup::Fragment::new().child("a").child("b"))
         };
         assert_eq!(expand(input), normalize(expected));
     }
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn multiple_roots_become_a_fragment() {
-        let expected = quote!(::rsx::Fragment::new().child(div()).child("x"));
+        let expected = quote!(::rsmarkup::Fragment::new().child(div()).child("x"));
         assert_eq!(expand(quote!(<div/> "x")), normalize(expected.clone()));
         assert_eq!(expand(quote!(<><div/> "x"</>)), normalize(expected));
     }
@@ -266,12 +266,12 @@ mod tests {
             <div>"a" if c { "b" } else if let Some(x) = o { {x} } else { <span/> }</div>
         };
         let expected = quote! {{
-            let __rsx = div();
-            let __rsx = __rsx.child("a");
-            let __rsx = if c { let __rsx = __rsx.child("b"); __rsx }
-                else if let Some(x) = o { let __rsx = __rsx.child(x); __rsx }
-                else { let __rsx = __rsx.child(span()); __rsx };
-            __rsx
+            let __markup = div();
+            let __markup = __markup.child("a");
+            let __markup = if c { let __markup = __markup.child("b"); __markup }
+                else if let Some(x) = o { let __markup = __markup.child(x); __markup }
+                else { let __markup = __markup.child(span()); __markup };
+            __markup
         }};
         assert_eq!(expand(input), normalize(expected));
     }
@@ -279,9 +279,9 @@ mod tests {
     #[test]
     fn if_without_else_keeps_builder() {
         let expected = quote! {{
-            let __rsx = div();
-            let __rsx = if c { let __rsx = __rsx.child("b"); __rsx } else { __rsx };
-            __rsx
+            let __markup = div();
+            let __markup = if c { let __markup = __markup.child("b"); __markup } else { __markup };
+            __markup
         }};
         assert_eq!(expand(quote!(<div>if c { "b" }</div>)), normalize(expected));
     }
@@ -289,15 +289,15 @@ mod tests {
     #[test]
     fn for_loop_rebinds() {
         let expected = quote! {{
-            let __rsx = div();
-            let __rsx = {
-                let mut __rsx = __rsx;
+            let __markup = div();
+            let __markup = {
+                let mut __markup = __markup;
                 for (i, item) in items.iter().enumerate() {
-                    __rsx = { let __rsx = __rsx.child(item); __rsx };
+                    __markup = { let __markup = __markup.child(item); __markup };
                 }
-                __rsx
+                __markup
             };
-            __rsx
+            __markup
         }};
         let input = quote!(<div>for (i, item) in items.iter().enumerate() { {item} }</div>);
         assert_eq!(expand(input), normalize(expected));
@@ -313,13 +313,13 @@ mod tests {
             }</div>
         };
         let expected = quote! {{
-            let __rsx = div();
-            let __rsx = match state {
-                State::A(n) if n > 0 => { let __rsx = __rsx.child("pos"); let __rsx = __rsx.child(n); __rsx },
-                State::B => { let __rsx = __rsx.child(span()); __rsx },
-                _ => { let __rsx = __rsx.child("other"); __rsx },
+            let __markup = div();
+            let __markup = match state {
+                State::A(n) if n > 0 => { let __markup = __markup.child("pos"); let __markup = __markup.child(n); __markup },
+                State::B => { let __markup = __markup.child(span()); __markup },
+                _ => { let __markup = __markup.child("other"); __markup },
             };
-            __rsx
+            __markup
         }};
         assert_eq!(expand(input), normalize(expected));
     }

@@ -1,18 +1,19 @@
-# rsx
+# rsmarkup
 
-`rsx` brings JSX-like markup to [GPUI](https://www.gpui.rs/), the UI framework behind Zed.
-The `rsx!` macro is a thin proc macro: it turns markup into the same GPUI builder chains you
-would write by hand, so there is no runtime and no virtual DOM. `rsx_ui` is a port of
-[shadcn/ui](https://ui.shadcn.com/) components built for that markup.
+`rsmarkup` brings JSX-like markup to [GPUI](https://www.gpui.rs/), the UI framework behind Zed.
+The `markup!` macro is a thin proc macro: it turns markup into the same GPUI builder chains you
+would write by hand, so there is no runtime and no virtual DOM. `rustcn` is a port of
+[shadcn/ui](https://ui.shadcn.com/) components to GPUI. It does not depend on `rsmarkup`, but
+works well with it.
 
 ## Workspace
 
 | Path | Package | What it is |
 |---|---|---|
-| `crates/rsx_macros` | `rsx_macros` | The `rsx!` proc macro (parser + codegen). |
-| `crates/rsx` | `rsx` | Re-exports `rsx!` and provides `Fragment`. Depend on this one. |
-| `crates/rsx_ui` | `rsx_ui` | shadcn components: Button, Badge, Card, Separator, Label, Input, Checkbox, Switch, Alert, Progress, Dialog, and the theme. |
-| `examples/demo` | `rsx_demo` | A small app that shows every component. |
+| `crates/rsmarkup_macros` | `rsmarkup_macros` | The `markup!` proc macro (parser + codegen). Use `rsmarkup` instead. |
+| `crates/rsmarkup` | `rsmarkup` | Re-exports `markup!` and provides `Fragment`. Depend on this one. |
+| `crates/rustcn` | `rustcn` | shadcn components: Button, Badge, Card, Separator, Label, Input, Checkbox, Switch, Alert, Progress, Dialog, and the theme. |
+| `examples/demo` | `rsmarkup_demo` | A small app that shows every component. |
 
 ## Syntax
 
@@ -31,14 +32,14 @@ would write by hand, so there is no runtime and no virtual DOM. `rsx_ui` is a po
 
 Attributes are applied first, then children, both in source order. The macro does not know
 any component: `rustc` checks every method, and errors point at your tokens.
-See [docs/rsx-syntax.md](docs/rsx-syntax.md) for the full contract.
+See [docs/markup-syntax.md](docs/markup-syntax.md) for the full contract.
 
 ## Example
 
 ```rust
 use gpui::{ClickEvent, Context, IntoElement, Render, Window, prelude::*};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 struct Counter {
     count: usize,
@@ -53,7 +54,7 @@ impl Counter {
 
 impl Render for Counter {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        rsx! {
+        markup! {
             <Card w_80>
                 <CardHeader>
                     <CardTitle>"Counter"</CardTitle>
@@ -71,12 +72,12 @@ impl Render for Counter {
 }
 ```
 
-Call `rsx_ui::init(cx)` once at startup. It installs the light theme and the key bindings
+Call `rustcn::init(cx)` once at startup. It installs the light theme and the key bindings
 used by `Input`.
 
 ## Theme switching
 
-The theme is a GPUI global (`rsx_ui::Theme`) with the shadcn zinc tokens. Components read it
+The theme is a GPUI global (`rustcn::Theme`) with the shadcn zinc tokens. Components read it
 with `cx.theme()` (from the `ActiveTheme` trait) every time they render.
 `Theme::toggle(cx)` or `Theme::set_mode(ThemeMode::Dark, cx)` replaces the global and
 refreshes all windows, so the whole UI re-themes at once. Use `cx.theme()` in your own views
@@ -85,8 +86,8 @@ for page colors, as the demo does for its background and text.
 ## Commands
 
 ```sh
-cargo test --workspace   # all tests
-cargo run -p rsx_demo    # the demo app
+cargo test --workspace      # all tests
+cargo run -p rsmarkup_demo  # the demo app
 ```
 
 ## Note on `runtime_shaders`

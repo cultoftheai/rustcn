@@ -1,4 +1,4 @@
-//! A small GPUI app showcasing `rsx!` markup and the `rsx_ui` shadcn components.
+//! A small GPUI app showcasing `rsmarkup` markup and the `rustcn` shadcn components.
 
 mod app;
 mod sections;
@@ -10,11 +10,11 @@ use gpui::{
 
 use app::Demo;
 
-gpui::actions!(rsx_demo, [ToggleTheme, ClearDone, CloseDialog, Quit]);
+gpui::actions!(rsmarkup_demo, [ToggleTheme, ClearDone, CloseDialog, Quit]);
 
 fn main() {
     Application::new().run(|cx: &mut App| {
-        rsx_ui::init(cx);
+        rustcn::init(cx);
         bind_keys(cx);
         cx.on_action(|_: &Quit, cx| cx.quit());
         open_window(cx);
@@ -38,7 +38,7 @@ fn open_window(cx: &mut App) {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         titlebar: Some(TitlebarOptions {
-            title: Some("rsx demo".into()),
+            title: Some("rsmarkup demo".into()),
             ..Default::default()
         }),
         ..Default::default()
@@ -54,14 +54,14 @@ fn open_window(cx: &mut App) {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use rsx_ui::{ActiveTheme, ThemeMode};
+    use rustcn::{ActiveTheme, ThemeMode};
 
     use super::*;
 
     #[gpui::test]
     fn renders_and_handles_shortcuts(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            rsx_ui::init(cx);
+            rustcn::init(cx);
             bind_keys(cx);
         });
         let (demo, cx) = cx.add_window_view(Demo::new);

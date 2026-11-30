@@ -1,8 +1,8 @@
 //! The button gallery and the click counter.
 
 use gpui::{ClickEvent, Context, Div, Window, div, prelude::*, px};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 use super::section;
 use crate::app::Demo;
@@ -27,7 +27,7 @@ impl Demo {
     /// Every variant in every size, plus a disabled button and a click counter.
     pub(crate) fn render_buttons(&self, cx: &Context<Self>) -> Div {
         let theme = cx.theme();
-        let gallery = rsx! {
+        let gallery = markup! {
             <div flex flex_col gap_4>
                 for (row, (variant, name)) in VARIANTS.into_iter().enumerate() {
                     <div flex items_center gap_3>

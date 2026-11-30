@@ -1,13 +1,13 @@
 //! JSX-like markup for GPUI.
 //!
-//! `rsx!` turns markup into ordinary GPUI builder chains: elements become
+//! `markup!` turns markup into ordinary GPUI builder chains: elements become
 //! constructor calls, attributes become method calls and children become
 //! `.child(..)` / `.children(..)` calls. The syntax is described in
-//! `docs/rsx-syntax.md`.
+//! `docs/markup-syntax.md`.
 //!
 //! ```ignore
 //! use gpui::{Context, IntoElement, Render, Window, div, prelude::*};
-//! use rsx::prelude::*;
+//! use rsmarkup::prelude::*;
 //!
 //! struct Counter {
 //!     count: usize,
@@ -15,7 +15,7 @@
 //!
 //! impl Render for Counter {
 //!     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-//!         rsx! {
+//!         markup! {
 //!             <div flex flex_col gap_2>
 //!                 "Count: " {self.count.to_string()}
 //!                 if self.count > 10 {
@@ -27,14 +27,14 @@
 //! }
 //! ```
 
-extern crate self as rsx;
+extern crate self as rsmarkup;
 
 use gpui::{AnyElement, Div, IntoElement, div, prelude::*};
 
-pub use rsx_macros::rsx;
+pub use rsmarkup_macros::markup;
 
 /// Several type-erased elements, produced by a fragment (`<>..</>`) or a
-/// multi-root `rsx!` invocation.
+/// multi-root `markup!` invocation.
 ///
 /// Pass it to a builder with `.children(fragment)` or `{..fragment}`.
 #[derive(Default)]
@@ -79,8 +79,8 @@ impl IntoElement for Fragment {
     }
 }
 
-/// Everything needed to write markup: `use rsx::prelude::*;`.
+/// Everything needed to write markup: `use rsmarkup::prelude::*;`.
 pub mod prelude {
     pub use crate::Fragment;
-    pub use rsx_macros::rsx;
+    pub use rsmarkup_macros::markup;
 }

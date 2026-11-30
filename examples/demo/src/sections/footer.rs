@@ -1,8 +1,8 @@
 //! The keyboard shortcut hints at the bottom of the page.
 
 use gpui::{Div, div, prelude::*};
-use rsx::prelude::*;
-use rsx_ui::prelude::*;
+use rsmarkup::prelude::*;
+use rustcn::prelude::*;
 
 #[cfg(target_os = "macos")]
 const SHORTCUTS: [(&str, &str); 4] = [
@@ -22,7 +22,7 @@ const SHORTCUTS: [(&str, &str); 4] = [
 
 /// A separator followed by the list of shortcuts.
 pub fn footer(theme: &Theme) -> Div {
-    rsx! {
+    markup! {
         <div flex flex_col gap_4 pt_4>
             <Separator />
             <div flex flex_wrap justify_center gap_6 text_xs text_color={theme.muted_foreground}>
@@ -38,7 +38,7 @@ pub fn footer(theme: &Theme) -> Div {
 }
 
 fn key_cap(keys: &'static str, theme: &Theme) -> Div {
-    rsx! {
+    markup! {
         <div
             px_1p5
             py_0p5
