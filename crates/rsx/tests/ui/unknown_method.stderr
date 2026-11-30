@@ -1,0 +1,5 @@
+error[E0599]: no method named `not_a_method` found for struct `gpui::Div` in the current scope
+ --> tests/ui/unknown_method.rs:4:30
+  |
+4 |     let _ = rsx::rsx! { <div not_a_method /> };
+  |                              ^^^^^^^^^^^^ method not found in `gpui::Div`

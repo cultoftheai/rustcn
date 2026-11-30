@@ -1,0 +1,23 @@
+# Build output
+/target
+debug/
+**/*.rs.bk
+*.pdb
+
+# Coverage and mutation testing
+*.profraw
+*.profdata
+lcov.info
+/coverage
+mutants.out/
+mutants.out.old/
+
+# Environment files
+.env
+.env.*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

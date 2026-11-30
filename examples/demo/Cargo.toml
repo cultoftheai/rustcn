@@ -1,0 +1,13 @@
+[package]
+name = "rsx_demo"
+edition.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+gpui.workspace = true
+rsx.workspace = true
+rsx_ui.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }

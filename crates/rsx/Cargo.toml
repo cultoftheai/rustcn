@@ -1,0 +1,11 @@
+[package]
+name = "rsx"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+gpui.workspace = true
+rsx_macros.workspace = true
+
+[dev-dependencies]
+trybuild.workspace = true
