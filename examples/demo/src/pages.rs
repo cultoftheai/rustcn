@@ -1,0 +1,31 @@
+//! The documentation pages, parsed from the markdown files in `docs/`, in sidebar order.
+
+use crate::examples;
+use crate::markdown::parse_page;
+use crate::model::Page;
+
+/// Index of the "Introduction" page in [`all`].
+pub const INTRODUCTION: usize = 0;
+/// Index of the "Components" page in [`all`].
+pub const COMPONENTS: usize = 1;
+
+/// Embeds `docs/<name>.md` files as `(name, source)` pairs.
+macro_rules! pages {
+    ($($name:literal),* $(,)?) => {
+        [$(($name, include_str!(concat!("../docs/", $name, ".md")))),*]
+    };
+}
+
+/// The sections first, then the components in alphabetical order.
+const SOURCES: [(&str, &str); 3] = pages!["introduction", "components", "alert"];
+
+/// Every page. Panics with the file name when a page does not parse, which the tests catch.
+pub fn all() -> Vec<Page> {
+    let examples = examples::all();
+    SOURCES
+        .iter()
+        .map(|(name, source)| {
+            parse_page(source, &examples).unwrap_or_else(|error| panic!("docs/{name}.md: {error}"))
+        })
+        .collect()
+}

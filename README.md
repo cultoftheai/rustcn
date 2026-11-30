@@ -13,7 +13,7 @@ works well with it.
 | `crates/rsmarkup_macros` | `rsmarkup_macros` | The `markup!` proc macro (parser + codegen). Use `rsmarkup` instead. |
 | `crates/rsmarkup` | `rsmarkup` | Re-exports `markup!` and provides `Fragment`. Depend on this one. |
 | `crates/rustcn` | `rustcn` | shadcn components: Button, Badge, Card, Separator, Label, Input, Checkbox, Switch, Alert, Progress, Dialog, and the theme. |
-| `examples/demo` | `rsmarkup_demo` | A small app that shows every component. |
+| `examples/demo` | `rsmarkup_demo` | A docs app modelled on the shadcn/ui docs: live examples, usage and API reference per component. See [AGENTS.md](AGENTS.md) to document a component. |
 
 ## Syntax
 

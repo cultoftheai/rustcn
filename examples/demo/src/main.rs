@@ -1,16 +1,20 @@
-//! A small GPUI app showcasing `rsmarkup` markup and the `rustcn` shadcn components.
+//! A GPUI app documenting the `rustcn` components, modelled on the shadcn/ui docs.
 
-mod app;
-mod sections;
+mod docs;
+mod examples;
+mod layout;
+mod markdown;
+mod model;
+mod pages;
 
 use gpui::{
     App, Application, Bounds, Focusable, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions,
     prelude::*, px, size,
 };
 
-use app::Demo;
+use docs::Docs;
 
-gpui::actions!(rsmarkup_demo, [ToggleTheme, ClearDone, CloseDialog, Quit]);
+gpui::actions!(rsmarkup_demo, [ToggleTheme, Quit]);
 
 fn main() {
     Application::new().run(|cx: &mut App| {
@@ -22,57 +26,155 @@ fn main() {
     });
 }
 
-/// Binds the demo shortcuts; `secondary` is cmd on macOS and ctrl elsewhere.
+/// Binds the app shortcuts; `secondary` is cmd on macOS and ctrl elsewhere.
 fn bind_keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("secondary-shift-t", ToggleTheme, Some("Demo")),
-        KeyBinding::new("secondary-backspace", ClearDone, Some("Demo")),
-        KeyBinding::new("escape", CloseDialog, Some("Demo")),
+        KeyBinding::new("secondary-shift-t", ToggleTheme, Some("Docs")),
         KeyBinding::new("secondary-q", Quit, None),
     ]);
 }
 
-/// Opens the demo window and focuses its root view so its key context is active.
+/// Opens the docs window and focuses its root view so its key context is active.
 fn open_window(cx: &mut App) {
-    let bounds = Bounds::centered(None, size(px(1200.), px(860.)), cx);
+    let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         titlebar: Some(TitlebarOptions {
-            title: Some("rsmarkup demo".into()),
+            title: Some("rustcn docs".into()),
             ..Default::default()
         }),
         ..Default::default()
     };
     cx.open_window(options, |window, cx| {
-        let demo = cx.new(|cx| Demo::new(window, cx));
-        window.focus(&demo.focus_handle(cx));
-        demo
+        let docs = cx.new(|cx| Docs::new(window, cx));
+        window.focus(&docs.focus_handle(cx));
+        docs
     })
-    .expect("failed to open the demo window");
+    .expect("failed to open the docs window");
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use gpui::{
+        Modifiers, Pixels, Point, ScrollDelta, ScrollWheelEvent, TestAppContext, VisualTestContext,
+        point,
+    };
     use rustcn::{ActiveTheme, ThemeMode};
 
     use super::*;
 
     #[gpui::test]
-    fn renders_and_handles_shortcuts(cx: &mut TestAppContext) {
+    fn renders_every_page_in_both_themes(cx: &mut TestAppContext) {
         cx.update(|cx| {
             rustcn::init(cx);
             bind_keys(cx);
         });
-        let (demo, cx) = cx.add_window_view(Demo::new);
-        cx.update(|window, cx| window.focus(&demo.focus_handle(cx)));
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        cx.update(|window, cx| window.focus(&docs.focus_handle(cx)));
+        let page_count = docs.read_with(cx, |docs, _| docs.pages.len());
+
+        for mode in [ThemeMode::Light, ThemeMode::Dark] {
+            assert_eq!(cx.update(|_, cx| cx.theme().mode()), mode);
+            for ix in 0..page_count {
+                docs.update(cx, |docs, cx| docs.open(ix, cx));
+                cx.run_until_parked();
+                docs.update(cx, |docs, cx| {
+                    expand_examples_and_scroll_to_last_heading(docs, cx)
+                });
+                cx.run_until_parked();
+            }
+            cx.simulate_keystrokes("secondary-shift-t");
+        }
+
+        let example_views = docs.read_with(cx, |docs, _| docs.views.len());
+        let stateful_examples = docs.read_with(cx, |docs, _| {
+            docs.pages
+                .iter()
+                .flat_map(|page| page.examples())
+                .filter(|example| matches!(example.preview, model::Preview::View(_)))
+                .count()
+        });
+        assert_eq!(example_views, stateful_examples);
+    }
+
+    fn expand_examples_and_scroll_to_last_heading(docs: &mut Docs, cx: &mut gpui::Context<Docs>) {
+        let names: Vec<_> = docs.page().examples().map(|example| example.name).collect();
+        for name in names {
+            docs.expand(name, cx);
+        }
+        if let Some((ix, _)) = docs.page().headings().last() {
+            docs.scroll_to_block(ix, cx);
+        }
+    }
+
+    #[gpui::test]
+    fn expanded_code_scrolls_the_page_once_at_its_bottom(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        let (page, block) = docs.read_with(cx, |docs, _| find_example(docs, "alert_demo"));
+        docs.update(cx, |docs, cx| {
+            docs.open(page, cx);
+            docs.expand("alert_demo", cx);
+            docs.scroll_to_block(block, cx);
+        });
         cx.run_until_parked();
+        let (code, content) = docs.read_with(cx, |docs, _| {
+            (docs.expanded["alert_demo"].clone(), docs.scroll.clone())
+        });
+        let position = code.bounds().center();
+        cx.simulate_mouse_move(position, None, Modifiers::none());
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let page_offset = content.offset().y;
+        assert!(code.max_offset().height > px(0.));
 
-        cx.simulate_keystrokes("secondary-shift-t");
-        assert_eq!(cx.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
+        for _ in 0..10 {
+            if code.offset().y <= -code.max_offset().height {
+                break;
+            }
+            scroll_down(cx, position);
+            assert_eq!(content.offset().y, page_offset);
+        }
+        assert_eq!(code.offset().y, -code.max_offset().height);
 
-        cx.simulate_keystrokes("secondary-backspace");
-        let remaining = demo.read_with(cx, |demo, _| demo.todos.visible().len());
-        assert_eq!(remaining, 2);
+        scroll_down(cx, position);
+        assert!(content.offset().y < page_offset);
+    }
+
+    fn find_example(docs: &Docs, name: &str) -> (usize, usize) {
+        docs.pages
+            .iter()
+            .enumerate()
+            .find_map(|(page, content)| {
+                content
+                    .blocks
+                    .iter()
+                    .position(|block| matches!(block, model::Block::Preview(example) if example.name == name))
+                    .map(|block| (page, block))
+            })
+            .expect("example exists")
+    }
+
+    fn scroll_down(cx: &mut VisualTestContext, position: Point<Pixels>) {
+        cx.simulate_event(ScrollWheelEvent {
+            position,
+            delta: ScrollDelta::Pixels(point(px(0.), px(-40.))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+
+    #[test]
+    fn every_example_is_shown_exactly_once() {
+        let pages = pages::all();
+        let mut shown: Vec<_> = pages
+            .iter()
+            .flat_map(|page| page.examples())
+            .map(|example| example.name)
+            .collect();
+        let mut registered: Vec<_> = examples::all().iter().map(|example| example.name).collect();
+        shown.sort();
+        registered.sort();
+        assert_eq!(shown, registered);
     }
 }
