@@ -9,6 +9,7 @@ mod macros;
 
 mod accordion;
 mod alert;
+mod alert_dialog;
 mod badge;
 mod button;
 mod card;
@@ -23,6 +24,7 @@ mod theme;
 
 pub use accordion::{Accordion, AccordionItem};
 pub use alert::{Alert, AlertVariant};
+pub use alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonSize, ButtonVariant};
 pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};
@@ -40,10 +42,11 @@ use gpui::App;
 /// Everything needed to build UIs with `rustcn` in one import.
 pub mod prelude {
     pub use crate::{
-        Accordion, AccordionItem, ActiveTheme, Alert, AlertVariant, Badge, BadgeVariant, Button,
-        ButtonSize, ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader,
-        CardTitle, Checkbox, Dialog, Input, InputEvent, InputState, Label, Progress, Separator,
-        SeparatorOrientation, Switch, Theme, ThemeMode,
+        Accordion, AccordionItem, ActiveTheme, Alert, AlertDialog, AlertDialogMedia,
+        AlertDialogSize, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant,
+        Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Dialog,
+        Input, InputEvent, InputState, Label, Progress, Separator, SeparatorOrientation, Switch,
+        Theme, ThemeMode,
     };
 }
 
@@ -51,4 +54,5 @@ pub mod prelude {
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     input::bind_keys(cx);
+    alert_dialog::bind_keys(cx);
 }

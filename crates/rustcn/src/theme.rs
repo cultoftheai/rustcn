@@ -46,6 +46,7 @@ pub struct Theme {
     pub radius_sm: Pixels,
     pub radius_md: Pixels,
     pub radius_lg: Pixels,
+    pub radius_xl: Pixels,
     pub text_xs: Pixels,
     pub text_sm: Pixels,
     pub text_base: Pixels,
@@ -83,6 +84,7 @@ impl Theme {
             radius_sm: px(4.),
             radius_md: px(6.),
             radius_lg: px(8.),
+            radius_xl: px(12.),
             text_xs: px(12.),
             text_sm: px(14.),
             text_base: px(16.),
@@ -181,6 +183,7 @@ mod tests {
         let theme = Theme::light();
         assert_eq!(theme.background, hsla(0., 0., 1., 1.));
         assert_eq!(theme.destructive, hsl(0., 84.2, 60.2));
+        assert_eq!(theme.radius_xl, px(12.));
     }
 
     #[test]

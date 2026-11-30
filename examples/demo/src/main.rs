@@ -1,5 +1,6 @@
 //! A GPUI app documenting the `rustcn` components, modelled on the shadcn/ui docs.
 
+mod assets;
 mod docs;
 mod examples;
 mod layout;
@@ -17,13 +18,15 @@ use docs::Docs;
 gpui::actions!(rsmarkup_demo, [ToggleTheme, Quit]);
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
-        rustcn::init(cx);
-        bind_keys(cx);
-        cx.on_action(|_: &Quit, cx| cx.quit());
-        open_window(cx);
-        cx.activate(true);
-    });
+    Application::new()
+        .with_assets(assets::Assets)
+        .run(|cx: &mut App| {
+            rustcn::init(cx);
+            bind_keys(cx);
+            cx.on_action(|_: &Quit, cx| cx.quit());
+            open_window(cx);
+            cx.activate(true);
+        });
 }
 
 /// Binds the app shortcuts; `secondary` is cmd on macOS and ctrl elsewhere.

@@ -13,6 +13,12 @@ mod alert_basic;
 mod alert_colors;
 mod alert_demo;
 mod alert_destructive;
+mod alert_dialog_basic;
+mod alert_dialog_demo;
+mod alert_dialog_destructive;
+mod alert_dialog_media;
+mod alert_dialog_small;
+mod alert_dialog_small_media;
 
 use gpui::IntoElement;
 
@@ -63,5 +69,11 @@ pub fn all() -> Vec<Example> {
         element_example!(alert_colors, cx),
         element_example!(alert_demo),
         element_example!(alert_destructive),
+        view_example!(alert_dialog_basic, AlertDialogBasic),
+        view_example!(alert_dialog_demo, AlertDialogDemo),
+        view_example!(alert_dialog_destructive, AlertDialogDestructive),
+        view_example!(alert_dialog_media, AlertDialogWithMedia),
+        view_example!(alert_dialog_small, AlertDialogSmall),
+        view_example!(alert_dialog_small_media, AlertDialogSmallWithMedia),
     ]
 }
