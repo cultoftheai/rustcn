@@ -1,6 +1,6 @@
 use gpui::{
     Context, HighlightStyle, IntoElement, Render, StyledText, UnderlineStyle, Window, div,
-    prelude::*, px, svg,
+    prelude::*, px,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
@@ -50,7 +50,7 @@ impl Render for AlertDialogDestructive {
                     open={self.open}
                     size={AlertDialogSize::Small}
                     media=<AlertDialogMedia bg={media_bg}>
-                        {svg().path("icons/trash-2.svg").size_6().text_color(theme.destructive)}
+                        {Icon::new(IconName::Trash2).size_6().text_color(theme.destructive)}
                     </AlertDialogMedia>
                     title="Delete chat?"
                     description={styled_description}

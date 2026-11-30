@@ -1,4 +1,4 @@
-use gpui::{Context, IntoElement, Render, Window, div, prelude::*, svg};
+use gpui::{Context, IntoElement, Render, Window, div, prelude::*};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
@@ -14,7 +14,6 @@ impl AlertDialogSmallWithMedia {
 
 impl Render for AlertDialogSmallWithMedia {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = cx.theme();
         let view = cx.entity();
         markup! {
             <div>
@@ -31,7 +30,7 @@ impl Render for AlertDialogSmallWithMedia {
                     open={self.open}
                     size={AlertDialogSize::Small}
                     media=<AlertDialogMedia>
-                        {svg().path("icons/bluetooth.svg").size_6().text_color(theme.popover_foreground)}
+                        {Icon::new(IconName::Bluetooth).size_6()}
                     </AlertDialogMedia>
                     title="Allow accessory to connect?"
                     description="Do you want to allow the USB accessory to connect to this device?"
