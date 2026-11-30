@@ -228,64 +228,104 @@ fn render_table(table: &Table, cx: &App) -> Div {
     markup! {
         <div flex flex_col w_full text_sm>
             <div flex border_b_1 border_color={theme.border} font_weight={FontWeight::MEDIUM}>
-                {..table_cells(&table.header, &widths, cx)}
+                {..table_cells(0, &table.header, &widths, cx)}
             </div>
-            for row in &table.rows {
+            for (ix, row) in table.rows.iter().enumerate() {
                 <div flex border_b_1 border_color={theme.border}>
-                    {..table_cells(row, &widths, cx)}
+                    {..table_cells(ix + 1, row, &widths, cx)}
                 </div>
             }
         </div>
     }
 }
 
-fn table_cells(row: &[Vec<Span>], widths: &[f32], cx: &App) -> Vec<Div> {
-    row.iter()
+/// The cells of row `row` (0 is the header). Their content wraps inside the column width.
+fn table_cells(row: usize, cells: &[Vec<Span>], widths: &[f32], cx: &App) -> Vec<Div> {
+    cells
+        .iter()
         .zip(widths)
-        .map(|(cell, width)| {
+        .enumerate()
+        .map(|(column, (cell, width))| {
             div()
+                .debug_selector(|| format!("table-cell-{row}-{column}"))
                 .flex()
                 .flex_wrap()
                 .items_center()
                 .gap_1()
                 .w(relative(*width))
+                .min_w_0()
                 .p_2()
-                .children(cell.iter().map(|span| table_span(span, cx)))
+                .children(cell.iter().enumerate().map(|(ix, span)| {
+                    table_span(span, cx)
+                        .debug_selector(|| format!("table-span-{row}-{column}-{ix}"))
+                }))
         })
         .collect()
 }
 
-fn table_span(span: &Span, cx: &App) -> AnyElement {
+fn table_span(span: &Span, cx: &App) -> Div {
+    let text = SharedString::from(span.text.clone());
     if span.code {
-        inline_code(span.text.clone(), cx).into_any_element()
+        inline_code(text, cx).min_w_0()
     } else {
-        SharedString::from(span.text.clone()).into_any_element()
+        div().min_w_0().child(text)
     }
 }
 
-/// Each column's share of the width, proportional to the length of its longest cell.
+/// The width of one character of table text, and the padding a cell adds around it.
+const TABLE_CHAR_WIDTH: f32 = 7.7;
+const TABLE_CELL_PADDING: f32 = 24.;
+
+/// Each column's share of the width, like the automatic layout of an HTML table: every
+/// column gets at least its longest word, and the rest of the width follows the longest cells.
 fn column_widths(table: &Table) -> Vec<f32> {
-    let cell_len = |cell: &Vec<Span>| {
-        cell.iter()
-            .map(|span| span.text.chars().count())
-            .sum::<usize>()
-    };
-    let lengths: Vec<usize> = (0..table.header.len())
-        .map(|column| {
-            std::iter::once(&table.header)
-                .chain(&table.rows)
-                .filter_map(|row| row.get(column))
-                .map(cell_len)
-                .max()
-                .unwrap_or(0)
-                .max(1)
-        })
+    let columns = 0..table.header.len();
+    let narrowest: Vec<f32> = columns
+        .clone()
+        .map(|ix| column_width(table, ix, longest_word))
         .collect();
-    let total: usize = lengths.iter().sum();
-    lengths
-        .iter()
-        .map(|length| *length as f32 / total as f32)
-        .collect()
+    let widest: Vec<f32> = columns
+        .map(|ix| column_width(table, ix, cell_length))
+        .collect();
+    let (min_total, max_total) = (narrowest.iter().sum::<f32>(), widest.iter().sum::<f32>());
+    let widths: Vec<f32> = if max_total <= CONTENT_WIDTH {
+        widest
+    } else if min_total >= CONTENT_WIDTH {
+        narrowest
+    } else {
+        let share = (CONTENT_WIDTH - min_total) / (max_total - min_total);
+        narrowest
+            .iter()
+            .zip(&widest)
+            .map(|(min, max)| min + (max - min) * share)
+            .collect()
+    };
+    let total: f32 = widths.iter().sum();
+    widths.iter().map(|width| width / total).collect()
+}
+
+/// The pixel width of column `ix` when each cell takes `length` characters.
+fn column_width(table: &Table, ix: usize, length: fn(&[Span]) -> usize) -> f32 {
+    let characters = std::iter::once(&table.header)
+        .chain(&table.rows)
+        .filter_map(|row| row.get(ix))
+        .map(|cell| length(cell))
+        .max()
+        .unwrap_or(0)
+        .max(1);
+    characters as f32 * TABLE_CHAR_WIDTH + TABLE_CELL_PADDING
+}
+
+fn cell_length(cell: &[Span]) -> usize {
+    cell.iter().map(|span| span.text.chars().count()).sum()
+}
+
+fn longest_word(cell: &[Span]) -> usize {
+    cell.iter()
+        .flat_map(|span| span.text.split_whitespace())
+        .map(|word| word.chars().count())
+        .max()
+        .unwrap_or(0)
 }
 
 fn inline_code(text: impl Into<SharedString>, cx: &App) -> Div {
@@ -321,6 +361,91 @@ mod tests {
             header: vec![cell("ab"), cell("c")],
             rows: vec![vec![cell("a"), cell("abcdef")]],
         };
-        assert_eq!(column_widths(&table), [0.25, 0.75]);
+        let (ab, abcdef) = (
+            2. * TABLE_CHAR_WIDTH + TABLE_CELL_PADDING,
+            6. * TABLE_CHAR_WIDTH + TABLE_CELL_PADDING,
+        );
+        assert_eq!(
+            column_widths(&table),
+            [ab / (ab + abcdef), abcdef / (ab + abcdef)]
+        );
+    }
+
+    #[test]
+    fn long_column_keeps_room_for_the_longest_word_of_the_others() {
+        let long_type = "ButtonSize::ExtraSmall | Small | Medium | Large | IconExtraSmall | IconSmall | Icon | IconLarge";
+        let table = Table {
+            header: vec![cell("Attribute"), cell("Type"), cell("Default")],
+            rows: vec![vec![cell("icon_start"), cell(long_type), cell("Medium")]],
+        };
+        let widths = column_widths(&table);
+        let attribute = widths[0] * CONTENT_WIDTH;
+        assert!(
+            attribute >= 10. * TABLE_CHAR_WIDTH + TABLE_CELL_PADDING,
+            "{widths:?}"
+        );
+        assert!((widths.iter().sum::<f32>() - 1.).abs() < 1e-5);
+    }
+
+    struct TableView(Table);
+
+    impl Render for TableView {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(CONTENT_WIDTH)).child(render_table(&self.0, cx))
+        }
+    }
+
+    #[gpui::test]
+    fn table_content_stays_inside_its_cells(cx: &mut gpui::TestAppContext) {
+        cx.update(rustcn::init);
+        let tables = crate::pages::all()
+            .into_iter()
+            .flat_map(|page| page.blocks)
+            .filter_map(|block| match block {
+                Block::Table(table) => Some(table),
+                _ => None,
+            });
+        for table in tables {
+            let rows: Vec<Vec<Vec<Span>>> = std::iter::once(&table.header)
+                .chain(&table.rows)
+                .cloned()
+                .collect();
+            let (_, cx) = cx.add_window_view(|_, _| TableView(table));
+            let mut words = Vec::new();
+            for (row, cells) in rows.iter().enumerate() {
+                for (column, spans) in cells.iter().enumerate() {
+                    let cell = bounds(cx, format!("table-cell-{row}-{column}"));
+                    assert!(
+                        cell.right() <= px(CONTENT_WIDTH + 0.5),
+                        "cell {row}-{column}"
+                    );
+                    for (ix, text) in spans.iter().enumerate() {
+                        let span = bounds(cx, format!("table-span-{row}-{column}-{ix}"));
+                        assert!(
+                            span.right() <= cell.right() + px(0.5),
+                            "span {row}-{column}-{ix}: {span:?} outside {cell:?}"
+                        );
+                        words.push((text.clone(), span.size.height));
+                    }
+                }
+            }
+            for code in [false, true] {
+                let kind = words.iter().filter(|(span, _)| span.code == code);
+                let one_line = kind.clone().map(|(_, height)| *height).min();
+                for (span, height) in kind.filter(|(span, _)| !span.text.contains(' ')) {
+                    let one_line = one_line.unwrap_or(*height);
+                    assert!(
+                        *height < one_line * 1.5,
+                        "{:?} is cut into lines",
+                        span.text
+                    );
+                }
+            }
+        }
+    }
+
+    fn bounds(cx: &mut gpui::VisualTestContext, selector: String) -> gpui::Bounds<Pixels> {
+        let selector: &'static str = Box::leak(selector.into_boxed_str());
+        cx.debug_bounds(selector).expect("element was rendered")
     }
 }
