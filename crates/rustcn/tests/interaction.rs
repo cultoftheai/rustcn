@@ -6,7 +6,7 @@ use gpui::{
     Context, Entity, Focusable, IntoElement, Modifiers, Render, TestAppContext, VisualTestContext,
     Window, div, prelude::*, px,
 };
-use rustcn::{Button, Checkbox, Dialog, Input, InputEvent, InputState};
+use rustcn::{Alert, Button, Checkbox, Dialog, Input, InputEvent, InputState};
 
 type Log<T> = Rc<RefCell<Vec<T>>>;
 type BuildFn = dyn Fn(&mut Window, &mut Context<Harness>) -> gpui::AnyElement;
@@ -83,6 +83,27 @@ fn disabled_button_ignores_clicks(cx: &mut TestAppContext) {
     });
     click(cx, "button");
     assert!(clicks.borrow().is_empty());
+}
+
+#[gpui::test]
+fn alert_action_button_receives_clicks(cx: &mut TestAppContext) {
+    let clicks: Log<()> = Log::default();
+    let log = clicks.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        Alert::new()
+            .title("Dark mode is now available")
+            .action(target(
+                "action",
+                Button::new()
+                    .size_full()
+                    .on_click(move |_, _, _| log.borrow_mut().push(()))
+                    .child("Enable"),
+            ))
+            .into_any_element()
+    });
+    click(cx, "action");
+    assert_eq!(clicks.borrow().len(), 1);
 }
 
 #[gpui::test]

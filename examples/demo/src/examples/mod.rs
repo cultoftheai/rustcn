@@ -2,7 +2,9 @@
 //! source is shown below the example, like the registry examples of the shadcn docs. Pages
 //! show an example with `<ComponentPreview name="file_name" />`.
 
+mod alert_action;
 mod alert_basic;
+mod alert_colors;
 mod alert_demo;
 mod alert_destructive;
 
@@ -48,7 +50,9 @@ macro_rules! view_example {
 /// Every example, in alphabetical order.
 pub fn all() -> Vec<Example> {
     vec![
+        element_example!(alert_action),
         element_example!(alert_basic),
+        element_example!(alert_colors, cx),
         element_example!(alert_demo),
         element_example!(alert_destructive),
     ]

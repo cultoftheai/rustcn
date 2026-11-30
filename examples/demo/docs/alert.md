@@ -8,7 +8,7 @@ description: Displays a callout for user attention.
 ## Usage
 
 ```rust
-use rustcn::Alert;
+use rustcn::{Alert, Button, ButtonVariant};
 ```
 
 ```rust
@@ -16,8 +16,20 @@ markup! {
     <Alert
         title="Heads up!"
         description="You can add components and dependencies to your app using the cli."
+        action=<Button variant={ButtonVariant::Outline}>"Enable"</Button>
     />
 }
+```
+
+## Composition
+
+Use the `title`, `description` and `action` attributes to build an `Alert`.
+
+```rust
+Alert::new()
+    .title("Heads up!")
+    .description("You can add components and dependencies to your app using the cli.")
+    .action(Button::new().variant(ButtonVariant::Outline).child("Enable"))
 ```
 
 ## Basic
@@ -32,10 +44,23 @@ Use `variant={AlertVariant::Destructive}` to create a destructive alert.
 
 <ComponentPreview name="alert_destructive" />
 
+## Action
+
+Use `action` to add a button or other action element to the alert.
+
+<ComponentPreview name="alert_action" />
+
+## Custom Colors
+
+You can customize the alert colors with the `bg`, `border_color` and `text_color` attributes.
+
+<ComponentPreview name="alert_colors" />
+
 ## API Reference
 
-| Prop | Type | Default |
+| Attribute | Type | Default |
 | --- | --- | --- |
 | `variant` | `AlertVariant::Default \| Destructive` | `Default` |
 | `title` | `impl IntoElement` | - |
 | `description` | `impl IntoElement` | - |
+| `action` | `impl IntoElement` | - |
