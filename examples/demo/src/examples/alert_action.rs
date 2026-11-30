@@ -8,7 +8,7 @@ pub fn alert_action() -> impl IntoElement {
             max_w={px(448.)}
             title="Dark mode is now available"
             description="Enable it under your profile settings to get started."
-            action=<Button size={ButtonSize::Small}>"Enable"</Button>
+            action=<Button size={ButtonSize::ExtraSmall}>"Enable"</Button>
         />
     }
 }
