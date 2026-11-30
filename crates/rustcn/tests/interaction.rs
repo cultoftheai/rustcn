@@ -575,3 +575,20 @@ fn icon_is_16px_unless_sized(cx: &mut TestAppContext) {
     assert_eq!(default, size(px(16.), px(16.)));
     assert_eq!(sized, size(px(24.), px(24.)));
 }
+
+#[gpui::test]
+fn alert_icon_sits_left_of_title(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        Alert::new()
+            .icon(
+                div()
+                    .debug_selector(|| "icon".into())
+                    .child(Icon::new(IconName::Info)),
+            )
+            .title(div().debug_selector(|| "title".into()).child("Heads up!"))
+            .into_any_element()
+    });
+    let icon = cx.debug_bounds("icon").expect("icon was not rendered");
+    let title = cx.debug_bounds("title").expect("title was not rendered");
+    assert_eq!(title.origin.x, icon.origin.x + icon.size.width + px(8.));
+}

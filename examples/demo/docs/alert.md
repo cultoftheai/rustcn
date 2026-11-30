@@ -8,12 +8,13 @@ description: Displays a callout for user attention.
 ## Usage
 
 ```rust
-use rustcn::{Alert, Button, ButtonVariant};
+use rustcn::{Alert, Button, ButtonVariant, Icon, IconName};
 ```
 
 ```rust
 markup! {
     <Alert
+        icon={Icon::new(IconName::Info)}
         title="Heads up!"
         description="You can add components and dependencies to your app using the cli."
         action=<Button variant={ButtonVariant::Outline}>"Enable"</Button>
@@ -23,10 +24,11 @@ markup! {
 
 ## Composition
 
-Use the `title`, `description` and `action` attributes to build an `Alert`.
+Use the `icon`, `title`, `description` and `action` attributes to build an `Alert`.
 
 ```rust
 Alert::new()
+    .icon(Icon::new(IconName::Info))
     .title("Heads up!")
     .description("You can add components and dependencies to your app using the cli.")
     .action(Button::new().variant(ButtonVariant::Outline).child("Enable"))
@@ -61,6 +63,7 @@ You can customize the alert colors with the `bg`, `border_color` and `text_color
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `variant` | `AlertVariant::Default \| Destructive` | `Default` |
+| `icon` | `impl IntoElement` | - |
 | `title` | `impl IntoElement` | - |
 | `description` | `impl IntoElement` | - |
 | `action` | `impl IntoElement` | - |

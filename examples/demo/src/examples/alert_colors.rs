@@ -14,6 +14,7 @@ pub fn alert_colors(cx: &App) -> impl IntoElement {
             bg={background}
             border_color={border}
             text_color={foreground}
+            icon={Icon::new(IconName::TriangleAlert)}
             title="Your subscription will expire in 3 days."
             description="Renew now to avoid service interruption or upgrade to a paid plan to continue using the service."
         />

@@ -1,6 +1,6 @@
 //! shadcn `<Alert>`.
 
-use gpui::{AnyElement, App, FontWeight, Hsla, StyleRefinement, Window, div, prelude::*, px};
+use gpui::{AnyElement, App, Div, FontWeight, Hsla, StyleRefinement, Window, div, prelude::*, px};
 
 use crate::theme::{ActiveTheme, Theme};
 
@@ -12,10 +12,11 @@ pub enum AlertVariant {
     Destructive,
 }
 
-/// A callout with an optional title, description, action and extra children.
+/// A callout with an optional icon, title, description, action and extra children.
 #[derive(IntoElement, Default)]
 pub struct Alert {
     variant: AlertVariant,
+    icon: Option<AnyElement>,
     title: Option<AnyElement>,
     description: Option<AnyElement>,
     action: Option<AnyElement>,
@@ -35,6 +36,12 @@ impl Alert {
     /// Sets the visual style.
     pub fn variant(mut self, variant: AlertVariant) -> Self {
         self.variant = variant;
+        self
+    }
+
+    /// Sets the icon slot, shown left of the text.
+    pub fn icon(mut self, icon: impl IntoElement) -> Self {
+        self.icon = Some(icon.into_any_element());
         self
     }
 
@@ -61,39 +68,84 @@ impl RenderOnce for Alert {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let colors = colors(self.variant, theme);
-        let mut root = div()
-            .relative()
-            .flex()
-            .flex_col()
-            .gap_0p5()
-            .w_full()
-            .px_2p5()
-            .py_2()
-            .rounded(theme.radius_lg)
-            .border_1()
-            .border_color(theme.border)
-            .bg(colors.background)
-            .text_color(colors.foreground)
-            .text_size(theme.text_sm)
-            .when(self.action.is_some(), |root| root.pr(px(72.)));
+        let frame = frame(theme, &colors, self.action.is_some());
+        let texts = texts(self.title, self.description, self.children, theme, &colors);
+        let mut root = match self.icon {
+            Some(icon) => frame
+                .flex_row()
+                .items_start()
+                .gap_2()
+                .child(icon_column(icon))
+                .child(text_column(texts)),
+            None => frame.flex_col().gap_0p5().children(texts),
+        };
         root.style().refine(&self.style);
         root.children(
-            self.title
-                .map(|title| div().font_weight(FontWeight::MEDIUM).child(title)),
+            self.action
+                .map(|action| div().absolute().top_2().right_2().child(action)),
         )
-        .children(self.description.map(|description| {
+    }
+}
+
+/// The box of an alert: border, colors and padding. The layout is set by the caller.
+fn frame(theme: &Theme, colors: &AlertColors, has_action: bool) -> Div {
+    div()
+        .relative()
+        .flex()
+        .w_full()
+        .px_2p5()
+        .py_2()
+        .rounded(theme.radius_lg)
+        .border_1()
+        .border_color(theme.border)
+        .bg(colors.background)
+        .text_color(colors.foreground)
+        .text_size(theme.text_sm)
+        .when(has_action, |root| root.pr(px(72.)))
+}
+
+/// The title, description and children, in that order.
+fn texts(
+    title: Option<AnyElement>,
+    description: Option<AnyElement>,
+    children: Vec<AnyElement>,
+    theme: &Theme,
+    colors: &AlertColors,
+) -> Vec<AnyElement> {
+    title
+        .map(|title| {
+            div()
+                .font_weight(FontWeight::MEDIUM)
+                .child(title)
+                .into_any_element()
+        })
+        .into_iter()
+        .chain(description.map(|description| {
             div()
                 .text_color(colors.description)
                 .text_size(theme.text_sm)
                 .line_height(px(20.))
                 .child(description)
+                .into_any_element()
         }))
-        .children(self.children)
-        .children(
-            self.action
-                .map(|action| div().absolute().top_2().right_2().child(action)),
-        )
-    }
+        .chain(children)
+        .collect()
+}
+
+/// The icon column. It sits 2px lower so the icon centers on the first line.
+fn icon_column(icon: AnyElement) -> Div {
+    div().flex_none().pt(px(2.)).child(icon)
+}
+
+/// The column of text, beside the icon column.
+fn text_column(texts: Vec<AnyElement>) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap_0p5()
+        .flex_1()
+        .min_w_0()
+        .children(texts)
 }
 
 /// Colors of an alert variant.
@@ -129,9 +181,11 @@ mod tests {
             .variant(AlertVariant::Destructive)
             .title("Error")
             .description("Something failed")
+            .icon("i")
             .action("Retry")
             .child("details");
         assert_eq!(alert.variant, AlertVariant::Destructive);
+        assert!(alert.icon.is_some());
         assert!(alert.title.is_some());
         assert!(alert.description.is_some());
         assert!(alert.action.is_some());
