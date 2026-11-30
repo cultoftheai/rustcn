@@ -280,28 +280,39 @@ fn disabled_item_ignores_clicks(cx: &mut TestAppContext) {
     assert!(values.borrow().is_empty());
 }
 
-#[gpui::test]
-fn accordion_fills_its_parent_width(cx: &mut TestAppContext) {
-    let cx = open_window(cx, |_, _| {
+fn label_width(cx: &mut TestAppContext, disabled: bool) -> gpui::Pixels {
+    let cx = open_window(cx, move |_, _| {
         target(
             "parent",
             div().flex().child(
                 Accordion::new().child(
                     AccordionItem::new()
                         .value("a")
+                        .disabled(disabled)
                         .trigger(div().debug_selector(|| "label".into()).w_full().child("A")),
                 ),
             ),
         )
         .into_any_element()
     });
-    let width = cx
-        .debug_bounds("label")
+    cx.debug_bounds("label")
         .expect("element was not rendered")
         .size
-        .width;
+        .width
+}
+
+#[gpui::test]
+fn accordion_fills_its_parent_width(cx: &mut TestAppContext) {
     let trigger_border = px(2.);
-    assert_eq!(width, px(100.) - trigger_border);
+    let chevron = px(16.);
+    assert_eq!(label_width(cx, false), px(100.) - trigger_border - chevron);
+}
+
+#[gpui::test]
+fn disabled_item_keeps_chevron_space(cx: &mut TestAppContext) {
+    let trigger_border = px(2.);
+    let chevron = px(16.);
+    assert_eq!(label_width(cx, true), px(100.) - trigger_border - chevron);
 }
 
 #[gpui::test]

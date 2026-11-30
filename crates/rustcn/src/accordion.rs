@@ -7,7 +7,10 @@ use gpui::{
     div, prelude::*, transparent_black,
 };
 
-use crate::theme::{ActiveTheme, Theme};
+use crate::{
+    icon::{Icon, IconName},
+    theme::{ActiveTheme, Theme},
+};
 
 type ChangeHandler = dyn Fn(Vec<SharedString>, &mut Window, &mut App);
 type ToggleHandler = Box<dyn Fn(&mut Window, &mut App)>;
@@ -158,7 +161,7 @@ impl AccordionItem {
             .when(!last, |item| item.border_b_1().border_color(theme.border));
         root.style().refine(&self.style);
         root.child(interactive(
-            trigger_element(self.value, self.trigger, theme),
+            trigger_element(self.value, self.trigger, open, theme),
             self.disabled,
             toggle,
         ))
@@ -188,7 +191,12 @@ fn toggled(value: &[SharedString], item: &SharedString, multiple: bool) -> Vec<S
     }
 }
 
-fn trigger_element(id: SharedString, label: Option<AnyElement>, theme: &Theme) -> Stateful<Div> {
+fn trigger_element(
+    id: SharedString,
+    label: Option<AnyElement>,
+    open: bool,
+    theme: &Theme,
+) -> Stateful<Div> {
     div()
         .id(ElementId::Name(id))
         .flex()
@@ -202,6 +210,22 @@ fn trigger_element(id: SharedString, label: Option<AnyElement>, theme: &Theme) -
         .text_size(theme.text_sm)
         .font_weight(FontWeight::MEDIUM)
         .children(label)
+        .child(chevron_icon(open, theme))
+}
+
+/// The chevron of a trigger: it points down while the item is closed and up while it is open.
+fn chevron(open: bool) -> IconName {
+    if open {
+        IconName::ChevronUp
+    } else {
+        IconName::ChevronDown
+    }
+}
+
+fn chevron_icon(open: bool, theme: &Theme) -> Icon {
+    Icon::new(chevron(open))
+        .ml_auto()
+        .text_color(theme.muted_foreground)
 }
 
 fn interactive(
@@ -262,6 +286,12 @@ mod tests {
         assert!(item.trigger.is_some());
         assert!(item.disabled);
         assert_eq!(item.children.len(), 1);
+    }
+
+    #[test]
+    fn chevron_points_down_while_closed_and_up_while_open() {
+        assert_eq!(chevron(false), IconName::ChevronDown);
+        assert_eq!(chevron(true), IconName::ChevronUp);
     }
 
     #[test]
