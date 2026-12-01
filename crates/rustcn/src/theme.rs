@@ -112,7 +112,7 @@ impl Theme {
             muted_foreground: hsl(240., 5., 64.9),
             accent: hsl(240., 3.7, 15.9),
             accent_foreground: hsl(0., 0., 98.),
-            destructive: hsl(0., 62.8, 30.6),
+            destructive: hsl(358.7, 100., 69.6),
             destructive_foreground: hsl(0., 0., 98.),
             border: hsl(240., 3.7, 15.9),
             input: hsl(240., 3.7, 15.9),
@@ -184,6 +184,11 @@ mod tests {
         assert_eq!(theme.background, hsla(0., 0., 1., 1.));
         assert_eq!(theme.destructive, hsl(0., 84.2, 60.2));
         assert_eq!(theme.radius_xl, px(12.));
+    }
+
+    #[test]
+    fn dark_destructive_matches_shadcn() {
+        assert_eq!(Theme::dark().destructive, hsl(358.7, 100., 69.6));
     }
 
     #[test]
