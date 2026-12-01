@@ -26,4 +26,5 @@ pub(crate) mod spinner;
 pub(crate) mod table;
 pub(crate) mod toast;
 pub(crate) mod toggle;
+pub(crate) mod tooltip;
 pub(crate) mod typography;

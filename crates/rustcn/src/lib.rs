@@ -76,6 +76,7 @@ pub use components::table::{
 };
 pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
+pub use components::tooltip::{Tooltip, TooltipAlign, TooltipSide};
 pub use components::typography::{Typography, TypographyVariant};
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
@@ -112,7 +113,8 @@ pub mod prelude {
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
         ScrollArea, Separator, SeparatorOrientation, Spinner, Table, TableBody, TableCell,
         TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
-        Toaster, Toggle, ToggleSize, ToggleVariant, Typography, TypographyVariant, cover_image,
+        Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
+        TypographyVariant, cover_image,
     };
 }
 

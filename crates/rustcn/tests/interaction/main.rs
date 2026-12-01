@@ -29,4 +29,5 @@ mod spinner;
 mod table;
 mod toast;
 mod toggle;
+mod tooltip;
 mod typography;

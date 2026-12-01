@@ -149,6 +149,9 @@ mod toggle_disabled;
 mod toggle_outline;
 mod toggle_sizes;
 mod toggle_text;
+mod tooltip_demo;
+mod tooltip_disabled;
+mod tooltip_sides;
 mod typography_blockquote;
 mod typography_demo;
 mod typography_h1;
@@ -349,6 +352,9 @@ pub fn all() -> Vec<Example> {
         view_example!(toggle_outline, ToggleOutline),
         view_example!(toggle_sizes, ToggleSizes),
         view_example!(toggle_text, ToggleText),
+        element_example!(tooltip_demo),
+        element_example!(tooltip_disabled),
+        element_example!(tooltip_sides),
         element_example!(typography_blockquote),
         element_example!(typography_demo, cx),
         element_example!(typography_h1),
