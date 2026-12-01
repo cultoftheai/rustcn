@@ -682,8 +682,9 @@ fn closing_item_folds_then_disappears(cx: &mut TestAppContext) {
     assert_eq!(height.get(), full - px(70.));
 }
 
-const LONG_DESCRIPTION: &str =
-    "This action cannot be undone. This will permanently delete your account from our servers.";
+const LONG_DESCRIPTION: &str = "This action cannot be undone. This will permanently delete your \
+    account from our servers. Your projects, settings and billing history are removed too. \
+    Shared links stop working at once. Export anything you want to keep before you continue.";
 
 type LayoutSlot = Rc<RefCell<Option<gpui::TextLayout>>>;
 
