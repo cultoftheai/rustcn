@@ -28,7 +28,7 @@ impl Docs {
         let background = code_background(cx.theme());
         let preview = self.render_example(example, window, cx);
         let source = match self.expanded.get(example.name) {
-            Some(scroll) => full_source(ix, example, scroll, cx.theme().mode()),
+            Some(scroll) => full_source(ix, example, scroll, cx.theme()),
             None => self.render_source_preview(ix, example, cx),
         };
         markup! {
@@ -90,18 +90,18 @@ impl Docs {
 }
 
 /// The whole source, scrollable, with a copy button.
-fn full_source(ix: usize, example: &Example, scroll: &ScrollHandle, mode: ThemeMode) -> Div {
+fn full_source(ix: usize, example: &Example, scroll: &ScrollHandle, theme: &Theme) -> Div {
     let source = example.source.trim_end();
     let scroller = div()
         .id(("source", ix))
         .max_h(px(PREVIEW_HEIGHT))
         .overflow_scroll()
         .track_scroll(scroll)
-        .child(code_text(source, mode));
+        .child(code_text(source, theme.mode()));
     markup! {
         <div relative>
             {contain_scroll(scroller, Some(scroll.clone()))}
-            {copy_button(ix, source.into())}
+            {copy_button(ix, source.into(), code_background(theme))}
         </div>
     }
 }

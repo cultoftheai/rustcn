@@ -96,20 +96,22 @@ impl Docs {
         markup! {
             <div relative rounded_2xl overflow_hidden bg={code_background(cx.theme())}>
                 {contain_scroll(scroller, None)}
-                {copy_button(ix, code)}
+                {copy_button(ix, code, code_background(cx.theme()))}
             </div>
         }
     }
 }
 
-/// A ghost button copying `text`, placed in the top-right corner of its relative parent.
-pub fn copy_button(ix: usize, text: SharedString) -> Div {
+/// A ghost button copying `text`, placed in the top-right corner of its relative parent. Its
+/// `background` hides the code that scrolls under it, like `bg-code` in the shadcn docs.
+pub fn copy_button(ix: usize, text: SharedString, background: Hsla) -> Div {
     markup! {
         <div absolute top_1p5 right_2>
             <Button
                 id={("copy", ix)}
                 variant={ButtonVariant::Ghost}
                 size={ButtonSize::Small}
+                bg={background}
                 on_click={move |_, _, cx| Docs::copy(&text, cx)}
             >
                 "Copy"
