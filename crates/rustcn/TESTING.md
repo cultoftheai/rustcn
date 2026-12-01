@@ -19,7 +19,7 @@ All three must pass without warnings. If you changed a demo page or example, als
 | Kind | Where | Attribute |
 |---|---|---|
 | Unit | `#[cfg(test)] mod tests` at the end of `src/components/<component>.rs`, or of its submodule `src/components/<component>/<part>.rs` | `#[test]` |
-| Layout and interaction | `tests/interaction.rs` | `#[gpui::test]` |
+| Layout and interaction | `tests/interaction/<component>.rs` | `#[gpui::test]` |
 | Demo examples | `examples/demo/src/main.rs` | `#[gpui::test]`, `#[test]` |
 
 The window tests need the `test-support` feature of `gpui`. `Cargo.toml` turns it on in
@@ -89,10 +89,16 @@ fn variant_colors_use_theme_tokens() {
 
 ## Window tests
 
-`tests/interaction.rs` renders components in a GPUI test window. A `#[gpui::test]` function
-gets a `TestAppContext`. It uses the public API of rustcn only.
+`tests/interaction/` renders components in a GPUI test window. It is one test binary:
+`main.rs` declares one module per component (`accordion.rs`, `button.rs`, …) and the shared
+`support.rs`. A new component gets its own file and a `mod` line in `main.rs`. Run the tests
+of one component with `cargo test -p rustcn --test interaction accordion::`.
+
+A `#[gpui::test]` function gets a `TestAppContext`. It uses the public API of rustcn only.
 
 ### Helpers
+
+The helpers are in `support.rs`.
 
 | Helper | What it does |
 |---|---|

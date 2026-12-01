@@ -32,7 +32,7 @@ Read these files completely before you write code:
 - `docs/markup-syntax.md`: the `markup!` syntax, including slots
   (`action=<Button>"Enable"</Button>`).
 - The reference files that `crates/rustcn/AGENTS.md` lists for the patterns in the spec.
-- `crates/rustcn/src/components/<component>.rs` if it exists, and `crates/rustcn/tests/interaction.rs`.
+- `crates/rustcn/src/components/<component>.rs` if it exists, and `crates/rustcn/tests/interaction/` (`support.rs` and the file of the component, if it exists).
 
 ## 3. Plan
 

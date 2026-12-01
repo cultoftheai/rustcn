@@ -165,7 +165,7 @@ with `Application::new().with_assets(rustcn::Assets)`.
   text, also check the demo page in the real app. A test can count the lines of a
   `StyledText` with `text.layout().wrapped_text()` and compare them with the same text in
   a box of the same width. See `description_wraps_inside_a_default_dialog` in
-  `tests/interaction.rs`.
+  `tests/interaction/alert_dialog.rs`.
 
 ## Tests
 
@@ -176,8 +176,8 @@ proves the case:
 |---|---|---|
 | A setter or a default value | Unit: build the component, assert the private fields | `#[cfg(test)] mod tests` in the component file |
 | The colors of a variant | Unit: call the colors function with `Theme::light()`, assert the tokens of every variant | Same |
-| A size, a padding, a fixed width or height | Layout: render in a test window, measure the bounds | `tests/interaction.rs` |
-| A click, a toggle, a disabled state, keyboard input, open and close | Interaction: render in a test window, simulate input, assert the handler calls | `tests/interaction.rs` |
+| A size, a padding, a fixed width or height | Layout: render in a test window, measure the bounds | `tests/interaction/<component>.rs` |
+| A click, a toggle, a disabled state, keyboard input, open and close | Interaction: render in a test window, simulate input, assert the handler calls | `tests/interaction/<component>.rs` |
 | A demo example | Rendered in light and dark by `renders_every_page_in_both_themes` | Demo crate, nothing to add |
 | Pure decoration (padding, radius, font weight) that no test above can check | Visual: compare the demo page with the shadcn page | Nothing to add |
 
@@ -204,25 +204,15 @@ fn variant_colors_use_theme_tokens() {
 }
 ```
 
-Layout test. Add the `measure` helper to `tests/interaction.rs` the first time you need it,
-and import what the test uses (`ButtonSize` here):
+The window tests of a component go in `tests/interaction/<component>.rs`, declared with
+`mod <component>;` in `tests/interaction/main.rs`. All of them build into one test binary.
+The shared helpers are in `tests/interaction/support.rs`; import them with
+`use crate::support::{...};`.
+
+Layout test. Use `measure` from `support.rs` and import what the test uses (`ButtonSize`
+here):
 
 ```rust
-fn measure(
-    cx: &mut TestAppContext,
-    build: impl Fn() -> gpui::AnyElement + 'static,
-) -> gpui::Size<gpui::Pixels> {
-    let cx = open_window(cx, move |_, _| {
-        div()
-            .flex()
-            .flex_col()
-            .items_start()
-            .child(div().debug_selector(|| "measured".into()).child(build()))
-            .into_any_element()
-    });
-    cx.debug_bounds("measured").expect("element was not rendered").size
-}
-
 #[gpui::test]
 fn small_button_is_28px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {
@@ -232,7 +222,7 @@ fn small_button_is_28px_high(cx: &mut TestAppContext) {
 }
 ```
 
-Interaction tests use `open_window`, `target` and `click` from `tests/interaction.rs`.
+Interaction tests use `open_window`, `target` and `click` from `tests/interaction/support.rs`.
 Copy `button_click_calls_handler` and `disabled_button_ignores_clicks` for every clickable
 component. Copy `clicking_trigger_reports_new_value` for every controlled value.
 
