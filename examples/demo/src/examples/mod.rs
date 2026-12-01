@@ -4,6 +4,7 @@
 
 mod accordion_basic;
 mod accordion_borders;
+mod accordion_card;
 mod accordion_demo;
 mod accordion_disabled;
 mod accordion_multiple;
@@ -63,6 +64,10 @@ mod button_secondary;
 mod button_size;
 mod button_spinner;
 mod button_with_icon;
+mod card_demo;
+mod card_edge_to_edge;
+mod card_image;
+mod card_small;
 mod context_menu_basic;
 mod context_menu_checkboxes;
 mod context_menu_demo;
@@ -215,6 +220,7 @@ pub fn all() -> Vec<Example> {
     vec![
         view_example!(accordion_basic, AccordionBasic),
         view_example!(accordion_borders, AccordionBorders),
+        view_example!(accordion_card, AccordionCard),
         view_example!(accordion_demo, AccordionDemo),
         view_example!(accordion_disabled, AccordionDisabled),
         view_example!(accordion_multiple, AccordionMultiple),
@@ -274,6 +280,10 @@ pub fn all() -> Vec<Example> {
         element_example!(button_size),
         element_example!(button_spinner),
         element_example!(button_with_icon),
+        element_example!(card_demo),
+        element_example!(card_edge_to_edge, cx),
+        element_example!(card_image, cx),
+        element_example!(card_small, cx),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
         view_example!(context_menu_demo, ContextMenuDemo),
