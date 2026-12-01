@@ -16,6 +16,7 @@ mod context_menu;
 mod dropdown_menu;
 mod hover_card;
 mod icon;
+mod input;
 mod item;
 mod marker;
 mod menubar;

@@ -47,6 +47,7 @@ pub use components::dropdown_menu::{
     DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger,
 };
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
+pub use components::input::{Input, InputEvent, InputState, InputType};
 pub use components::item::{
     Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription, ItemFooter,
     ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize,
@@ -99,29 +100,30 @@ pub mod prelude {
         DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem,
         DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
         DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger,
-        HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Item, ItemActions, ItemChild,
-        ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild,
-        ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant,
-        Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent,
-        MenubarEntry, MenubarGroup, MenubarItem, MenubarItemVariant, MenubarLabel, MenubarMenu,
-        MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide, MenubarSub,
-        MenubarSubTrigger, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
-        NativeSelectOption, NativeSelectSize, NavigationMenu, NavigationMenuAlign,
-        NavigationMenuItem, NavigationMenuLink, ResizableChild, ResizableHandle,
-        ResizableOrientation, ResizablePanel, ResizablePanelGroup, ScrollArea, Separator,
-        SeparatorOrientation, Spinner, Table, TableBody, TableCell, TableFooter, TableHead,
-        TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle,
-        ToggleSize, ToggleVariant, Typography, TypographyVariant, cover_image,
+        HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Input, InputEvent, InputState,
+        InputType, Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription,
+        ItemFooter, ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant,
+        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Marker, MarkerVariant, Menubar,
+        MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
+        MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, NativeSelect,
+        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
+        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
+        ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
+        ScrollArea, Separator, SeparatorOrientation, Spinner, Table, TableBody, TableCell,
+        TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
+        Toaster, Toggle, ToggleSize, ToggleVariant, Typography, TypographyVariant, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`ContextMenu`], [`DropdownMenu`], [`Menubar`] and [`NativeSelect`].
+/// [`ContextMenu`], [`DropdownMenu`], [`Input`], [`Menubar`] and [`NativeSelect`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
     components::dropdown_menu::bind_keys(cx);
+    components::input::bind_keys(cx);
     components::native_select::bind_keys(cx);
 }

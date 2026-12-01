@@ -86,6 +86,16 @@ mod dropdown_menu_shortcuts;
 mod dropdown_menu_submenu;
 mod hover_card_demo;
 mod hover_card_sides;
+mod input_badge;
+mod input_basic;
+mod input_demo;
+mod input_disabled;
+mod input_field;
+mod input_fieldgroup;
+mod input_grid;
+mod input_inline;
+mod input_invalid;
+mod input_required;
 mod item_avatar;
 mod item_demo;
 mod item_dropdown;
@@ -276,6 +286,16 @@ pub fn all() -> Vec<Example> {
         view_example!(dropdown_menu_submenu, DropdownMenuSubmenu),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
+        element_example!(input_badge, cx),
+        element_example!(input_basic),
+        element_example!(input_demo, cx),
+        element_example!(input_disabled, cx),
+        element_example!(input_field, cx),
+        element_example!(input_fieldgroup, cx),
+        element_example!(input_grid, cx),
+        element_example!(input_inline),
+        element_example!(input_invalid, cx),
+        element_example!(input_required, cx),
         element_example!(item_avatar),
         element_example!(item_demo),
         view_example!(item_dropdown, ItemDropdown),

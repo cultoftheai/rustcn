@@ -46,6 +46,10 @@ pub struct Theme {
     pub border: Hsla,
     pub input: Hsla,
     pub ring: Hsla,
+    /// The background of selected text (`::selection` in `globals.css`).
+    pub selection: Hsla,
+    /// The color of selected text.
+    pub selection_foreground: Hsla,
     pub radius_sm: Pixels,
     pub radius_md: Pixels,
     pub radius_lg: Pixels,
@@ -92,6 +96,8 @@ impl Theme {
             border: hsl(0., 0., 89.8),
             input: hsl(0., 0., 89.8),
             ring: hsl(0., 0., 63.),
+            selection: hsl(0., 0., 0.),
+            selection_foreground: hsl(0., 0., 100.),
             radius_sm: px(6.),
             radius_md: px(8.),
             radius_lg: px(10.),
@@ -133,6 +139,8 @@ impl Theme {
             border: hsl(0., 0., 100.).opacity(0.1),
             input: hsl(0., 0., 100.).opacity(0.15),
             ring: hsl(0., 0., 45.2),
+            selection: hsl(0., 0., 89.8),
+            selection_foreground: hsl(0., 0., 9.1),
             ..Self::light()
         }
     }
@@ -203,6 +211,8 @@ mod tests {
         assert_eq!(theme.primary, hsl(0., 0., 0.));
         assert_eq!(theme.destructive, hsl(357.2, 100., 45.3));
         assert_eq!(theme.muted_foreground, hsl(0., 0., 45.2));
+        assert_eq!(theme.selection, hsl(0., 0., 0.));
+        assert_eq!(theme.selection_foreground, hsl(0., 0., 100.));
         assert_eq!(
             (
                 theme.radius_sm,
@@ -226,6 +236,8 @@ mod tests {
         assert_eq!(theme.destructive, hsl(358.7, 100., 69.6));
         assert_eq!(theme.border, hsla(0., 0., 1., 0.1));
         assert_eq!(theme.input, hsla(0., 0., 1., 0.15));
+        assert_eq!(theme.selection, hsl(0., 0., 89.8));
+        assert_eq!(theme.selection_foreground, hsl(0., 0., 9.1));
     }
 
     #[test]

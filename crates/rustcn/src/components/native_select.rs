@@ -531,7 +531,7 @@ fn check_indicator() -> Div {
 
 /// `ring-3` in `color` around a trigger with corners of `radius`. It is a 3px border outside
 /// the trigger and not a box shadow, which GPUI also paints under the translucent background.
-fn invalid_ring(color: Hsla, radius: Pixels) -> Div {
+pub(crate) fn invalid_ring(color: Hsla, radius: Pixels) -> Div {
     let width = px(3.);
     div()
         .absolute()

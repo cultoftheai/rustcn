@@ -13,6 +13,7 @@ pub(crate) mod button;
 pub(crate) mod context_menu;
 pub(crate) mod dropdown_menu;
 pub(crate) mod hover_card;
+pub(crate) mod input;
 pub(crate) mod item;
 pub(crate) mod marker;
 pub(crate) mod menubar;
