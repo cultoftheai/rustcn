@@ -56,6 +56,16 @@ mod button_secondary;
 mod button_size;
 mod button_spinner;
 mod button_with_icon;
+mod context_menu_basic;
+mod context_menu_checkboxes;
+mod context_menu_demo;
+mod context_menu_destructive;
+mod context_menu_groups;
+mod context_menu_icons;
+mod context_menu_radio;
+mod context_menu_shortcuts;
+mod context_menu_sides;
+mod context_menu_submenu;
 mod dropdown_menu_avatar;
 mod dropdown_menu_basic;
 mod dropdown_menu_checkboxes;
@@ -189,6 +199,16 @@ pub fn all() -> Vec<Example> {
         element_example!(button_size),
         element_example!(button_spinner),
         element_example!(button_with_icon),
+        view_example!(context_menu_basic, ContextMenuBasic),
+        view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
+        view_example!(context_menu_demo, ContextMenuDemo),
+        view_example!(context_menu_destructive, ContextMenuDestructive),
+        view_example!(context_menu_groups, ContextMenuGroups),
+        view_example!(context_menu_icons, ContextMenuIcons),
+        view_example!(context_menu_radio, ContextMenuRadio),
+        view_example!(context_menu_shortcuts, ContextMenuShortcuts),
+        view_example!(context_menu_sides, ContextMenuSides),
+        view_example!(context_menu_submenu, ContextMenuSubmenu),
         view_example!(dropdown_menu_avatar, DropdownMenuAvatar),
         view_example!(dropdown_menu_basic, DropdownMenuBasic),
         view_example!(dropdown_menu_checkboxes, DropdownMenuCheckboxes),

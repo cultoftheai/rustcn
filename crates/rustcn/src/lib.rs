@@ -30,6 +30,12 @@ pub use components::breadcrumb::{
     BreadcrumbSeparator,
 };
 pub use components::button::{Button, ButtonSize, ButtonVariant};
+pub use components::context_menu::{
+    ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry,
+    ContextMenuGroup, ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel,
+    ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide,
+    ContextMenuSub, ContextMenuSubTrigger,
+};
 pub use components::dropdown_menu::{
     DropdownMenu, DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent,
     DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant,
@@ -58,20 +64,23 @@ pub mod prelude {
         AttachmentMedia, AttachmentOrientation, AttachmentSize, AttachmentState, Avatar,
         AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
-        Button, ButtonSize, ButtonVariant, DropdownMenu, DropdownMenuAlign,
-        DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
-        DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
-        DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
-        DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Marker,
-        MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption,
-        NativeSelectSize, Separator, SeparatorOrientation, Spinner, Theme, ThemeMode, Toggle,
-        ToggleSize, ToggleVariant, cover_image,
+        Button, ButtonSize, ButtonVariant, ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem,
+        ContextMenuContent, ContextMenuEntry, ContextMenuGroup, ContextMenuItem,
+        ContextMenuItemVariant, ContextMenuLabel, ContextMenuRadioGroup, ContextMenuRadioItem,
+        ContextMenuSeparator, ContextMenuSide, ContextMenuSub, ContextMenuSubTrigger, DropdownMenu,
+        DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry,
+        DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel,
+        DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide,
+        DropdownMenuSub, DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon,
+        IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
+        NativeSelectOption, NativeSelectSize, Separator, SeparatorOrientation, Spinner, Theme,
+        ThemeMode, Toggle, ToggleSize, ToggleVariant, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`DropdownMenu`] and [`NativeSelect`].
+/// [`ContextMenu`], [`DropdownMenu`] and [`NativeSelect`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();

@@ -1,5 +1,6 @@
-//! The state of an open [`DropdownMenu`](super::DropdownMenu): focus, the highlighted
-//! entries, the open submenus, and the bounds the panels are placed against.
+//! The state of an open menu ([`DropdownMenu`](super::DropdownMenu) or
+//! [`ContextMenu`](crate::ContextMenu)): focus, the highlighted entries, the open submenus, and
+//! the bounds the panels are placed against.
 
 use std::{
     cell::{Cell, RefCell},
@@ -7,7 +8,7 @@ use std::{
     rc::Rc,
 };
 
-use gpui::{App, Bounds, Context, Entity, FocusHandle, Pixels, Window};
+use gpui::{App, Bounds, Context, Entity, FocusHandle, Pixels, Point, Window};
 
 /// The bounds of each sub trigger, by the path of its entry.
 pub(super) type SubBounds = Rc<RefCell<HashMap<Vec<usize>, Bounds<Pixels>>>>;
@@ -98,12 +99,14 @@ fn next_enabled(enabled: &[bool], current: Option<usize>, forward: bool) -> Opti
 }
 
 /// State kept while the menu is in the element tree.
-pub(super) struct MenuState {
+pub(crate) struct MenuState {
     pub(super) handle: FocusHandle,
     restore: Option<FocusHandle>,
     was_open: bool,
     pub(super) highlight: Highlight,
-    pub(super) trigger_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+    pub(crate) trigger_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+    /// Where the menu was last opened with a right click; forgotten when it closes.
+    pub(crate) pointer: Option<Point<Pixels>>,
     pub(super) sub_bounds: SubBounds,
     /// The navigable entries of each open level, from the last render.
     pub(super) nav: Vec<Vec<NavEntry>>,
@@ -117,6 +120,7 @@ impl MenuState {
             was_open: false,
             highlight: Highlight::default(),
             trigger_bounds: Rc::default(),
+            pointer: None,
             sub_bounds: Rc::default(),
             nav: Vec::new(),
         }
@@ -174,6 +178,9 @@ pub(super) fn sync_open(state: &Entity<MenuState>, open: bool, window: &mut Wind
     state.update(cx, |state, _| {
         state.restore = restore;
         state.was_open = open;
+        if !open {
+            state.pointer = None;
+        }
         state.highlight = Highlight::default();
         state.sub_bounds.borrow_mut().clear();
     });

@@ -17,7 +17,8 @@ mod placement;
 mod state;
 
 use placement::placement;
-use state::{Activation, Highlight, MenuState, NavEntry, SubBounds, sync_open};
+pub(crate) use state::MenuState;
+use state::{Activation, Highlight, NavEntry, SubBounds, sync_open};
 
 gpui::actions!(
     dropdown_menu,
@@ -33,7 +34,8 @@ gpui::actions!(
 
 const KEY_CONTEXT: &str = "DropdownMenu";
 
-/// Binds escape, down, up, enter, space, right and left in the key context "DropdownMenu".
+/// Binds escape, down, up, enter, space, right and left in the key context "DropdownMenu", used
+/// by [`DropdownMenu`] and [`ContextMenu`](crate::ContextMenu).
 pub(crate) fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
@@ -73,7 +75,7 @@ pub enum DropdownMenuItemVariant {
     Destructive,
 }
 
-type OpenChangeHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+pub(crate) type OpenChangeHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 type SelectHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type CheckedHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 type ValueHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
@@ -174,11 +176,12 @@ pub struct DropdownMenuSeparator {
     style: StyleRefinement,
 }
 
-/// A nested menu: its trigger opens a panel with its entries at its right. A sub without a
-/// trigger is not shown.
+/// A nested menu: its trigger opens a panel with its entries at its right. Its style applies to
+/// that panel. A sub without a trigger is not shown.
 #[derive(Default)]
 pub struct DropdownMenuSub {
     trigger: Option<DropdownMenuSubTrigger>,
+    style: Box<StyleRefinement>,
     entries: Vec<DropdownMenuEntry>,
 }
 
@@ -198,6 +201,7 @@ impl_styled!(
     DropdownMenuCheckboxItem,
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
+    DropdownMenuSub,
     DropdownMenuSubTrigger,
 );
 impl_parent_element!(
@@ -651,16 +655,70 @@ impl DropdownMenuSubTrigger {
 
 impl RenderOnce for DropdownMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let state = window.use_keyed_state(self.id.clone(), cx, |_, cx| MenuState::new(cx));
-        sync_open(&state, self.open, window, cx);
-        let overlay = match self.content.filter(|_| self.open) {
-            Some(content) => {
-                let close = close_handler(self.on_open_change.clone());
-                Some(Overlay::new(&self.id, &state, close, window, cx).render(content, window, cx))
-            }
-            None => None,
-        };
-        trigger(&self.id, self.trigger, &state, self.on_open_change, cx).children(overlay)
+        let state = use_menu_state(&self.id, self.open, window, cx);
+        let panels = self.content.filter(|_| self.open).map(|content| {
+            let layout = panel_layout(state.read(cx).trigger_bounds.get());
+            let on_open_change = self.on_open_change.clone();
+            overlay(
+                &self.id,
+                &state,
+                on_open_change,
+                content,
+                layout,
+                window,
+                cx,
+            )
+        });
+        trigger(&self.id, self.trigger, &state, self.on_open_change, cx).children(panels)
+    }
+}
+
+/// Where the root panel opens and how wide the panels are.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PanelLayout {
+    /// The bounds the root panel opens against; None until they are known.
+    pub(crate) anchor: Option<Bounds<Pixels>>,
+    /// Makes the root panel as wide as the anchor (`w-(--anchor-width)`).
+    pub(crate) match_anchor_width: bool,
+    pub(crate) root_min_width: Pixels,
+    pub(crate) sub_min_width: Pixels,
+    pub(crate) sub_align_offset: Pixels,
+}
+
+/// The keyed state of the menu `id`, synced with `open` (see [`sync_open`]).
+pub(crate) fn use_menu_state(
+    id: &ElementId,
+    open: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<MenuState> {
+    let state = window.use_keyed_state(id.clone(), cx, |_, cx| MenuState::new(cx));
+    sync_open(&state, open, window, cx);
+    state
+}
+
+/// The transparent layer with the root panel and the open sub panels of an open menu.
+pub(crate) fn overlay(
+    id: &ElementId,
+    state: &Entity<MenuState>,
+    on_open_change: Option<OpenChangeHandler>,
+    content: DropdownMenuContent,
+    layout: PanelLayout,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let close = close_handler(on_open_change);
+    Overlay::new(id, state, close, layout, window, cx).render(content, window, cx)
+}
+
+/// Trigger width, 128px root minimum, 96px sub minimum, -3px sub offset.
+fn panel_layout(anchor: Option<Bounds<Pixels>>) -> PanelLayout {
+    PanelLayout {
+        anchor,
+        match_anchor_width: true,
+        root_min_width: px(128.),
+        sub_min_width: px(96.),
+        sub_align_offset: px(-3.),
     }
 }
 
@@ -704,6 +762,7 @@ struct Overlay {
     sub_bounds: SubBounds,
     close: Activation,
     highlight: Highlight,
+    layout: PanelLayout,
     viewport: Size<Pixels>,
     theme: Theme,
 }
@@ -712,7 +771,7 @@ struct Overlay {
 #[derive(Default)]
 struct Level {
     nav: Vec<NavEntry>,
-    open_sub: Option<Vec<DropdownMenuEntry>>,
+    open_sub: Option<(Vec<DropdownMenuEntry>, StyleRefinement)>,
 }
 
 impl Overlay {
@@ -720,6 +779,7 @@ impl Overlay {
         id: &ElementId,
         state: &Entity<MenuState>,
         close: Activation,
+        layout: PanelLayout,
         window: &Window,
         cx: &App,
     ) -> Self {
@@ -729,6 +789,7 @@ impl Overlay {
             sub_bounds: state.read(cx).sub_bounds.clone(),
             close,
             highlight: state.read(cx).highlight.clone(),
+            layout,
             viewport: window.viewport_size(),
             theme: cx.theme().clone(),
         }
@@ -754,7 +815,7 @@ impl Overlay {
         cx: &App,
     ) -> (Vec<AnyElement>, Vec<Vec<NavEntry>>) {
         let state = self.state.read(cx);
-        let Some(anchor) = state.trigger_bounds.get() else {
+        let Some(anchor) = self.layout.anchor else {
             return (Vec::new(), Vec::new());
         };
         let (root, level) = self.root_panel(content, anchor, &state.handle);
@@ -762,11 +823,11 @@ impl Overlay {
         let mut panels = vec![root];
         let mut nav = vec![level.nav];
         let mut open_sub = level.open_sub;
-        while let Some(entries) = open_sub.take() {
+        while let Some((entries, style)) = open_sub.take() {
             let parent = &self.highlight.path[..nav.len()];
             let (elements, level) = self.level(parent, entries);
             if let Some(bounds) = sub_bounds.get(parent) {
-                panels.push(self.sub_panel(nav.len(), *bounds, elements));
+                panels.push(self.sub_panel(nav.len(), *bounds, &style, elements));
             }
             nav.push(level.nav);
             open_sub = level.open_sub;
@@ -774,7 +835,7 @@ impl Overlay {
         (panels, nav)
     }
 
-    /// The panel below the trigger: as wide as the trigger, at least 128px, with the user style.
+    /// The panel next to the anchor, sized by the layout, with the user style.
     fn root_panel(
         &self,
         content: DropdownMenuContent,
@@ -791,10 +852,13 @@ impl Overlay {
         } = content;
         let (elements, level) = self.level(&[], entries);
         let (corner, position) = placement(anchor, side, align, side_offset, align_offset);
+        let layout = self.layout;
         let mut panel = self
             .panel(0, root_shadow(&self.theme))
-            .w(anchor.size.width)
-            .min_w(px(128.));
+            .when(layout.match_anchor_width, |panel| {
+                panel.w(anchor.size.width)
+            })
+            .min_w(layout.root_min_width);
         panel.style().refine(&style);
         let root = self.keyboard(panel, handle).children(elements);
         (anchor_at(corner, position, root), level)
@@ -821,6 +885,7 @@ impl Overlay {
         &self,
         depth: usize,
         trigger: Bounds<Pixels>,
+        style: &StyleRefinement,
         elements: Vec<AnyElement>,
     ) -> AnyElement {
         let (corner, position) = placement(
@@ -828,13 +893,13 @@ impl Overlay {
             DropdownMenuSide::Right,
             DropdownMenuAlign::Start,
             px(0.),
-            px(-3.),
+            self.layout.sub_align_offset,
         );
-        let panel = self
+        let mut panel = self
             .panel(depth, sub_shadow(&self.theme))
-            .min_w(px(96.))
-            .children(elements);
-        anchor_at(corner, position, panel)
+            .min_w(self.layout.sub_min_width);
+        panel.style().refine(style);
+        anchor_at(corner, position, panel.children(elements))
     }
 
     /// The key context, focus and keyboard actions of the root panel.
@@ -1049,7 +1114,7 @@ impl Overlay {
             submenu: Some(submenu),
         });
         if highlighted && self.highlight.open > parent.len() {
-            level.open_sub = Some(sub.entries);
+            level.open_sub = Some((sub.entries, *sub.style));
         }
         let colors = item_colors(DropdownMenuItemVariant::Default, highlighted, &self.theme);
         let mut row = row(trigger.id, &colors, &self.theme)
@@ -1509,6 +1574,21 @@ mod tests {
                 theme.mode()
             );
         }
+    }
+
+    #[test]
+    fn panel_layout_follows_the_dropdown_menu() {
+        let anchor = Bounds::new(point(px(10.), px(20.)), gpui::size(px(80.), px(32.)));
+        assert_eq!(
+            panel_layout(Some(anchor)),
+            PanelLayout {
+                anchor: Some(anchor),
+                match_anchor_width: true,
+                root_min_width: px(128.),
+                sub_min_width: px(96.),
+                sub_align_offset: px(-3.),
+            }
+        );
     }
 
     #[test]
