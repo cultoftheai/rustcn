@@ -56,6 +56,8 @@ mod button_secondary;
 mod button_size;
 mod button_spinner;
 mod button_with_icon;
+mod hover_card_demo;
+mod hover_card_sides;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -155,6 +157,8 @@ pub fn all() -> Vec<Example> {
         element_example!(button_size),
         element_example!(button_spinner),
         element_example!(button_with_icon),
+        element_example!(hover_card_demo, cx),
+        element_example!(hover_card_sides),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),
