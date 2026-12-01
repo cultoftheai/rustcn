@@ -18,10 +18,10 @@ component. To document the component in the demo app, follow the root `AGENTS.md
    |---|---|
    | Variants and sizes, hover and disabled, click handler | `src/button.rs` |
    | Text slots (`title`, `description`) | `src/alert.rs` |
-   | Parts that the user composes (`CardHeader`, `CardContent`) | `src/card.rs` |
-   | Controlled on/off state (`checked` + `on_change`) | `src/checkbox.rs`, `src/switch.rs` |
-   | Text editing, focus, keyboard actions | `src/input.rs` (`InputState` entity) |
-   | Overlay above the page, backdrop | `src/dialog.rs` |
+   | Parts that the user composes (`AccordionItem`) | `src/accordion.rs` |
+   | Controlled value (`value` + `on_change`) | `src/accordion.rs` |
+   | Focus, keyboard actions | `src/alert_dialog.rs` |
+   | Overlay above the page, backdrop | `src/alert_dialog.rs` |
    | An icon (`<ChevronDownIcon />`) | `src/icon.rs`, see "Icons" below |
 
 3. Never fake a feature. If a case needs something rustcn does not have (animations,
@@ -58,8 +58,8 @@ component. To document the component in the demo app, follow the root `AGENTS.md
 | `onClick` | `on_click(impl Fn(&ClickEvent, &mut Window, &mut App) + 'static)`, stored as `Option<Box<dyn Fn ...>>`. |
 | `checked` + `onCheckedChange` | Controlled: `checked(bool)` + `on_change(impl Fn(bool, &mut Window, &mut App) + 'static)`. The component never stores the state; the caller's view does. |
 | `value` + `onValueChange` | Controlled: `value(T)` + `on_change(impl Fn(T, &mut Window, &mut App) + 'static)`. |
-| `open` + `onOpenChange` | Controlled: `open(bool)` + `on_close(impl Fn(&mut Window, &mut App) + 'static)`, like `Dialog`. |
-| Typed text, caret, focus | An entity `<Component>State` with `EventEmitter`, like `InputState`. |
+| `open` + `onOpenChange` | Controlled: `open(bool)` + `on_close(impl Fn(&mut Window, &mut App) + 'static)`, like `AlertDialog`. |
+| Typed text, caret, focus | An entity `<Component>State` with `EventEmitter`. |
 | An element that is clicked or hovered | A field `id: ElementId` set from the call site: `#[track_caller] fn new()` with `ElementId::CodeLocation(*Location::caller())`, an `id(impl Into<ElementId>)` setter, and a `#[track_caller] impl Default`. See `button.rs`. |
 
 ## Styles
@@ -74,7 +74,7 @@ class strings in `component.tsx`. A `data-[slot=x]` selector styles the part `x`
 - Take the value of a color token from `apps/v4/app/globals.css` (`:root` for `light()`,
   `.dark` for `dark()`). Convert the `oklch` value to `hsl`.
 - Put the variant colors in a pure function, for example
-  `fn colors(variant: BadgeVariant, theme: &Theme) -> (Hsla, Hsla, Hsla)` or a
+  `fn colors(variant: AlertVariant, theme: &Theme) -> AlertColors` or a
   `ButtonColors::new`. Put the sizes in a function like `fn sized(button, size)`. Tests
   call these functions directly.
 - Apply the user style after the base styles and before the children:
@@ -189,12 +189,12 @@ Unit test of the variant colors:
 fn variant_colors_use_theme_tokens() {
     let theme = Theme::light();
     let cases = [
-        (BadgeVariant::Primary, theme.primary, theme.primary_foreground),
-        (BadgeVariant::Secondary, theme.secondary, theme.secondary_foreground),
+        (AlertVariant::Default, theme.card_foreground, theme.muted_foreground),
+        (AlertVariant::Destructive, theme.destructive, theme.destructive.opacity(0.9)),
     ];
-    for (variant, background, foreground) in cases {
-        let (actual_background, actual_foreground, _) = colors(variant, &theme);
-        assert_eq!((actual_background, actual_foreground), (background, foreground), "{variant:?}");
+    for (variant, title, description) in cases {
+        let actual = colors(variant, &theme);
+        assert_eq!((actual.foreground, actual.description), (title, description), "{variant:?}");
     }
 }
 ```
@@ -229,7 +229,7 @@ fn small_button_is_28px_high(cx: &mut TestAppContext) {
 
 Interaction tests use `open_window`, `target` and `click` from `tests/interaction.rs`.
 Copy `button_click_calls_handler` and `disabled_button_ignores_clicks` for every clickable
-component. Copy `checkbox_reports_toggled_value` for every controlled value.
+component. Copy `clicking_trigger_reports_new_value` for every controlled value.
 
 ## Verify
 

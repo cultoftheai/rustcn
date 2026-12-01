@@ -7,12 +7,12 @@ use std::{
 };
 
 use gpui::{
-    Context, Entity, FocusHandle, Focusable, IntoElement, Modifiers, Render, SharedString,
-    StyledText, TestAppContext, VisualTestContext, Window, canvas, div, prelude::*, px, size,
+    Context, FocusHandle, IntoElement, Modifiers, Render, SharedString, StyledText, TestAppContext,
+    VisualTestContext, Window, canvas, div, prelude::*, px, size,
 };
 use rustcn::{
     Accordion, AccordionItem, Alert, AlertDialog, AlertDialogMedia, AlertDialogSize, Button,
-    ButtonSize, Checkbox, Dialog, Icon, IconName, Input, InputEvent, InputState,
+    ButtonSize, Icon, IconName,
 };
 
 type Log<T> = Rc<RefCell<Vec<T>>>;
@@ -111,120 +111,6 @@ fn alert_action_button_receives_clicks(cx: &mut TestAppContext) {
     });
     click(cx, "action");
     assert_eq!(clicks.borrow().len(), 1);
-}
-
-#[gpui::test]
-fn checkbox_reports_toggled_value(cx: &mut TestAppContext) {
-    let values: Log<bool> = Log::default();
-    let log = values.clone();
-    let cx = open_window(cx, move |_, _| {
-        let log = log.clone();
-        target(
-            "checkbox",
-            Checkbox::new()
-                .checked(false)
-                .on_change(move |checked, _, _| log.borrow_mut().push(checked))
-                .child("Accept"),
-        )
-        .into_any_element()
-    });
-    click(cx, "checkbox");
-    assert_eq!(*values.borrow(), vec![true]);
-}
-
-#[gpui::test]
-fn dialog_backdrop_closes_and_occludes_content_below(cx: &mut TestAppContext) {
-    let below: Log<()> = Log::default();
-    let closes: Log<()> = Log::default();
-    let (below_log, close_log) = (below.clone(), closes.clone());
-    let cx = open_window(cx, move |_, _| {
-        let (below_log, close_log) = (below_log.clone(), close_log.clone());
-        div()
-            .child(target(
-                "below",
-                Button::new()
-                    .size_full()
-                    .on_click(move |_, _, _| below_log.borrow_mut().push(())),
-            ))
-            .child(
-                Dialog::new()
-                    .open(true)
-                    .title("Title")
-                    .on_close(move |_, _| close_log.borrow_mut().push(()))
-                    .child(target("body", "Body")),
-            )
-            .into_any_element()
-    });
-    click(cx, "body");
-    assert!(closes.borrow().is_empty());
-    click(cx, "below");
-    assert!(below.borrow().is_empty());
-    assert_eq!(closes.borrow().len(), 1);
-}
-
-#[gpui::test]
-fn typing_edits_text_and_enter_submits(cx: &mut TestAppContext) {
-    let events: Log<InputEvent> = Log::default();
-    let state: Rc<RefCell<Option<Entity<InputState>>>> = Rc::default();
-    let slot = state.clone();
-    let cx = open_window(cx, move |window, cx| {
-        let state = slot
-            .borrow_mut()
-            .get_or_insert_with(|| cx.new(|cx| InputState::new(window, cx)))
-            .clone();
-        Input::new()
-            .state(&state)
-            .placeholder("Name")
-            .into_any_element()
-    });
-    let state = state.borrow().clone().unwrap();
-    let log = events.clone();
-    cx.update(|window, cx| {
-        window.focus(&state.focus_handle(cx));
-        cx.subscribe(&state, move |_, event: &InputEvent, _| {
-            log.borrow_mut().push(event.clone())
-        })
-        .detach();
-    });
-    cx.run_until_parked();
-
-    cx.simulate_input("hello");
-    cx.simulate_keystrokes("backspace left delete enter");
-
-    assert_eq!(state.read_with(cx, |state, _| state.text()), "hel");
-    assert_eq!(
-        events.borrow().first(),
-        Some(&InputEvent::Change("h".into()))
-    );
-    assert_eq!(
-        events.borrow().last(),
-        Some(&InputEvent::Submit("hel".into()))
-    );
-}
-
-#[gpui::test]
-fn clicking_empty_input_over_placeholder_then_typing_inserts_text(cx: &mut TestAppContext) {
-    let state: Rc<RefCell<Option<Entity<InputState>>>> = Rc::default();
-    let slot = state.clone();
-    let cx = open_window(cx, move |window, cx| {
-        let state = slot
-            .borrow_mut()
-            .get_or_insert_with(|| cx.new(|cx| InputState::new(window, cx)))
-            .clone();
-        target(
-            "input",
-            Input::new()
-                .state(&state)
-                .placeholder("What needs to be done?"),
-        )
-        .into_any_element()
-    });
-    let state = state.borrow().clone().unwrap();
-
-    click(cx, "input");
-    cx.simulate_input("milk");
-
-    assert_eq!(state.read_with(cx, |state, _| state.text()), "milk");
 }
 
 fn measure(

@@ -49,12 +49,6 @@ Add `border_1`, `border_color` and `rounded` to the `Accordion` and `px_4` to ea
 
 <ComponentPreview name="accordion_borders" />
 
-## Card
-
-Wrap the `Accordion` in a `Card` component.
-
-<ComponentPreview name="accordion_card" />
-
 ## API Reference
 
 | Attribute | Type | Default |

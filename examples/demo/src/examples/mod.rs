@@ -4,7 +4,6 @@
 
 mod accordion_basic;
 mod accordion_borders;
-mod accordion_card;
 mod accordion_demo;
 mod accordion_disabled;
 mod accordion_multiple;
@@ -71,7 +70,6 @@ pub fn all() -> Vec<Example> {
     vec![
         view_example!(accordion_basic, AccordionBasic),
         view_example!(accordion_borders, AccordionBorders),
-        view_example!(accordion_card, AccordionCard),
         view_example!(accordion_demo, AccordionDemo),
         view_example!(accordion_disabled, AccordionDisabled),
         view_example!(accordion_multiple, AccordionMultiple),

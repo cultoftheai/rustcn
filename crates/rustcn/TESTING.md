@@ -77,12 +77,12 @@ the assert message:
 fn variant_colors_use_theme_tokens() {
     let theme = Theme::light();
     let cases = [
-        (BadgeVariant::Primary, theme.primary, theme.primary_foreground),
-        (BadgeVariant::Secondary, theme.secondary, theme.secondary_foreground),
+        (AlertVariant::Default, theme.card_foreground, theme.muted_foreground),
+        (AlertVariant::Destructive, theme.destructive, theme.destructive.opacity(0.9)),
     ];
-    for (variant, background, foreground) in cases {
-        let (actual_background, actual_foreground, _) = colors(variant, &theme);
-        assert_eq!((actual_background, actual_foreground), (background, foreground), "{variant:?}");
+    for (variant, title, description) in cases {
+        let actual = colors(variant, &theme);
+        assert_eq!((actual.foreground, actual.description), (title, description), "{variant:?}");
     }
 }
 ```
@@ -131,20 +131,17 @@ fn button_click_calls_handler(cx: &mut TestAppContext) {
 }
 ```
 
-For a controlled value (`checked` + `on_change`), log the value that `on_change` reports.
-See `checkbox_reports_toggled_value`.
+For a controlled value (`value` + `on_change`), log the value that `on_change` reports.
+See `clicking_trigger_reports_new_value`.
 
 ### Keyboard input and focus
 
-Focus the element first, then simulate the input. See `typing_edits_text_and_enter_submits`
-and `escape_calls_on_close`.
+Focus the element first, then simulate the input. An open `AlertDialog` takes the focus
+itself. See `escape_calls_on_close`.
 
 ```rust
-cx.update(|window, cx| window.focus(&state.focus_handle(cx)));
-cx.run_until_parked();
-cx.simulate_input("hello");
-cx.simulate_keystrokes("backspace left delete enter");
-assert_eq!(state.read_with(cx, |state, _| state.text()), "hel");
+cx.simulate_keystrokes("escape");
+assert_eq!(closes.borrow().len(), 1);
 ```
 
 To check focus, read `handle.is_focused(window)` in `cx.update`. See

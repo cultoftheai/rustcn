@@ -12,7 +12,7 @@ works well with it.
 |---|---|---|
 | `crates/rsmarkup_macros` | `rsmarkup_macros` | The `markup!` proc macro (parser + codegen). Use `rsmarkup` instead. |
 | `crates/rsmarkup` | `rsmarkup` | Re-exports `markup!` and provides `Fragment`. Depend on this one. |
-| `crates/rustcn` | `rustcn` | shadcn components: Button, Badge, Card, Separator, Label, Input, Checkbox, Switch, Alert, Progress, Dialog, and the theme. |
+| `crates/rustcn` | `rustcn` | shadcn components: Accordion, Alert, Alert Dialog, Button, and the theme. |
 | `examples/demo` | `rsmarkup_demo` | A docs app modelled on the shadcn/ui docs: live examples, usage and API reference per component. See [AGENTS.md](AGENTS.md) to document a component. |
 
 ## Syntax
@@ -55,25 +55,20 @@ impl Counter {
 impl Render for Counter {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         markup! {
-            <Card w_80>
-                <CardHeader>
-                    <CardTitle>"Counter"</CardTitle>
-                    <CardDescription>{format!("Clicked {} times", self.count)}</CardDescription>
-                </CardHeader>
-                <CardFooter gap_2>
-                    <Button on_click={cx.listener(Self::increment)}>"Click"</Button>
-                    if self.count > 10 {
-                        <Badge variant={BadgeVariant::Destructive}>"That is a lot"</Badge>
-                    }
-                </CardFooter>
-            </Card>
+            <div w_80 flex flex_col gap_2>
+                <Alert title={format!("Clicked {} times", self.count)} />
+                <Button on_click={cx.listener(Self::increment)}>"Click"</Button>
+                if self.count > 10 {
+                    <Alert variant={AlertVariant::Destructive} title="That is a lot" />
+                }
+            </div>
         }
     }
 }
 ```
 
 Call `rustcn::init(cx)` once at startup. It installs the light theme and the key bindings
-used by `Input`.
+used by `AlertDialog`.
 
 ## Theme switching
 

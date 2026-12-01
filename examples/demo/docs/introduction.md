@@ -10,7 +10,7 @@ rsmarkup brings JSX-like markup to GPUI. The `markup!` macro turns markup into t
 
 ## Setup
 
-Call `rustcn::init` once at startup. It installs the light theme and the key bindings used by `Input`.
+Call `rustcn::init` once at startup. It installs the light theme and the key bindings used by `AlertDialog`.
 
 ```rust
 Application::new().run(|cx: &mut App| {
