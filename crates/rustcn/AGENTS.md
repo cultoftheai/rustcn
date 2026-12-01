@@ -137,6 +137,25 @@ with `Application::new().with_assets(rustcn::Assets)`.
 - Set `text_color` and `text_size` on the root. Children inherit them.
 - A component method named like a `Styled` method (`Button::size`) hides it. Avoid new
   names that clash with `Styled` unless shadcn uses that name.
+- Wrapped text needs a width that GPUI knows before it lays the text out. When GPUI measures
+  text without such a width, it measures one long line. The box then comes out a line too
+  short, or the text is painted past its box. This applies to every box that holds text
+  that can wrap (a description, a title, content):
+  - Give an overlay panel a pixel width, not a percentage:
+    `.w(max_width.min(viewport_width))`, not `.w_full().max_w(max_width)`. See
+    `src/alert_dialog.rs`.
+  - A text column next to an icon or media in a flex row gets `.flex_1().min_w_0()`.
+    Without `min_w_0` the column cannot be narrower than its unwrapped text. See
+    `src/alert.rs`.
+  - A text column in a flex column with `items_center` gets `.w_full()`, so its width does
+    not depend on its text.
+  - Content whose height animates keeps an explicit height once it is open: its measured
+    height, updated when it changes by 1px or more. See `src/accordion.rs`.
+- GPUI test windows do not reproduce every text measuring problem. For a layout with wrapped
+  text, also check the demo page in the real app. A test can count the lines of a
+  `StyledText` with `text.layout().wrapped_text()` and compare them with the same text in
+  a box of the same width. See `description_wraps_inside_a_default_dialog` in
+  `tests/interaction.rs`.
 
 ## Tests
 
