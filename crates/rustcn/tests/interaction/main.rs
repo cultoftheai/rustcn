@@ -21,6 +21,7 @@ mod menubar;
 mod native_select;
 mod navigation_menu;
 mod resizable;
+mod scroll_area;
 mod separator;
 mod spinner;
 mod toast;

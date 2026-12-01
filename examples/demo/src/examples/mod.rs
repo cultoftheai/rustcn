@@ -110,6 +110,8 @@ mod navigation_menu_demo;
 mod resizable_demo;
 mod resizable_handle;
 mod resizable_vertical;
+mod scroll_area_demo;
+mod scroll_area_horizontal_demo;
 mod separator_demo;
 mod separator_list;
 mod separator_menu;
@@ -289,6 +291,8 @@ pub fn all() -> Vec<Example> {
         element_example!(resizable_demo, cx),
         element_example!(resizable_handle, cx),
         element_example!(resizable_vertical, cx),
+        element_example!(scroll_area_demo, cx),
+        element_example!(scroll_area_horizontal_demo, cx),
         element_example!(separator_demo, cx),
         element_example!(separator_list, cx),
         element_example!(separator_menu, cx),

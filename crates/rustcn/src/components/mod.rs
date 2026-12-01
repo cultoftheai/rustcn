@@ -18,6 +18,7 @@ pub(crate) mod menubar;
 pub(crate) mod native_select;
 pub(crate) mod navigation_menu;
 pub(crate) mod resizable;
+pub(crate) mod scroll_area;
 pub(crate) mod separator;
 pub(crate) mod spinner;
 pub(crate) mod toast;
