@@ -32,6 +32,9 @@ pub use components::breadcrumb::{
 pub use components::button::{Button, ButtonSize, ButtonVariant};
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
 pub use components::marker::{Marker, MarkerVariant};
+pub use components::native_select::{
+    NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
+};
 pub use components::spinner::Spinner;
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
@@ -48,14 +51,17 @@ pub mod prelude {
         AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Button, ButtonSize, ButtonVariant, HoverCard, HoverCardAlign, HoverCardSide, Icon,
-        IconName, Marker, MarkerVariant, Spinner, Theme, ThemeMode, cover_image,
+        IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
+        NativeSelectOption, NativeSelectSize, Spinner, Theme, ThemeMode, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
-/// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`].
+/// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`] and
+/// [`NativeSelect`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
+    components::native_select::bind_keys(cx);
 }

@@ -65,6 +65,10 @@ mod marker_link_button;
 mod marker_separator;
 mod marker_status;
 mod marker_variants;
+mod native_select_demo;
+mod native_select_disabled;
+mod native_select_groups;
+mod native_select_invalid;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -173,6 +177,10 @@ pub fn all() -> Vec<Example> {
         element_example!(marker_separator),
         element_example!(marker_status),
         element_example!(marker_variants),
+        view_example!(native_select_demo, NativeSelectDemo),
+        element_example!(native_select_disabled),
+        view_example!(native_select_groups, NativeSelectGroups),
+        view_example!(native_select_invalid, NativeSelectInvalid),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),

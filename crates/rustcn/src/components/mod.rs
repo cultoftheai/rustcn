@@ -11,4 +11,5 @@ pub(crate) mod breadcrumb;
 pub(crate) mod button;
 pub(crate) mod hover_card;
 pub(crate) mod marker;
+pub(crate) mod native_select;
 pub(crate) mod spinner;
