@@ -56,6 +56,18 @@ mod button_secondary;
 mod button_size;
 mod button_spinner;
 mod button_with_icon;
+mod dropdown_menu_avatar;
+mod dropdown_menu_basic;
+mod dropdown_menu_checkboxes;
+mod dropdown_menu_checkboxes_icons;
+mod dropdown_menu_complex;
+mod dropdown_menu_demo;
+mod dropdown_menu_destructive;
+mod dropdown_menu_icons;
+mod dropdown_menu_radio_group;
+mod dropdown_menu_radio_icons;
+mod dropdown_menu_shortcuts;
+mod dropdown_menu_submenu;
 mod hover_card_demo;
 mod hover_card_sides;
 mod marker_border;
@@ -177,6 +189,18 @@ pub fn all() -> Vec<Example> {
         element_example!(button_size),
         element_example!(button_spinner),
         element_example!(button_with_icon),
+        view_example!(dropdown_menu_avatar, DropdownMenuAvatar),
+        view_example!(dropdown_menu_basic, DropdownMenuBasic),
+        view_example!(dropdown_menu_checkboxes, DropdownMenuCheckboxes),
+        view_example!(dropdown_menu_checkboxes_icons, DropdownMenuCheckboxesIcons),
+        view_example!(dropdown_menu_complex, DropdownMenuComplex),
+        view_example!(dropdown_menu_demo, DropdownMenuDemo),
+        view_example!(dropdown_menu_destructive, DropdownMenuDestructive),
+        view_example!(dropdown_menu_icons, DropdownMenuIcons),
+        view_example!(dropdown_menu_radio_group, DropdownMenuRadioGroupDemo),
+        view_example!(dropdown_menu_radio_icons, DropdownMenuRadioIcons),
+        view_example!(dropdown_menu_shortcuts, DropdownMenuShortcuts),
+        view_example!(dropdown_menu_submenu, DropdownMenuSubmenu),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
         element_example!(marker_border),

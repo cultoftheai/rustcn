@@ -49,6 +49,7 @@ pub struct Button {
     variant: ButtonVariant,
     size: ButtonSize,
     disabled: bool,
+    expanded: bool,
     icon_start: Option<IconName>,
     icon_end: Option<IconName>,
     spinner_start: Option<Spinner>,
@@ -77,6 +78,7 @@ impl Button {
             variant: ButtonVariant::default(),
             size: ButtonSize::default(),
             disabled: false,
+            expanded: false,
             icon_start: None,
             icon_end: None,
             spinner_start: None,
@@ -108,6 +110,12 @@ impl Button {
     /// Disables the button: muted look and no click handling.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Shows the button as the trigger of an open popup (aria-expanded).
+    pub fn expanded(mut self, expanded: bool) -> Self {
+        self.expanded = expanded;
         self
     }
 
@@ -149,6 +157,11 @@ impl RenderOnce for Button {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
+        let colors = if self.expanded {
+            colors.expanded(self.variant, theme)
+        } else {
+            colors
+        };
         let metrics = metrics(self.size, theme);
         let sides = padding(
             &metrics,
@@ -232,6 +245,23 @@ impl ButtonColors {
                 hover_underline: true,
                 ..filled(transparent_black(), theme.primary, transparent_black())
             },
+        }
+    }
+
+    /// The colors while the button is the trigger of an open popup: outline (light only) and
+    /// ghost buttons turn muted, secondary buttons keep their colors.
+    fn expanded(self, variant: ButtonVariant, theme: &Theme) -> Self {
+        let dark = theme.mode() == ThemeMode::Dark;
+        let (background, foreground) = match variant {
+            ButtonVariant::Ghost => (theme.muted, theme.foreground),
+            ButtonVariant::Outline if !dark => (theme.muted, theme.foreground),
+            ButtonVariant::Secondary => (theme.secondary, theme.secondary_foreground),
+            _ => return self,
+        };
+        Self {
+            background,
+            foreground,
+            ..self
         }
     }
 }
@@ -404,6 +434,7 @@ mod tests {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Large)
             .disabled(true)
+            .expanded(true)
             .icon_start(IconName::GitBranch)
             .icon_end(IconName::GitFork)
             .spinner_start(Spinner::new())
@@ -413,6 +444,7 @@ mod tests {
         assert_eq!(button.variant, ButtonVariant::Ghost);
         assert_eq!(button.size, ButtonSize::Large);
         assert!(button.disabled);
+        assert!(button.expanded);
         assert_eq!(button.icon_start, Some(IconName::GitBranch));
         assert_eq!(button.icon_end, Some(IconName::GitFork));
         assert!(button.spinner_start.is_some());
@@ -524,6 +556,49 @@ mod tests {
                 theme.mode()
             );
             assert_eq!(colors.hover_underline, variant == ButtonVariant::Link);
+        }
+    }
+
+    #[test]
+    fn expanded_colors_use_muted_for_outline_and_ghost() {
+        let light = Theme::light();
+        let dark = Theme::dark();
+        let cases = [
+            (
+                &light,
+                ButtonVariant::Outline,
+                light.muted,
+                light.foreground,
+            ),
+            (&light, ButtonVariant::Ghost, light.muted, light.foreground),
+            (&dark, ButtonVariant::Ghost, dark.muted, dark.foreground),
+            (
+                &dark,
+                ButtonVariant::Outline,
+                dark.input.opacity(0.3),
+                dark.foreground,
+            ),
+            (
+                &light,
+                ButtonVariant::Secondary,
+                light.secondary,
+                light.secondary_foreground,
+            ),
+            (
+                &light,
+                ButtonVariant::Primary,
+                light.primary,
+                light.primary_foreground,
+            ),
+        ];
+        for (theme, variant, background, foreground) in cases {
+            let colors = ButtonColors::new(variant, theme).expanded(variant, theme);
+            assert_eq!(
+                (colors.background, colors.foreground),
+                (background, foreground),
+                "{variant:?} {:?}",
+                theme.mode()
+            );
         }
     }
 

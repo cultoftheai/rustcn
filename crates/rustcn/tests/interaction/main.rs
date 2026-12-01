@@ -11,6 +11,7 @@ mod avatar;
 mod badge;
 mod breadcrumb;
 mod button;
+mod dropdown_menu;
 mod hover_card;
 mod icon;
 mod marker;
