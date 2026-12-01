@@ -68,6 +68,22 @@ mod card_demo;
 mod card_edge_to_edge;
 mod card_image;
 mod card_small;
+mod code_block_actions;
+mod code_block_basic;
+mod code_block_chat;
+mod code_block_demo;
+mod code_block_destructive;
+mod code_block_diff;
+mod code_block_floating_actions;
+mod code_block_header;
+mod code_block_height;
+mod code_block_highlighted_lines;
+mod code_block_line_numbers;
+mod code_block_show_more;
+mod code_block_show_more_scroll;
+mod code_block_size;
+mod code_block_start_line;
+mod code_block_wrap;
 mod context_menu_basic;
 mod context_menu_checkboxes;
 mod context_menu_demo;
@@ -284,6 +300,22 @@ pub fn all() -> Vec<Example> {
         element_example!(card_edge_to_edge, cx),
         element_example!(card_image, cx),
         element_example!(card_small, cx),
+        view_example!(code_block_actions, CodeBlockActionsExample),
+        element_example!(code_block_basic),
+        element_example!(code_block_chat, cx),
+        view_example!(code_block_demo, CodeBlockDemo),
+        element_example!(code_block_destructive),
+        element_example!(code_block_diff),
+        element_example!(code_block_floating_actions),
+        element_example!(code_block_header),
+        element_example!(code_block_height),
+        element_example!(code_block_highlighted_lines),
+        element_example!(code_block_line_numbers),
+        view_example!(code_block_show_more, CodeBlockShowMore),
+        view_example!(code_block_show_more_scroll, CodeBlockShowMoreScroll),
+        element_example!(code_block_size),
+        element_example!(code_block_start_line),
+        element_example!(code_block_wrap),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
         view_example!(context_menu_demo, ContextMenuDemo),

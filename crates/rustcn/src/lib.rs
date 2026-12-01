@@ -38,6 +38,11 @@ pub use components::card::{
     Card, CardAction, CardChild, CardContent, CardDescription, CardFooter, CardHeader,
     CardHeaderChild, CardSize, CardTitle,
 };
+pub use components::code_block::{
+    CodeBlock, CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
+    CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
+    CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant,
+};
 pub use components::context_menu::{
     ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry,
     ContextMenuGroup, ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel,
@@ -100,7 +105,10 @@ pub mod prelude {
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Bubble, BubbleAlign, BubbleChild, BubbleContent, BubbleGroup, BubbleReactions, BubbleSide,
         BubbleVariant, Button, ButtonSize, ButtonVariant, Card, CardAction, CardChild, CardContent,
-        CardDescription, CardFooter, CardHeader, CardHeaderChild, CardSize, CardTitle, ContextMenu,
+        CardDescription, CardFooter, CardHeader, CardHeaderChild, CardSize, CardTitle, CodeBlock,
+        CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
+        CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
+        CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, ContextMenu,
         ContextMenuAlign, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry,
         ContextMenuGroup, ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel,
         ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide,

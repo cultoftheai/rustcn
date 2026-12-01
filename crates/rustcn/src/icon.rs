@@ -105,6 +105,7 @@ icons! {
     ShieldAlert => "shield-alert",
     Sun => "sun",
     Table => "table",
+    Terminal => "terminal",
     ThumbsDown => "thumbs-down",
     ThumbsUp => "thumbs-up",
     Trash => "trash",
@@ -112,6 +113,7 @@ icons! {
     TriangleAlert => "triangle-alert",
     User => "user",
     Wallet => "wallet",
+    WrapText => "wrap-text",
     X => "x",
 }
 

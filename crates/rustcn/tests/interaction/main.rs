@@ -13,6 +13,7 @@ mod breadcrumb;
 mod bubble;
 mod button;
 mod card;
+mod code_block;
 mod context_menu;
 mod dropdown_menu;
 mod hover_card;

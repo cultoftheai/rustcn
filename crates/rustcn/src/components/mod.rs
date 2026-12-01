@@ -11,6 +11,7 @@ pub(crate) mod breadcrumb;
 pub(crate) mod bubble;
 pub(crate) mod button;
 pub(crate) mod card;
+pub(crate) mod code_block;
 pub(crate) mod context_menu;
 pub(crate) mod dropdown_menu;
 pub(crate) mod hover_card;
