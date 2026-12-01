@@ -1,20 +1,22 @@
 //! shadcn `<AlertDialog>`: a modal dialog that interrupts the user for a response.
 
-use std::{panic::Location, rc::Rc, time::Duration};
+use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, BoxShadow, Context, Div, ElementId, Empty, Entity,
-    FocusHandle, FontWeight, Pixels, Size, StyleRefinement, Task, Window, anchored, black,
-    deferred, div, point, prelude::*, px,
+    AnyElement, App, BoxShadow, Div, ElementId, Empty, FocusHandle, FontWeight, Pixels, Size,
+    StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
 };
 
 use crate::components::button::{Button, ButtonVariant};
 use crate::theme::{ActiveTheme, Theme};
 
+mod lifecycle;
+
+use lifecycle::{DialogState, Phase, fade, sync_phase};
+
 gpui::actions!(alert_dialog, [Close]);
 
 const KEY_CONTEXT: &str = "AlertDialog";
-const FADE: Duration = Duration::from_millis(100);
 
 /// Binds the Escape key that closes an open [`AlertDialog`].
 pub(crate) fn bind_keys(cx: &mut App) {
@@ -194,93 +196,6 @@ impl AlertDialog {
     }
 }
 
-/// Visibility of an [`AlertDialog`]: the fade-out keeps the dialog for 100ms after it closes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Phase {
-    Closed,
-    Open,
-    Closing,
-}
-
-/// The phase after a render with `open`: a closing dialog stays until its timer ends it.
-fn next_phase(phase: Phase, open: bool) -> Phase {
-    match (open, phase) {
-        (true, _) => Phase::Open,
-        (false, Phase::Closed) => Phase::Closed,
-        (false, _) => Phase::Closing,
-    }
-}
-
-/// State kept while the dialog is in the element tree.
-struct DialogState {
-    handle: FocusHandle,
-    restore: Option<FocusHandle>,
-    phase: Phase,
-    closing: Option<Task<()>>,
-}
-
-impl DialogState {
-    fn new(cx: &mut Context<Self>) -> Self {
-        Self {
-            handle: cx.focus_handle(),
-            restore: None,
-            phase: Phase::Closed,
-            closing: None,
-        }
-    }
-}
-
-fn sync_phase(state: &Entity<DialogState>, open: bool, window: &mut Window, cx: &mut App) -> Phase {
-    let current = state.read(cx).phase;
-    let next = next_phase(current, open);
-    if next != current {
-        enter(state, next, window, cx);
-    }
-    next
-}
-
-fn enter(state: &Entity<DialogState>, phase: Phase, window: &mut Window, cx: &mut App) {
-    match phase {
-        Phase::Open => open(state, window, cx),
-        Phase::Closing => close(state, window, cx),
-        Phase::Closed => {}
-    }
-}
-
-fn open(state: &Entity<DialogState>, window: &mut Window, cx: &mut App) {
-    let restore = window.focused(cx);
-    let handle = state.read(cx).handle.clone();
-    window.focus(&handle);
-    state.update(cx, |state, _| {
-        state.restore = restore;
-        state.closing = None;
-        state.phase = Phase::Open;
-    });
-}
-
-fn close(state: &Entity<DialogState>, window: &mut Window, cx: &mut App) {
-    let restore = state.update(cx, |state, _| state.restore.take());
-    if let Some(restore) = restore {
-        window.focus(&restore);
-    }
-    let timer = window.spawn(cx, {
-        let state = state.clone();
-        async move |cx| {
-            cx.background_executor().timer(FADE).await;
-            state
-                .update(cx, |state, cx| {
-                    state.phase = Phase::Closed;
-                    cx.notify();
-                })
-                .ok();
-        }
-    });
-    state.update(cx, |state, _| {
-        state.closing = Some(timer);
-        state.phase = Phase::Closing;
-    });
-}
-
 fn backdrop(viewport: Size<Pixels>, interactive: bool) -> Div {
     let backdrop = div()
         .w(viewport.width)
@@ -293,25 +208,6 @@ fn backdrop(viewport: Size<Pixels>, interactive: bool) -> Div {
         backdrop.occlude()
     } else {
         backdrop
-    }
-}
-
-fn fade(id: &ElementId, backdrop: Div, phase: Phase) -> AnyElement {
-    match phase {
-        Phase::Closing => backdrop
-            .with_animation(
-                ElementId::NamedChild(Box::new(id.clone()), "fade-out".into()),
-                Animation::new(FADE),
-                |backdrop, delta| backdrop.opacity(1. - delta),
-            )
-            .into_any_element(),
-        _ => backdrop
-            .with_animation(
-                ElementId::NamedChild(Box::new(id.clone()), "fade-in".into()),
-                Animation::new(FADE),
-                |backdrop, delta| backdrop.opacity(delta),
-            )
-            .into_any_element(),
     }
 }
 
@@ -515,16 +411,6 @@ mod tests {
         let dialog = AlertDialog::new();
         assert!(!dialog.open);
         assert_eq!(dialog.size, AlertDialogSize::Default);
-    }
-
-    #[test]
-    fn phase_follows_open() {
-        assert_eq!(next_phase(Phase::Closed, true), Phase::Open);
-        assert_eq!(next_phase(Phase::Open, true), Phase::Open);
-        assert_eq!(next_phase(Phase::Closing, true), Phase::Open);
-        assert_eq!(next_phase(Phase::Open, false), Phase::Closing);
-        assert_eq!(next_phase(Phase::Closing, false), Phase::Closing);
-        assert_eq!(next_phase(Phase::Closed, false), Phase::Closed);
     }
 
     #[test]
