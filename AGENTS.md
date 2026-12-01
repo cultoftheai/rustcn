@@ -8,6 +8,7 @@ Two project skills drive a port from end to end:
 |---|---|---|
 | `rustcn-spec` | `<issue-number> [shadcn-url]` | Downloads the shadcn sources and writes a spec into the issue: every part, variant, state and example, each mapped to a rustcn API, a demo example and a test. |
 | `rustcn-port` | `<issue-number \| shadcn-url>` | Implements the spec case by case in `crates/rustcn`, with tests, and adds the demo page. |
+| `rustcn-batch` | `<issue-number> [<issue-number> ...]` | Runs both skills for several issues: the specs in parallel subagents, the ports in parallel worktrees. Compares every page with shadcn on screenshots and lands one commit per component on a new branch. |
 
 How to write a component and its tests: `crates/rustcn/AGENTS.md`. How to add the demo
 page: the section below.
