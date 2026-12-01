@@ -170,7 +170,7 @@ impl Docs {
 
 /// A full-width wrapper holding one block.
 fn column() -> Div {
-    div().flex_none().w_full().max_w(px(CONTENT_WIDTH))
+    div().flex_none().w(px(CONTENT_WIDTH)).max_w_full()
 }
 
 /// The space above a block, following the typography of the shadcn docs.
