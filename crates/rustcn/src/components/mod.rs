@@ -14,3 +14,4 @@ pub(crate) mod marker;
 pub(crate) mod native_select;
 pub(crate) mod separator;
 pub(crate) mod spinner;
+pub(crate) mod toggle;

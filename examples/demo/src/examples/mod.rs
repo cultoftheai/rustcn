@@ -79,6 +79,11 @@ mod spinner_custom;
 mod spinner_demo;
 mod spinner_empty;
 mod spinner_size;
+mod toggle_demo;
+mod toggle_disabled;
+mod toggle_outline;
+mod toggle_sizes;
+mod toggle_text;
 
 use gpui::IntoElement;
 
@@ -195,5 +200,10 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_demo, cx),
         element_example!(spinner_empty, cx),
         element_example!(spinner_size),
+        view_example!(toggle_demo, ToggleDemo),
+        element_example!(toggle_disabled),
+        view_example!(toggle_outline, ToggleOutline),
+        view_example!(toggle_sizes, ToggleSizes),
+        view_example!(toggle_text, ToggleText),
     ]
 }

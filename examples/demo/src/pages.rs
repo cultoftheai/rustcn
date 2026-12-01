@@ -17,7 +17,7 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components in alphabetical order.
-const SOURCES: [(&str, &str); 16] = pages![
+const SOURCES: [(&str, &str); 17] = pages![
     "introduction",
     "components",
     "accordion",
@@ -33,7 +33,8 @@ const SOURCES: [(&str, &str); 16] = pages![
     "marker",
     "native-select",
     "separator",
-    "spinner"
+    "spinner",
+    "toggle"
 ];
 
 /// The index in [`all`] of the page `docs/<name>.md`.

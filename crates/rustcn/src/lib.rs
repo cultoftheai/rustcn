@@ -37,6 +37,7 @@ pub use components::native_select::{
 };
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
+pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
@@ -54,7 +55,7 @@ pub mod prelude {
         Button, ButtonSize, ButtonVariant, HoverCard, HoverCardAlign, HoverCardSide, Icon,
         IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
         NativeSelectOption, NativeSelectSize, Separator, SeparatorOrientation, Spinner, Theme,
-        ThemeMode, cover_image,
+        ThemeMode, Toggle, ToggleSize, ToggleVariant, cover_image,
     };
 }
 

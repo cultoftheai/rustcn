@@ -17,3 +17,4 @@ mod marker;
 mod native_select;
 mod separator;
 mod spinner;
+mod toggle;
