@@ -3,5 +3,6 @@
 pub(crate) mod accordion;
 pub(crate) mod alert;
 pub(crate) mod alert_dialog;
+pub(crate) mod aspect_ratio;
 pub(crate) mod breadcrumb;
 pub(crate) mod button;

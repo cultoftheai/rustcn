@@ -16,6 +16,7 @@ pub use assets::Assets;
 pub use components::accordion::{Accordion, AccordionItem};
 pub use components::alert::{Alert, AlertVariant};
 pub use components::alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
+pub use components::aspect_ratio::AspectRatio;
 pub use components::breadcrumb::{
     Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage,
     BreadcrumbSeparator,
@@ -30,7 +31,7 @@ use gpui::App;
 pub mod prelude {
     pub use crate::{
         Accordion, AccordionItem, ActiveTheme, Alert, AlertDialog, AlertDialogMedia,
-        AlertDialogSize, AlertVariant, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem,
+        AlertDialogSize, AlertVariant, AspectRatio, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem,
         BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, Button, ButtonSize, ButtonVariant,
         Icon, IconName, Theme, ThemeMode,
     };

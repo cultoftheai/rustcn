@@ -18,6 +18,9 @@ mod alert_dialog_destructive;
 mod alert_dialog_media;
 mod alert_dialog_small;
 mod alert_dialog_small_media;
+mod aspect_ratio_demo;
+mod aspect_ratio_portrait;
+mod aspect_ratio_square;
 mod breadcrumb_basic;
 mod breadcrumb_demo;
 mod breadcrumb_ellipsis;
@@ -88,6 +91,9 @@ pub fn all() -> Vec<Example> {
         view_example!(alert_dialog_media, AlertDialogWithMedia),
         view_example!(alert_dialog_small, AlertDialogSmall),
         view_example!(alert_dialog_small_media, AlertDialogSmallWithMedia),
+        element_example!(aspect_ratio_demo, cx),
+        element_example!(aspect_ratio_portrait, cx),
+        element_example!(aspect_ratio_square, cx),
         element_example!(breadcrumb_basic),
         element_example!(breadcrumb_demo),
         element_example!(breadcrumb_ellipsis),

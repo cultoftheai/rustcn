@@ -5,6 +5,7 @@ mod support;
 mod accordion;
 mod alert;
 mod alert_dialog;
+mod aspect_ratio;
 mod breadcrumb;
 mod button;
 mod icon;
