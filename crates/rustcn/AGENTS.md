@@ -8,6 +8,9 @@ component. To document the component in the demo app, follow the root `AGENTS.md
 1. Port the shadcn **Base UI** version in the **nova** style. That is what
    `https://ui.shadcn.com/docs/components/base/<component>` shows. The
    `rustcn-spec` skill downloads its sources to `target/rustcn-spec/<component>/`.
+   Always use shadcn **v4** as the reference: the files under `apps/v4/` in `shadcn-ui/ui`.
+   Never take a class, a size or a color from v3 or from memory, for example the old HSL
+   tokens such as `hsl(0 62.8% 30.6%)`.
 2. Copy the patterns of the existing components. Do not invent a new pattern when one of
    these fits:
 
@@ -68,6 +71,8 @@ class strings in `component.tsx`. A `data-[slot=x]` selector styles the part `x`
   component. (Demo examples may, when shadcn uses a color that is not a token.)
 - If a token is missing (for example `rounded-xl`), add it to `Theme` in `src/theme.rs`
   for both `light()` and `dark()`, and extend the theme tests.
+- Take the value of a color token from `apps/v4/app/globals.css` (`:root` for `light()`,
+  `.dark` for `dark()`). Convert the `oklch` value to `hsl`.
 - Put the variant colors in a pure function, for example
   `fn colors(variant: BadgeVariant, theme: &Theme) -> (Hsla, Hsla, Hsla)` or a
   `ButtonColors::new`. Put the sizes in a function like `fn sized(button, size)`. Tests
