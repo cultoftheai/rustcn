@@ -47,7 +47,7 @@ for name in $previews; do
     || echo "warning: no example apps/v4/examples/base/$name.tsx" >&2
 done
 
-rust_file="crates/rustcn/src/${slug//-/_}.rs"
+rust_file="crates/rustcn/src/components/${slug//-/_}.rs"
 echo "== $slug: files in $out"
 (cd "$out" && wc -l page.mdx component.tsx styles.css examples/*.tsx 2>/dev/null)
 echo
