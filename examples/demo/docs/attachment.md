@@ -94,7 +94,7 @@ markup! {
 | `Attachment::state` | `AttachmentState::Idle \| Uploading \| Processing \| Error \| Done` | `Done` |
 | `Attachment::size` | `AttachmentSize::Default \| Small \| ExtraSmall` | `Default` |
 | `Attachment::orientation` | `AttachmentOrientation::Horizontal \| Vertical` | `Horizontal` |
-| `Attachment::media` | `AttachmentMedia::Icon(IconName) \| Image(ImageSource)` | - |
+| `Attachment::media` | `AttachmentMedia::Icon(IconName) \| Image(ImageSource) \| Spinner` | - |
 | `Attachment::title` | `impl IntoElement` | - |
 | `Attachment::description` | `impl IntoElement` | - |
 | `Attachment::on_click` | `impl Fn(&ClickEvent, &mut Window, &mut App) + 'static` | - |

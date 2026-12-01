@@ -29,6 +29,12 @@ You can render an icon inside the badge. Use the `icon_start` attribute to rende
 
 <ComponentPreview name="badge_icon" />
 
+## With Spinner
+
+You can render a spinner inside the badge. Use the `spinner_start` attribute to render the spinner on the left and `spinner_end` to render it on the right.
+
+<ComponentPreview name="badge_spinner" />
+
 ## Link
 
 Use the `on_click` attribute to make the badge act as a link.
@@ -50,5 +56,7 @@ The `Badge` component displays a badge or a component that looks like a badge.
 | `variant` | `BadgeVariant::Default \| Secondary \| Destructive \| Outline \| Ghost \| Link` | `Default` |
 | `icon_start` | `IconName` | - |
 | `icon_end` | `IconName` | - |
+| `spinner_start` | `Spinner` | - |
+| `spinner_end` | `Spinner` | - |
 | `on_click` | `impl Fn(&ClickEvent, &mut Window, &mut App) + 'static` | - |
 | `id` | `impl Into<ElementId>` | The call site |

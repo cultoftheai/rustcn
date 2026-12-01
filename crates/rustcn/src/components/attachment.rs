@@ -9,7 +9,10 @@ use gpui::{
 };
 
 use crate::{
-    components::button::{Button, ButtonSize, ButtonVariant},
+    components::{
+        button::{Button, ButtonSize, ButtonVariant},
+        spinner::Spinner,
+    },
     cover::cover_image,
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme},
@@ -49,11 +52,13 @@ pub enum AttachmentOrientation {
     Vertical,
 }
 
-/// The media slot of an [`Attachment`]: an icon on a muted square, or an image that fills it.
+/// The media slot of an [`Attachment`]: an icon or a spinner on a muted square, or an image
+/// that fills it.
 #[derive(Clone)]
 pub enum AttachmentMedia {
     Icon(IconName),
     Image(ImageSource),
+    Spinner,
 }
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -227,11 +232,14 @@ impl RenderOnce for Attachment {
             let texts = (self.title, self.description);
             content(&self.id, texts, &look, &theme, window, cx)
         });
-        root.children(self.media.map(|media| media_element(media, &look)))
-            .children(content)
-            .when(!self.actions.is_empty(), |root| {
-                root.child(actions(self.actions, self.orientation))
-            })
+        root.children(
+            self.media
+                .map(|media| media_element(&self.id, media, &look)),
+        )
+        .children(content)
+        .when(!self.actions.is_empty(), |root| {
+            root.child(actions(self.actions, self.orientation))
+        })
     }
 }
 
@@ -482,6 +490,14 @@ fn icon_size(size: AttachmentSize, orientation: AttachmentOrientation) -> Pixels
     }
 }
 
+/// The side of a spinner in the media: 16px, or 24px in a vertical card.
+fn spinner_size(orientation: AttachmentOrientation) -> Pixels {
+    match orientation {
+        AttachmentOrientation::Horizontal => px(16.),
+        AttachmentOrientation::Vertical => px(24.),
+    }
+}
+
 /// The width of a vertical attachment: wider when it has a title or description.
 fn vertical_width(has_content: bool) -> Pixels {
     if has_content { px(120.) } else { px(96.) }
@@ -576,8 +592,9 @@ fn interactive(
     }
 }
 
-/// The muted square that holds the icon or the image.
-fn media_element(media: AttachmentMedia, look: &Look) -> Div {
+/// The muted square that holds the icon, the spinner or the image. The spinner is keyed by
+/// the attachment id, so each attachment turns its own.
+fn media_element(id: &ElementId, media: AttachmentMedia, look: &Look) -> Div {
     let square = div()
         .relative()
         .flex()
@@ -598,6 +615,14 @@ fn media_element(media: AttachmentMedia, look: &Look) -> Div {
                 .size_full()
                 .object_fit(ObjectFit::Cover)
                 .rounded(look.metrics.media_radius),
+        ),
+        AttachmentMedia::Spinner => square.child(
+            Spinner::new()
+                .id(ElementId::NamedChild(
+                    Box::new(id.clone()),
+                    "spinner".into(),
+                ))
+                .size(spinner_size(look.orientation)),
         ),
     }
 }
@@ -697,6 +722,9 @@ mod tests {
         assert!(attachment.description.is_some());
         assert!(attachment.on_click.is_some());
         assert_eq!(attachment.actions.len(), 3);
+
+        let attachment = Attachment::new().media(AttachmentMedia::Spinner);
+        assert!(matches!(attachment.media, Some(AttachmentMedia::Spinner)));
 
         let action = AttachmentAction::new()
             .id("remove")
@@ -851,6 +879,12 @@ mod tests {
         let base = metrics(AttachmentSize::Default, &Theme::light());
         let horizontal = oriented_metrics(base, AttachmentOrientation::Horizontal, px(120.));
         assert_eq!(horizontal.media_side, px(40.));
+    }
+
+    #[test]
+    fn spinner_size_follows_orientation() {
+        assert_eq!(spinner_size(AttachmentOrientation::Horizontal), px(16.));
+        assert_eq!(spinner_size(AttachmentOrientation::Vertical), px(24.));
     }
 
     #[test]

@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::{
+    components::spinner::Spinner,
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -34,6 +35,8 @@ pub struct Badge {
     variant: BadgeVariant,
     icon_start: Option<IconName>,
     icon_end: Option<IconName>,
+    spinner_start: Option<Spinner>,
+    spinner_end: Option<Spinner>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -58,6 +61,8 @@ impl Badge {
             variant: BadgeVariant::default(),
             icon_start: None,
             icon_end: None,
+            spinner_start: None,
+            spinner_end: None,
             on_click: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -88,6 +93,18 @@ impl Badge {
         self
     }
 
+    /// Shows a 12px spinner before the label, with less padding on that side.
+    pub fn spinner_start(mut self, spinner: Spinner) -> Self {
+        self.spinner_start = Some(spinner);
+        self
+    }
+
+    /// Shows a 12px spinner after the label, with less padding on that side.
+    pub fn spinner_end(mut self, spinner: Spinner) -> Self {
+        self.spinner_end = Some(spinner);
+        self
+    }
+
     /// Makes the badge act as a link: it calls `handler` on click and reacts to hover.
     pub fn on_click(
         mut self,
@@ -103,12 +120,17 @@ impl RenderOnce for Badge {
         let theme = cx.theme();
         let colors = colors(self.variant, theme);
         let hover = hover(self.variant, self.on_click.is_some(), theme);
-        let (left, right) = padding(self.icon_start.is_some(), self.icon_end.is_some());
+        let (left, right) = padding(
+            self.icon_start.is_some() || self.spinner_start.is_some(),
+            self.icon_end.is_some() || self.spinner_end.is_some(),
+        );
         let base = base(self.id, &colors, theme).pl(left).pr(right);
         let mut root = interactive(base, hover, self.on_click);
         refine_style(&mut root, &self.style);
         root.children(self.icon_start.map(sized_icon))
+            .children(self.spinner_start.map(sized_spinner))
             .children(self.children)
+            .children(self.spinner_end.map(sized_spinner))
             .children(self.icon_end.map(sized_icon))
     }
 }
@@ -223,6 +245,11 @@ fn sized_icon(icon: IconName) -> Icon {
     Icon::new(icon).size(px(12.))
 }
 
+/// The spinner at 12px, whatever size its user set, like the `!` of `[&>svg]:size-3!`.
+fn sized_spinner(spinner: Spinner) -> Spinner {
+    spinner.size(px(12.))
+}
+
 /// Adds the hover style, and the pointing hand and click handler of a clickable badge.
 fn interactive(
     badge: Stateful<Div>,
@@ -267,6 +294,8 @@ mod tests {
         assert_eq!(badge.variant, BadgeVariant::Default);
         assert_eq!(badge.icon_start, None);
         assert_eq!(badge.icon_end, None);
+        assert!(badge.spinner_start.is_none());
+        assert!(badge.spinner_end.is_none());
         assert!(badge.on_click.is_none());
         assert_eq!(badge.children.len(), 1);
     }
@@ -278,12 +307,16 @@ mod tests {
             .variant(BadgeVariant::Secondary)
             .icon_start(IconName::BadgeCheck)
             .icon_end(IconName::Bookmark)
+            .spinner_start(Spinner::new())
+            .spinner_end(Spinner::new())
             .on_click(|_, _, _| {})
             .child("Verified");
         assert_eq!(badge.id, ElementId::Name("verified".into()));
         assert_eq!(badge.variant, BadgeVariant::Secondary);
         assert_eq!(badge.icon_start, Some(IconName::BadgeCheck));
         assert_eq!(badge.icon_end, Some(IconName::Bookmark));
+        assert!(badge.spinner_start.is_some());
+        assert!(badge.spinner_end.is_some());
         assert!(badge.on_click.is_some());
         assert_eq!(badge.children.len(), 1);
     }

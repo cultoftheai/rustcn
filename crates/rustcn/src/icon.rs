@@ -53,6 +53,7 @@ icons! {
     GitBranch => "git-branch",
     GitFork => "git-fork",
     Info => "info",
+    Loader => "loader",
     LoaderCircle => "loader-circle",
     Plus => "plus",
     RefreshCw => "refresh-cw",

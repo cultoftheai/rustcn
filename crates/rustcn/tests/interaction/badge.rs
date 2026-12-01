@@ -1,7 +1,7 @@
 //! Window tests of `Badge`.
 
 use gpui::{TestAppContext, prelude::*, px, rgb, size};
-use rustcn::{Badge, IconName};
+use rustcn::{Badge, IconName, Spinner};
 
 use crate::support::{Log, click, measure, open_window, target};
 
@@ -47,6 +47,16 @@ fn badge_with_only_a_start_icon_is_28px_wide(cx: &mut TestAppContext) {
     let measured = measure(cx, || {
         Badge::new()
             .icon_start(IconName::BadgeCheck)
+            .into_any_element()
+    });
+    assert_eq!(measured, size(px(28.), px(20.)));
+}
+
+#[gpui::test]
+fn badge_with_only_a_start_spinner_is_28px_wide(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        Badge::new()
+            .spinner_start(Spinner::new())
             .into_any_element()
     });
     assert_eq!(measured, size(px(28.), px(20.)));

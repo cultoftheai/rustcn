@@ -17,7 +17,7 @@ pub fn attachment_states() -> impl IntoElement {
             <Attachment
                 state={AttachmentState::Uploading}
                 w_full
-                media={AttachmentMedia::Icon(IconName::LoaderCircle)}
+                media={AttachmentMedia::Spinner}
                 title="design-system.zip"
                 description="Uploading · 64%"
             >

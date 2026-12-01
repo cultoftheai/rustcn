@@ -37,7 +37,7 @@ pub fn attachment_demo() -> impl IntoElement {
             <Attachment
                 state={AttachmentState::Uploading}
                 w_full
-                media={AttachmentMedia::Icon(IconName::LoaderCircle)}
+                media={AttachmentMedia::Spinner}
                 title="sales-dashboard.pdf"
                 description="Uploading · 64%"
             >

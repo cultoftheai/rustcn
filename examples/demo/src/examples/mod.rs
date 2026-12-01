@@ -38,6 +38,7 @@ mod badge_colors;
 mod badge_demo;
 mod badge_icon;
 mod badge_link;
+mod badge_spinner;
 mod badge_variants;
 mod breadcrumb_basic;
 mod breadcrumb_demo;
@@ -53,7 +54,14 @@ mod button_outline;
 mod button_rounded;
 mod button_secondary;
 mod button_size;
+mod button_spinner;
 mod button_with_icon;
+mod spinner_badge;
+mod spinner_button;
+mod spinner_custom;
+mod spinner_demo;
+mod spinner_empty;
+mod spinner_size;
 
 use gpui::IntoElement;
 
@@ -129,6 +137,7 @@ pub fn all() -> Vec<Example> {
         element_example!(badge_demo),
         element_example!(badge_icon),
         element_example!(badge_link),
+        element_example!(badge_spinner),
         element_example!(badge_variants),
         element_example!(breadcrumb_basic),
         element_example!(breadcrumb_demo),
@@ -144,6 +153,13 @@ pub fn all() -> Vec<Example> {
         element_example!(button_rounded),
         element_example!(button_secondary),
         element_example!(button_size),
+        element_example!(button_spinner),
         element_example!(button_with_icon),
+        element_example!(spinner_badge),
+        element_example!(spinner_button),
+        element_example!(spinner_custom),
+        element_example!(spinner_demo, cx),
+        element_example!(spinner_empty, cx),
+        element_example!(spinner_size),
     ]
 }

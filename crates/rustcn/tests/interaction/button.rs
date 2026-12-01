@@ -1,7 +1,7 @@
 //! Window tests of `Button`.
 
 use gpui::{TestAppContext, prelude::*, px, size};
-use rustcn::{Button, ButtonSize, Icon, IconName};
+use rustcn::{Button, ButtonSize, Icon, IconName, Spinner};
 
 use crate::support::{Log, click, measure, open_window, target};
 
@@ -63,4 +63,15 @@ fn icon_button_is_a_32px_square(cx: &mut TestAppContext) {
             .into_any_element()
     });
     assert_eq!(measured, size(px(32.), px(32.)));
+}
+
+#[gpui::test]
+fn small_button_with_only_a_start_spinner_is_34px_wide(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        Button::new()
+            .size(ButtonSize::Small)
+            .spinner_start(Spinner::new())
+            .into_any_element()
+    });
+    assert_eq!(measured, size(px(34.), px(28.)));
 }

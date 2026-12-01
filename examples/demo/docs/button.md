@@ -67,6 +67,12 @@ Use the `rounded_full` attribute to make the button rounded.
 
 <ComponentPreview name="button_rounded" />
 
+## Spinner
+
+Render a `Spinner` inside the button to show a loading state. Use the `spinner_start` or `spinner_end` attribute for the correct spacing.
+
+<ComponentPreview name="button_spinner" />
+
 ## API Reference
 
 | Attribute | Type | Default |
@@ -77,4 +83,6 @@ Use the `rounded_full` attribute to make the button rounded.
 | `on_click` | `impl Fn(&ClickEvent, &mut Window, &mut App) + 'static` | - |
 | `icon_start` | `IconName` | - |
 | `icon_end` | `IconName` | - |
+| `spinner_start` | `Spinner` | - |
+| `spinner_end` | `Spinner` | - |
 | `id` | `impl Into<ElementId>` | The call site |

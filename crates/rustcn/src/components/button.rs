@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::{
+    components::spinner::Spinner,
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -50,6 +51,8 @@ pub struct Button {
     disabled: bool,
     icon_start: Option<IconName>,
     icon_end: Option<IconName>,
+    spinner_start: Option<Spinner>,
+    spinner_end: Option<Spinner>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -76,6 +79,8 @@ impl Button {
             disabled: false,
             icon_start: None,
             icon_end: None,
+            spinner_start: None,
+            spinner_end: None,
             on_click: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -118,6 +123,18 @@ impl Button {
         self
     }
 
+    /// Shows a spinner before the label, with less padding on that side.
+    pub fn spinner_start(mut self, spinner: Spinner) -> Self {
+        self.spinner_start = Some(spinner);
+        self
+    }
+
+    /// Shows a spinner after the label, with less padding on that side.
+    pub fn spinner_end(mut self, spinner: Spinner) -> Self {
+        self.spinner_end = Some(spinner);
+        self
+    }
+
     /// Sets the click handler.
     pub fn on_click(
         mut self,
@@ -133,7 +150,11 @@ impl RenderOnce for Button {
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
         let metrics = metrics(self.size, theme);
-        let sides = padding(&metrics, self.icon_start.is_some(), self.icon_end.is_some());
+        let sides = padding(
+            &metrics,
+            self.icon_start.is_some() || self.spinner_start.is_some(),
+            self.icon_end.is_some() || self.spinner_end.is_some(),
+        );
         let base = sized(base(self.id, &colors), &metrics, sides);
         let mut root = if self.disabled {
             base.opacity(0.5)
@@ -142,7 +163,9 @@ impl RenderOnce for Button {
         };
         root.style().refine(&self.style);
         root.children(self.icon_start.map(|icon| sized_icon(icon, &metrics)))
+            .children(self.spinner_start)
             .children(self.children)
+            .children(self.spinner_end)
             .children(self.icon_end.map(|icon| sized_icon(icon, &metrics)))
     }
 }
@@ -383,6 +406,8 @@ mod tests {
             .disabled(true)
             .icon_start(IconName::GitBranch)
             .icon_end(IconName::GitFork)
+            .spinner_start(Spinner::new())
+            .spinner_end(Spinner::new())
             .on_click(|_, _, _| {});
         assert_eq!(button.id, ElementId::Name("save".into()));
         assert_eq!(button.variant, ButtonVariant::Ghost);
@@ -390,6 +415,8 @@ mod tests {
         assert!(button.disabled);
         assert_eq!(button.icon_start, Some(IconName::GitBranch));
         assert_eq!(button.icon_end, Some(IconName::GitFork));
+        assert!(button.spinner_start.is_some());
+        assert!(button.spinner_end.is_some());
         assert!(button.on_click.is_some());
     }
 
@@ -399,6 +426,8 @@ mod tests {
         assert_eq!(button.variant, ButtonVariant::Primary);
         assert_eq!(button.size, ButtonSize::Medium);
         assert!(!button.disabled);
+        assert!(button.spinner_start.is_none());
+        assert!(button.spinner_end.is_none());
         assert_eq!(button.children.len(), 1);
     }
 
