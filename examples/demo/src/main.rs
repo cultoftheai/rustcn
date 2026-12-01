@@ -25,7 +25,9 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let start_page = args.first().map(|name| start_page(name));
     let dark = args.get(1).is_some_and(|mode| mode == "dark");
-    let section = args.get(2).cloned();
+    let section = start_page
+        .zip(args.get(2))
+        .map(|(page, title)| section_block(page, title));
     Application::new()
         .with_assets(assets::Assets)
         .run(move |cx: &mut App| {
@@ -35,14 +37,37 @@ fn main() {
             }
             bind_keys(cx);
             cx.on_action(|_: &Quit, cx| cx.quit());
-            open_window(start_page, section.as_deref(), cx);
+            open_window(start_page, section, cx);
             cx.activate(true);
         });
 }
 
 /// The index of the page `docs/<name>.md`.
 fn start_page(name: &str) -> usize {
-    pages::index_of(name).unwrap_or_else(|| panic!("no page docs/{name}.md"))
+    pages::index_of(name).unwrap_or_else(|| exit_with(format!("no page docs/{name}.md")))
+}
+
+/// The block index of the `## <title>` heading of the page at `page`.
+fn section_block(page: usize, title: &str) -> usize {
+    let headings: Vec<_> = pages::all()[page].headings().collect();
+    let block = headings.iter().find(|(_, heading)| heading == title);
+    block.map(|(ix, _)| *ix).unwrap_or_else(|| {
+        let names: Vec<_> = headings
+            .iter()
+            .map(|(_, heading)| heading.as_ref())
+            .collect();
+        exit_with(format!(
+            "no heading \"{title}\"; the page has: {}",
+            names.join(", ")
+        ))
+    })
+}
+
+/// Prints `message` and exits before the app starts. A panic inside the running app aborts it,
+/// and macOS then shows its crash dialog.
+fn exit_with(message: String) -> ! {
+    eprintln!("error: {message}");
+    std::process::exit(2)
 }
 
 /// Binds the app shortcuts; `secondary` is cmd on macOS and ctrl elsewhere.
@@ -53,9 +78,9 @@ fn bind_keys(cx: &mut App) {
     ]);
 }
 
-/// Opens the docs window on `start_page`, scrolled to `section`, and focuses its root view so
-/// its key context is active.
-fn open_window(start_page: Option<usize>, section: Option<&str>, cx: &mut App) {
+/// Opens the docs window on `start_page`, scrolled to its block `section`, and focuses its
+/// root view so its key context is active.
+fn open_window(start_page: Option<usize>, section: Option<usize>, cx: &mut App) {
     let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -71,8 +96,8 @@ fn open_window(start_page: Option<usize>, section: Option<&str>, cx: &mut App) {
             if let Some(ix) = start_page {
                 docs.open(ix, cx);
             }
-            if let Some(section) = section {
-                docs.scroll_to_heading(section, cx);
+            if let Some(block) = section {
+                docs.scroll_to_block(block, cx);
             }
             docs
         });
