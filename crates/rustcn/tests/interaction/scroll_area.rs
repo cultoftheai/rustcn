@@ -176,3 +176,67 @@ fn dragging_the_horizontal_thumb_scrolls_the_content(cx: &mut TestAppContext) {
     drag(cx, from, from + point(px(79.2), px(0.)));
     assert_near(bounds(cx, "content").left(), area.left() - px(400.), 1.);
 }
+
+/// A page that scrolls vertically, with a 200px wide area that scrolls a 1000px wide child.
+fn wide_area_on_a_page<'a>(
+    cx: &'a mut TestAppContext,
+    page: &ScrollHandle,
+) -> &'a mut VisualTestContext {
+    let outer = page.clone();
+    let cx = open_window(cx, move |_, _| {
+        div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&outer)
+            .child(div().flex_none().h(px(300.)))
+            .child(
+                div().debug_selector(|| "area".into()).w(px(200.)).child(
+                    ScrollArea::new().horizontal_scrollbar(true).child(
+                        div()
+                            .debug_selector(|| "content".into())
+                            .flex_none()
+                            .w(px(1000.))
+                            .h(px(50.)),
+                    ),
+                ),
+            )
+            .child(div().flex_none().h(px(1000.)))
+            .into_any_element()
+    });
+    rerender(cx);
+    cx
+}
+
+#[gpui::test]
+fn fast_horizontal_wheel_past_the_edge_keeps_the_page_still(cx: &mut TestAppContext) {
+    let page = ScrollHandle::new();
+    let cx = wide_area_on_a_page(cx, &page);
+    page.set_offset(point(px(0.), px(-100.)));
+    rerender(cx);
+    let center = bounds(cx, "area").center();
+    let start = bounds(cx, "content");
+    for _ in 0..3 {
+        wheel(cx, center, -500., 0.);
+        assert_eq!(page.offset().y, px(-100.));
+    }
+    assert_near(
+        bounds(cx, "content").right(),
+        bounds(cx, "area").right(),
+        0.5,
+    );
+    for _ in 0..3 {
+        wheel(cx, center, 500., 2.);
+        assert_eq!(page.offset().y, px(-100.));
+    }
+    assert_near(bounds(cx, "content").left(), start.left(), 0.5);
+}
+
+#[gpui::test]
+fn vertical_wheel_over_a_horizontal_area_scrolls_the_page(cx: &mut TestAppContext) {
+    let page = ScrollHandle::new();
+    let cx = wide_area_on_a_page(cx, &page);
+    let center = bounds(cx, "area").center();
+    wheel(cx, center, 3., -50.);
+    assert_eq!(page.offset().y, px(-50.));
+}

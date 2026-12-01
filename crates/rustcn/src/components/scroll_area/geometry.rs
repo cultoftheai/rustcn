@@ -2,7 +2,7 @@
 //! position, the pointer mapping of a drag or a track click, and the wheel edge rule. Every
 //! function works on one axis at a time.
 
-use gpui::{Pixels, px};
+use gpui::{Pixels, Point, px};
 
 /// What the area measured on one axis after its last layout.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -81,6 +81,13 @@ pub(super) fn wheel_moved(offset_after: Pixels, max_offset: Pixels, delta: Pixel
     }
 }
 
+/// Whether a wheel `delta` stays in the area instead of going on to the page. A horizontal
+/// wheel always stays: a page that scrolls only vertically turns a horizontal delta into a
+/// vertical one. A vertical wheel stays while it moves the area on the `vertical` axis.
+pub(super) fn keeps_wheel(vertical: AxisMetrics, delta: Point<Pixels>) -> bool {
+    delta.x.abs() > delta.y.abs() || wheel_moved(vertical.offset, vertical.max_offset, delta.y)
+}
+
 /// Whether two measurements differ by half a pixel or more on any value. Smaller differences
 /// come from pixel snapping, and following them would redraw forever.
 pub(super) fn changed(previous: AxisMetrics, current: AxisMetrics) -> bool {
@@ -101,6 +108,8 @@ fn clamp(value: Pixels, min: Pixels, max: Pixels) -> Pixels {
 
 #[cfg(test)]
 mod tests {
+    use gpui::point;
+
     use super::*;
 
     fn metrics(viewport: f32, max_offset: f32, offset: f32) -> AxisMetrics {
@@ -216,6 +225,31 @@ mod tests {
         assert!(wheel_moved(px(-750.), px(800.), px(50.)));
         assert!(!wheel_moved(px(-50.), px(0.), px(-50.)));
         assert!(!wheel_moved(px(-400.), px(800.), px(0.)));
+    }
+
+    #[test]
+    fn horizontal_wheel_stays_in_the_area_even_at_its_edge() {
+        let not_scrolling = metrics(50., 0., 0.);
+        assert!(keeps_wheel(not_scrolling, point(px(-500.), px(0.))));
+        assert!(keeps_wheel(not_scrolling, point(px(500.), px(-2.))));
+        let at_bottom = metrics(200., 800., -850.);
+        assert!(keeps_wheel(at_bottom, point(px(-60.), px(-50.))));
+    }
+
+    #[test]
+    fn vertical_wheel_goes_to_the_page_only_at_the_edge() {
+        assert!(!keeps_wheel(
+            metrics(50., 0., -50.),
+            point(px(3.), px(-50.))
+        ));
+        assert!(!keeps_wheel(
+            metrics(200., 800., -850.),
+            point(px(0.), px(-50.))
+        ));
+        assert!(keeps_wheel(
+            metrics(200., 800., -50.),
+            point(px(0.), px(-50.))
+        ));
     }
 
     #[test]

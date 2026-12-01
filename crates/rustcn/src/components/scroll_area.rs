@@ -14,7 +14,7 @@ use crate::theme::{ActiveTheme, Theme};
 mod geometry;
 
 use geometry::{
-    AxisMetrics, Thumb, changed, offset_for_thumb_start, thumb, track_click_offset, wheel_moved,
+    AxisMetrics, Thumb, changed, keeps_wheel, offset_for_thumb_start, thumb, track_click_offset,
 };
 
 /// The thickness of a scrollbar (`w-2.5`, `h-2.5`), which is also the side of the corner
@@ -253,8 +253,8 @@ fn root(id: ElementId, state: &Entity<ScrollAreaState>, bars: &[Bar], cx: &App) 
         .on_drag_move::<ThumbDrag>(move |event, _, cx| follow_thumb(&state, &bars, event, cx))
 }
 
-/// The viewport that scrolls the children. A wheel that scrolls it stops there; a wheel at its
-/// edge goes on to the page.
+/// The viewport that scrolls the children. A horizontal wheel always stops there. A vertical
+/// wheel stops there while it scrolls the viewport, and at its edge goes on to the page.
 fn viewport(id: &ElementId, handle: &ScrollHandle, horizontal: bool) -> Stateful<Div> {
     let mut viewport = div()
         .id(ElementId::NamedChild(
@@ -273,15 +273,7 @@ fn viewport(id: &ElementId, handle: &ScrollHandle, horizontal: bool) -> Stateful
     let handle = handle.clone();
     viewport.on_scroll_wheel(move |event, window, cx| {
         let delta = event.delta.pixel_delta(window.line_height());
-        let (vertical, horizontal_metrics) = metrics(&handle);
-        let moved_vertically = wheel_moved(vertical.offset, vertical.max_offset, delta.y);
-        let moved_horizontally = horizontal
-            && wheel_moved(
-                horizontal_metrics.offset,
-                horizontal_metrics.max_offset,
-                delta.x,
-            );
-        if moved_vertically || moved_horizontally {
+        if keeps_wheel(metrics(&handle).0, delta) {
             cx.stop_propagation();
         }
     })
