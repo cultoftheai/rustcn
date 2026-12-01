@@ -97,6 +97,8 @@ When all have finished, review every spec (`gh issue view <n> --json body`):
 - [ ] Every class of `styles.css` and `component.tsx` is in Styles, translated to GPUI.
 - [ ] Every image is a local `images/...` path, never a URL.
 - [ ] A component of the same or a later wave is out of scope, not used.
+- [ ] A deferred note on the issue of a later wave of this batch is a case of that issue's
+  spec. The specs run in parallel, so add it by hand if the agent missed it.
 - [ ] No case leaves a question open; no case fakes a feature.
 - [ ] A separate mechanism is planned as a submodule, like `accordion/panel.rs`.
 

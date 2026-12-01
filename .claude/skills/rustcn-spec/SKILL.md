@@ -17,6 +17,9 @@ Arguments: `$ARGUMENTS`
 1. The issue number is the first number in the arguments. If there is none, ask the user
    for it.
 2. Read the issue: `gh issue view <number> --json title,body,state`.
+   Then read its deferred notes, left by the specs of components that were ported earlier:
+   `gh issue view <number> --json comments --jq '.comments[] | select(.body | startswith("<!-- rustcn-deferred")) | .body'`.
+   Each row is an item of another component that waits for this component.
 3. The URL is the `https://ui.shadcn.com/docs/components/...` link in the arguments. If there
    is none, take the component name from the issue title ("Port Button Group component"
    becomes `button-group`) and use `https://ui.shadcn.com/docs/components/base/<component>`.
@@ -125,6 +128,13 @@ Rules:
   example.
 - Translate every class with the styles table of `crates/rustcn/AGENTS.md`. Write the GPUI
   call, not only the class.
+- A deferred item from step 1 is a case of this spec when every other component it needs
+  is ported (in `src/lib.rs`) or is this one. Write it like any other case, with an
+  example and a test. An example or a section goes back to the page of the other
+  component: the example file, `examples/mod.rs` and `docs/<other>.md`, in the section the
+  note names. A style or a behavior goes to the file of the other component. If the item
+  still needs a component that is not ported, it is out of scope:
+  "Needs <Component>, which is not ported (#<issue>)".
 
 ## 6. Write the spec
 
@@ -142,6 +152,7 @@ Check before you publish:
 - [ ] No case leaves a question open.
 - [ ] Every test is possible with the test kinds of `crates/rustcn/AGENTS.md`.
 - [ ] The texts are plain markdown: no HTML.
+- [ ] Every row of every deferred note on this issue is a case or is out of scope.
 
 ## 7. Publish
 
@@ -149,4 +160,23 @@ Check before you publish:
 gh issue edit <number> --body-file target/rustcn-spec/<component>/spec.md
 ```
 
-Tell the user the issue URL, the number of cases, and the out-of-scope items.
+Then leave a note on the issue of every component that an out-of-scope item waits for.
+Group the "Needs <Component>, which is not ported (#<issue>)" items by that issue, and
+post one comment per issue:
+
+```md
+<!-- rustcn-deferred from=#<this issue> -->
+Items of <this component> (#<this issue>) that wait for this component:
+
+| Item | Where | Also needs |
+|---|---|---|
+| The `<example>` example, or the section, text or style | `## <section>` of the <this component> page, or the file | #<issue> <Component>, or - |
+```
+
+If that issue already has a comment that starts with the same first line, replace its
+body (`gh api -X PATCH repos/{owner}/{repo}/issues/comments/<id> -f body=...`) instead of
+posting a new one. A note keeps the item from being lost when this issue is closed: the
+spec of the other component reads it (step 1).
+
+Tell the user the issue URL, the number of cases, the out-of-scope items and the notes you
+left.

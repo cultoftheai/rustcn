@@ -4,7 +4,7 @@ You write the porting spec of the shadcn/ui component `{{slug}}` into GitHub iss
 
 1. Invoke the `rustcn-spec` skill with the Skill tool: skill `rustcn-spec`, args `{{issue}} https://ui.shadcn.com/docs/components/base/{{slug}}`. If the Skill tool is not available to you, read `.claude/skills/rustcn-spec/SKILL.md` and follow every step of it yourself.
 2. The issue body today is only the link to the shadcn page. The user already approved replacing it: do not ask, publish the spec as the issue body (step 7 of the skill).
-3. Do not write Rust code, do not change any file in the repository, do not commit. Your only outputs are `target/rustcn-spec/{{slug}}/spec.md` and the issue body.
+3. Do not write Rust code, do not change any file in the repository, do not commit. Your only outputs are `target/rustcn-spec/{{slug}}/spec.md`, the issue body, and the deferred notes of step 7 of the skill on other issues.
 
 ## Rules that matter most
 
