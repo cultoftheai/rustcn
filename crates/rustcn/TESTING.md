@@ -18,7 +18,7 @@ All three must pass without warnings. If you changed a demo page or example, als
 
 | Kind | Where | Attribute |
 |---|---|---|
-| Unit | `#[cfg(test)] mod tests` at the end of `src/components/<component>.rs` | `#[test]` |
+| Unit | `#[cfg(test)] mod tests` at the end of `src/components/<component>.rs`, or of its submodule `src/components/<component>/<part>.rs` | `#[test]` |
 | Layout and interaction | `tests/interaction.rs` | `#[gpui::test]` |
 | Demo examples | `examples/demo/src/main.rs` | `#[gpui::test]`, `#[test]` |
 

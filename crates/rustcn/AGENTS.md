@@ -35,6 +35,10 @@ component. To document the component in the demo app, follow the root `AGENTS.md
 - One component per file: `src/components/<component>.rs`, with `-` replaced by `_`
   (`button-group` becomes `src/components/button_group.rs`). Shared code (`theme.rs`,
   `icon.rs`, `assets.rs`, `macros.rs`) stays in `src/`.
+- When the file also holds a separate mechanism (an animation, an open and close state
+  machine), move it with its unit tests to a submodule `src/components/<component>/<part>.rs`,
+  declared with `mod <part>;` in the component file. See `accordion/panel.rs` and
+  `alert_dialog/lifecycle.rs`. Do not split a file only because it is long.
 - The file starts with a module doc: `//! shadcn \`<ButtonGroup>\`.`
 - In `src/components/mod.rs`, add `pub(crate) mod <component>;`. In `src/lib.rs`, add the
   `pub use` and the `prelude` entries. Keep each list alphabetical.
