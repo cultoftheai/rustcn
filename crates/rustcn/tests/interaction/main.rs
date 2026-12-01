@@ -10,6 +10,7 @@ mod attachment;
 mod avatar;
 mod badge;
 mod breadcrumb;
+mod bubble;
 mod button;
 mod context_menu;
 mod dropdown_menu;

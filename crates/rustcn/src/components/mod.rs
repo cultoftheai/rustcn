@@ -8,6 +8,7 @@ pub(crate) mod attachment;
 pub(crate) mod avatar;
 pub(crate) mod badge;
 pub(crate) mod breadcrumb;
+pub(crate) mod bubble;
 pub(crate) mod button;
 pub(crate) mod context_menu;
 pub(crate) mod dropdown_menu;

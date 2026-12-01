@@ -44,6 +44,12 @@ mod breadcrumb_basic;
 mod breadcrumb_demo;
 mod breadcrumb_ellipsis;
 mod breadcrumb_separator;
+mod bubble_alignment;
+mod bubble_demo;
+mod bubble_group_demo;
+mod bubble_link_button;
+mod bubble_reactions;
+mod bubble_variants;
 mod button_default;
 mod button_demo;
 mod button_destructive;
@@ -228,6 +234,12 @@ pub fn all() -> Vec<Example> {
         element_example!(breadcrumb_demo),
         element_example!(breadcrumb_ellipsis),
         element_example!(breadcrumb_separator),
+        element_example!(bubble_alignment),
+        element_example!(bubble_demo),
+        element_example!(bubble_group_demo),
+        element_example!(bubble_link_button),
+        element_example!(bubble_reactions),
+        element_example!(bubble_variants, cx),
         element_example!(button_default),
         element_example!(button_demo),
         element_example!(button_destructive),
