@@ -6,6 +6,7 @@ mod accordion;
 mod alert;
 mod alert_dialog;
 mod aspect_ratio;
+mod avatar;
 mod badge;
 mod breadcrumb;
 mod button;

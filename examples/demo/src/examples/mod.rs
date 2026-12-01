@@ -21,6 +21,14 @@ mod alert_dialog_small_media;
 mod aspect_ratio_demo;
 mod aspect_ratio_portrait;
 mod aspect_ratio_square;
+mod avatar_badge;
+mod avatar_badge_icon;
+mod avatar_basic;
+mod avatar_demo;
+mod avatar_group;
+mod avatar_group_count;
+mod avatar_group_count_icon;
+mod avatar_size;
 mod badge_colors;
 mod badge_demo;
 mod badge_icon;
@@ -99,6 +107,14 @@ pub fn all() -> Vec<Example> {
         element_example!(aspect_ratio_demo, cx),
         element_example!(aspect_ratio_portrait, cx),
         element_example!(aspect_ratio_square, cx),
+        element_example!(avatar_badge, cx),
+        element_example!(avatar_badge_icon),
+        element_example!(avatar_basic),
+        element_example!(avatar_demo, cx),
+        element_example!(avatar_group),
+        element_example!(avatar_group_count),
+        element_example!(avatar_group_count_icon),
+        element_example!(avatar_size),
         element_example!(badge_colors, cx),
         element_example!(badge_demo),
         element_example!(badge_icon),

@@ -48,6 +48,7 @@ icons! {
     GitBranch => "git-branch",
     GitFork => "git-fork",
     Info => "info",
+    Plus => "plus",
     Trash2 => "trash-2",
     TriangleAlert => "triangle-alert",
 }
