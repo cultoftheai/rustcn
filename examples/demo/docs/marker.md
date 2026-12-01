@@ -5,7 +5,7 @@ description: Displays an inline status, system note, bordered row, or labeled se
 
 <ComponentPreview name="marker_demo" />
 
-The `Marker` component displays inline conversation markers such as status updates, system notes, bordered rows, and labeled separators.
+The `Marker` component displays inline conversation markers such as status updates, system notes, bordered rows, and labeled separators. Compose it with `Message` in a conversation thread.
 
 ## Usage
 

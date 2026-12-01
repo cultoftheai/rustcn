@@ -18,6 +18,7 @@ pub(crate) mod item;
 pub(crate) mod label;
 pub(crate) mod marker;
 pub(crate) mod menubar;
+pub(crate) mod message;
 pub(crate) mod native_select;
 pub(crate) mod navigation_menu;
 pub(crate) mod resizable;

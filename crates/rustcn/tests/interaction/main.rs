@@ -21,6 +21,7 @@ mod item;
 mod label;
 mod marker;
 mod menubar;
+mod message;
 mod native_select;
 mod navigation_menu;
 mod resizable;

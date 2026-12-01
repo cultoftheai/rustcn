@@ -7,6 +7,8 @@ description: Displays conversational content in a message bubble. Supports varia
 
 The `Bubble` component displays framed conversational content. Use it for chat text, short structured output, quoted replies, suggestions, and reactions.
 
+For full-featured chat interfaces, use the `Message` component. `Bubble` is intentionally scoped to the bubble surface. Place avatars, names, timestamps, metadata, and message-level actions in `Message`.
+
 ## Usage
 
 ```rust
@@ -73,6 +75,8 @@ Use `align` on `Bubble` to align the bubble to the start or end of the conversat
 | `BubbleAlign::Start` | Align the bubble to the start of the conversation. |
 | `BubbleAlign::End` | Align the bubble to the end of the conversation. |
 
+When building chat interfaces, set `align` on the `Message` component to place the avatar, header and footer, and set the same `align` on its `Bubble`.
+
 ## Bubble Group
 
 Use `BubbleGroup` to group consecutive bubbles from the same sender. Note the `align` attribute should be set on the `Bubble` itself, not the `BubbleGroup`.
@@ -98,6 +102,12 @@ markup! {
 Use `BubbleReactions` for bubble reactions. You can use it to display reactions or quick action buttons. Use `side` and `align` to position the row: `side={BubbleSide::Top}` anchors it to the upper edge. Reactions overlap the bubble edge, so leave vertical space between rows. The examples below use a larger gap for this reason. A row that holds a button takes `p_0`.
 
 <ComponentPreview name="bubble_reactions" />
+
+## Tooltip
+
+Wrap a bubble in a `Tooltip` to reveal metadata on hover, such as when a message was read.
+
+<ComponentPreview name="bubble_tooltip" />
 
 ## API Reference
 

@@ -49,6 +49,7 @@ mod bubble_demo;
 mod bubble_group_demo;
 mod bubble_link_button;
 mod bubble_reactions;
+mod bubble_tooltip;
 mod bubble_variants;
 mod button_default;
 mod button_demo;
@@ -119,6 +120,12 @@ mod menubar_demo;
 mod menubar_icons;
 mod menubar_radio;
 mod menubar_submenu;
+mod message_actions;
+mod message_attachment;
+mod message_avatar;
+mod message_demo;
+mod message_group;
+mod message_header_footer;
 mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
@@ -253,6 +260,7 @@ pub fn all() -> Vec<Example> {
         element_example!(bubble_group_demo),
         element_example!(bubble_link_button),
         element_example!(bubble_reactions),
+        element_example!(bubble_tooltip),
         element_example!(bubble_variants, cx),
         element_example!(button_default),
         element_example!(button_demo),
@@ -323,6 +331,12 @@ pub fn all() -> Vec<Example> {
         element_example!(menubar_icons),
         view_example!(menubar_radio, MenubarRadio),
         element_example!(menubar_submenu),
+        element_example!(message_actions, cx),
+        element_example!(message_attachment),
+        element_example!(message_avatar),
+        element_example!(message_demo),
+        element_example!(message_group),
+        element_example!(message_header_footer),
         view_example!(native_select_demo, NativeSelectDemo),
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),

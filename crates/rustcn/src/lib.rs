@@ -60,6 +60,7 @@ pub use components::menubar::{
     MenubarItem, MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup,
     MenubarRadioItem, MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger,
 };
+pub use components::message::{Message, MessageAlign, MessageGroup};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
 };
@@ -108,14 +109,14 @@ pub mod prelude {
         ItemSeparator, ItemSize, ItemTitle, ItemVariant, Label, Marker, MarkerVariant, Menubar,
         MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
         MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
-        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, NativeSelect,
-        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
-        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
-        ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
-        ScrollArea, Separator, SeparatorOrientation, Spinner, Table, TableBody, TableCell,
-        TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
-        Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
-        TypographyVariant, cover_image,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, Message, MessageAlign,
+        MessageGroup, NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption,
+        NativeSelectSize, NavigationMenu, NavigationMenuAlign, NavigationMenuItem,
+        NavigationMenuLink, ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel,
+        ResizablePanelGroup, ScrollArea, Separator, SeparatorOrientation, Spinner, Table,
+        TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode,
+        Toast, ToastId, ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip,
+        TooltipAlign, TooltipSide, Typography, TypographyVariant, cover_image,
     };
 }
 
