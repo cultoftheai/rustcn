@@ -17,13 +17,14 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components in alphabetical order.
-const SOURCES: [(&str, &str); 10] = pages![
+const SOURCES: [(&str, &str); 11] = pages![
     "introduction",
     "components",
     "accordion",
     "alert",
     "alert-dialog",
     "aspect-ratio",
+    "attachment",
     "avatar",
     "badge",
     "breadcrumb",

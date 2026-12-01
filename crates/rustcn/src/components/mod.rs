@@ -4,6 +4,7 @@ pub(crate) mod accordion;
 pub(crate) mod alert;
 pub(crate) mod alert_dialog;
 pub(crate) mod aspect_ratio;
+pub(crate) mod attachment;
 pub(crate) mod avatar;
 pub(crate) mod badge;
 pub(crate) mod breadcrumb;

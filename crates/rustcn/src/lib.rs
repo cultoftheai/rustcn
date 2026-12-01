@@ -17,6 +17,10 @@ pub use components::accordion::{Accordion, AccordionItem};
 pub use components::alert::{Alert, AlertVariant};
 pub use components::alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
 pub use components::aspect_ratio::AspectRatio;
+pub use components::attachment::{
+    Attachment, AttachmentAction, AttachmentGroup, AttachmentMedia, AttachmentOrientation,
+    AttachmentSize, AttachmentState,
+};
 pub use components::avatar::{Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize};
 pub use components::badge::{Badge, BadgeVariant};
 pub use components::breadcrumb::{
@@ -33,10 +37,11 @@ use gpui::App;
 pub mod prelude {
     pub use crate::{
         Accordion, AccordionItem, ActiveTheme, Alert, AlertDialog, AlertDialogMedia,
-        AlertDialogSize, AlertVariant, AspectRatio, Avatar, AvatarBadge, AvatarGroup,
-        AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb, BreadcrumbEllipsis,
-        BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, Button, ButtonSize,
-        ButtonVariant, Icon, IconName, Theme, ThemeMode,
+        AlertDialogSize, AlertVariant, AspectRatio, Attachment, AttachmentAction, AttachmentGroup,
+        AttachmentMedia, AttachmentOrientation, AttachmentSize, AttachmentState, Avatar,
+        AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
+        BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
+        Button, ButtonSize, ButtonVariant, Icon, IconName, Theme, ThemeMode,
     };
 }
 
