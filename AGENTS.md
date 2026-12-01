@@ -132,6 +132,8 @@ versions.
    example, and check that every registered example is shown exactly once. A page that does
    not parse fails with its file name and the reason. Then run `cargo run -p rsmarkup_demo`
    and compare the page with the shadcn page side by side.
+   `cargo run -p rsmarkup_demo -- <page> [light|dark] [section]` opens the page
+   `docs/<page>.md` directly, in the given theme, scrolled to its `## <section>` heading.
 
 ### Porting tips
 
@@ -144,3 +146,7 @@ versions.
   explicit `id={("name", ix)}` when you create them in a loop.
 - `Button::size` takes a `ButtonSize` and hides `Styled::size`. Use `w` and `h` to
   give a button an exact size.
+- The demo never loads images from the web. When a shadcn example shows an image from a URL
+  (`https://github.com/shadcn.png`), it uses a local copy in `examples/demo/assets/images/`,
+  listed in `IMAGES` in `src/assets.rs`. Show it with `img("images/shadcn.jpg")`. To add
+  one, download it to that folder with its real extension and add it to `IMAGES`.

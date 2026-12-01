@@ -1,5 +1,9 @@
 //! A GPUI app documenting the `rustcn` components, modelled on the shadcn/ui docs.
+//!
+//! `cargo run -p rsmarkup_demo -- [page] [light|dark] [section]` opens the page
+//! `docs/<page>.md` first, in the given theme, scrolled to its `## <section>` heading.
 
+mod assets;
 mod docs;
 mod examples;
 mod layout;
@@ -13,19 +17,32 @@ use gpui::{
 };
 
 use docs::Docs;
+use rustcn::Theme;
 
 gpui::actions!(rsmarkup_demo, [ToggleTheme, Quit]);
 
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let start_page = args.first().map(|name| start_page(name));
+    let dark = args.get(1).is_some_and(|mode| mode == "dark");
+    let section = args.get(2).cloned();
     Application::new()
-        .with_assets(rustcn::Assets)
-        .run(|cx: &mut App| {
+        .with_assets(assets::Assets)
+        .run(move |cx: &mut App| {
             rustcn::init(cx);
+            if dark {
+                Theme::toggle(cx);
+            }
             bind_keys(cx);
             cx.on_action(|_: &Quit, cx| cx.quit());
-            open_window(cx);
+            open_window(start_page, section.as_deref(), cx);
             cx.activate(true);
         });
+}
+
+/// The index of the page `docs/<name>.md`.
+fn start_page(name: &str) -> usize {
+    pages::index_of(name).unwrap_or_else(|| panic!("no page docs/{name}.md"))
 }
 
 /// Binds the app shortcuts; `secondary` is cmd on macOS and ctrl elsewhere.
@@ -36,8 +53,9 @@ fn bind_keys(cx: &mut App) {
     ]);
 }
 
-/// Opens the docs window and focuses its root view so its key context is active.
-fn open_window(cx: &mut App) {
+/// Opens the docs window on `start_page`, scrolled to `section`, and focuses its root view so
+/// its key context is active.
+fn open_window(start_page: Option<usize>, section: Option<&str>, cx: &mut App) {
     let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -48,7 +66,16 @@ fn open_window(cx: &mut App) {
         ..Default::default()
     };
     cx.open_window(options, |window, cx| {
-        let docs = cx.new(|cx| Docs::new(window, cx));
+        let docs = cx.new(|cx| {
+            let mut docs = Docs::new(window, cx);
+            if let Some(ix) = start_page {
+                docs.open(ix, cx);
+            }
+            if let Some(section) = section {
+                docs.scroll_to_heading(section, cx);
+            }
+            docs
+        });
         window.focus(&docs.focus_handle(cx));
         docs
     })

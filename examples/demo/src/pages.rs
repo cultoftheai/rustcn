@@ -26,6 +26,11 @@ const SOURCES: [(&str, &str); 6] = pages![
     "button"
 ];
 
+/// The index in [`all`] of the page `docs/<name>.md`.
+pub fn index_of(name: &str) -> Option<usize> {
+    SOURCES.iter().position(|(source, _)| *source == name)
+}
+
 /// Every page. Panics with the file name when a page does not parse, which the tests catch.
 pub fn all() -> Vec<Page> {
     let examples = examples::all();
@@ -35,4 +40,16 @@ pub fn all() -> Vec<Page> {
             parse_page(source, &examples).unwrap_or_else(|error| panic!("docs/{name}.md: {error}"))
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn index_of_finds_pages_by_file_name() {
+        assert_eq!(index_of("introduction"), Some(INTRODUCTION));
+        assert_eq!(index_of("components"), Some(COMPONENTS));
+        assert_eq!(index_of("missing"), None);
+    }
 }

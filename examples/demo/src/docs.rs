@@ -56,6 +56,13 @@ impl Docs {
         cx.notify();
     }
 
+    /// Scrolls the page so that its `## <title>` heading is at the top.
+    pub(crate) fn scroll_to_heading(&mut self, title: &str, cx: &mut Context<Self>) {
+        let block = self.page().headings().find(|(_, heading)| heading == title);
+        let (ix, _) = block.unwrap_or_else(|| panic!("no heading \"{title}\" on this page"));
+        self.scroll_to_block(ix, cx);
+    }
+
     /// Shows the whole source of an example instead of its first lines.
     pub(crate) fn expand(&mut self, name: &'static str, cx: &mut Context<Self>) {
         self.expanded.entry(name).or_default();
