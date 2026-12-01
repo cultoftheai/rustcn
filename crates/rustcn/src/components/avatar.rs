@@ -186,7 +186,8 @@ impl RenderOnce for AvatarGroup {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let metrics = metrics(count_size(&self.avatars), theme);
-        let mut root = div().flex();
+        let width = group_width(&self.avatars, self.count.is_some(), &metrics, theme);
+        let mut root = div().flex().min_w(width);
         root.style().refine(&self.style);
         let last = self.avatars.len() + usize::from(self.count.is_some());
         let grayscale = self.grayscale;
@@ -283,6 +284,25 @@ fn count_size(avatars: &[Avatar]) -> AvatarSize {
     } else {
         AvatarSize::Default
     }
+}
+
+/// The width of the overlapping row: every avatar and the count, minus 8px per overlap. The
+/// group sets it as its minimum width, because GPUI measures a row with negative margins 0px
+/// wide inside another flex row.
+fn group_width(
+    avatars: &[Avatar],
+    has_count: bool,
+    count_metrics: &AvatarMetrics,
+    theme: &Theme,
+) -> Pixels {
+    let count = has_count.then_some(count_metrics.size);
+    let sizes = avatars
+        .iter()
+        .map(|avatar| metrics(avatar.size, theme).size)
+        .chain(count);
+    let items = avatars.len() + usize::from(has_count);
+    let overlaps = px(8.) * items.saturating_sub(1) as f32;
+    sizes.fold(px(0.), |width, size| width + size) - overlaps
 }
 
 /// `ring-2 ring-background`: a 2px ring in the background color.

@@ -80,6 +80,16 @@ mod dropdown_menu_shortcuts;
 mod dropdown_menu_submenu;
 mod hover_card_demo;
 mod hover_card_sides;
+mod item_avatar;
+mod item_demo;
+mod item_dropdown;
+mod item_group;
+mod item_header;
+mod item_icon;
+mod item_image;
+mod item_link;
+mod item_size;
+mod item_variant;
 mod marker_border;
 mod marker_demo;
 mod marker_icon;
@@ -244,6 +254,16 @@ pub fn all() -> Vec<Example> {
         view_example!(dropdown_menu_submenu, DropdownMenuSubmenu),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
+        element_example!(item_avatar),
+        element_example!(item_demo),
+        view_example!(item_dropdown, ItemDropdown),
+        element_example!(item_group),
+        element_example!(item_header, cx),
+        element_example!(item_icon),
+        element_example!(item_image, cx),
+        element_example!(item_link),
+        element_example!(item_size),
+        element_example!(item_variant),
         element_example!(marker_border),
         element_example!(marker_demo),
         element_example!(marker_icon),

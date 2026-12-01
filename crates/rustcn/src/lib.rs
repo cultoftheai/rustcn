@@ -43,6 +43,11 @@ pub use components::dropdown_menu::{
     DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger,
 };
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
+pub use components::item::{
+    Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription, ItemFooter,
+    ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize,
+    ItemTitle, ItemVariant,
+};
 pub use components::marker::{Marker, MarkerVariant};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
@@ -80,12 +85,14 @@ pub mod prelude {
         DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel,
         DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide,
         DropdownMenuSub, DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon,
-        IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
-        NativeSelectOption, NativeSelectSize, NavigationMenu, NavigationMenuAlign,
-        NavigationMenuItem, NavigationMenuLink, ResizableChild, ResizableHandle,
-        ResizableOrientation, ResizablePanel, ResizablePanelGroup, Separator, SeparatorOrientation,
-        Spinner, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleSize,
-        ToggleVariant, Typography, TypographyVariant, cover_image,
+        IconName, Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription,
+        ItemFooter, ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant,
+        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Marker, MarkerVariant, NativeSelect,
+        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
+        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
+        ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
+        Separator, SeparatorOrientation, Spinner, Theme, ThemeMode, Toast, ToastId, ToastKind,
+        Toaster, Toggle, ToggleSize, ToggleVariant, Typography, TypographyVariant, cover_image,
     };
 }
 

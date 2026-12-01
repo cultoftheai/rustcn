@@ -86,3 +86,19 @@ fn group_count_of_large_avatars_is_40px(cx: &mut TestAppContext) {
     });
     assert_eq!(measured, size(px(104.), px(40.)));
 }
+
+#[gpui::test]
+fn avatar_group_keeps_its_width_in_a_flex_row(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        gpui::div()
+            .flex()
+            .child(
+                AvatarGroup::new()
+                    .child(Avatar::new())
+                    .child(Avatar::new())
+                    .child(Avatar::new()),
+            )
+            .into_any_element()
+    });
+    assert_eq!(measured, size(px(80.), px(32.)));
+}
