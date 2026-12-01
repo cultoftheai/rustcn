@@ -10,14 +10,6 @@ use rustcn::prelude::*;
 use super::highlight::Palette;
 use crate::docs::Docs;
 
-/// The monospaced font family of code blocks.
-#[cfg(target_os = "macos")]
-pub const MONO_FONT: &str = "Menlo";
-#[cfg(target_os = "windows")]
-pub const MONO_FONT: &str = "Consolas";
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
-pub const MONO_FONT: &str = "DejaVu Sans Mono";
-
 /// The background of code blocks, the `--code` color of the shadcn docs.
 pub fn code_background(theme: &Theme) -> Hsla {
     match theme.mode() {
@@ -62,15 +54,15 @@ fn was_at_vertical_edge(handle: &ScrollHandle, delta_y: Pixels) -> bool {
 }
 
 /// Monospaced, unwrapped, syntax-highlighted lines of code.
-pub fn code_text(code: impl Into<SharedString>, mode: ThemeMode) -> Div {
+pub fn code_text(code: impl Into<SharedString>, theme: &Theme) -> Div {
     let code: SharedString = code.into();
-    let palette = Palette::for_mode(mode);
+    let palette = Palette::for_mode(theme.mode());
     let highlights = palette.highlights(&code);
     markup! {
         <div
             px_4
             py_3p5
-            font_family={MONO_FONT}
+            font_family={theme.font_mono.clone()}
             text_size={px(13.)}
             line_height={px(22.)}
             whitespace_nowrap
@@ -92,7 +84,7 @@ impl Docs {
         let scroller = div()
             .id(("code", ix))
             .overflow_x_scroll()
-            .child(code_text(code.clone(), cx.theme().mode()));
+            .child(code_text(code.clone(), cx.theme()));
         markup! {
             <div relative rounded_2xl overflow_hidden bg={code_background(cx.theme())}>
                 {contain_scroll(scroller, None)}

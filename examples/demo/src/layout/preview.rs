@@ -72,7 +72,7 @@ impl Docs {
         );
         markup! {
             <div relative overflow_hidden>
-                {code_text(first_lines, cx.theme().mode())}
+                {code_text(first_lines, cx.theme())}
                 <div absolute inset_0 flex items_center justify_center bg={fade}>
                     <Button
                         id={("view-code", ix)}
@@ -97,7 +97,7 @@ fn full_source(ix: usize, example: &Example, scroll: &ScrollHandle, theme: &Them
         .max_h(px(PREVIEW_HEIGHT))
         .overflow_scroll()
         .track_scroll(scroll)
-        .child(code_text(source, theme.mode()));
+        .child(code_text(source, theme));
     markup! {
         <div relative>
             {contain_scroll(scroller, Some(scroll.clone()))}

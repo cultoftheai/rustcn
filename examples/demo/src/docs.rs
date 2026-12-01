@@ -111,6 +111,7 @@ impl Render for Docs {
                 flex_col
                 bg={theme.background}
                 text_color={theme.foreground}
+                font_family={theme.font_sans.clone()}
             >
                 {self.render_header(cx)}
                 <div flex flex_1 min_h_0>

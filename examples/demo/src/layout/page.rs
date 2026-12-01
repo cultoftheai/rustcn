@@ -7,7 +7,6 @@ use gpui::{
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
-use super::code::MONO_FONT;
 use crate::docs::Docs;
 use crate::model::{Block, Group, Span, Table};
 
@@ -194,8 +193,12 @@ fn heading(title: SharedString) -> Div {
 fn paragraph(spans: &[Span], window: &Window, cx: &App) -> Div {
     let theme = cx.theme();
     let font = window.text_style().font();
+    let font = Font {
+        family: theme.font_sans.clone(),
+        ..font
+    };
     let code_font = Font {
-        family: MONO_FONT.into(),
+        family: theme.font_mono.clone(),
         ..font.clone()
     };
     let content: String = spans.iter().map(|span| span.text.as_str()).collect();
@@ -336,7 +339,7 @@ fn inline_code(text: impl Into<SharedString>, cx: &App) -> Div {
             px_1
             rounded={theme.radius_sm}
             bg={theme.muted}
-            font_family={MONO_FONT}
+            font_family={theme.font_mono.clone()}
             text_size={px(12.8)}
         >
             {text}

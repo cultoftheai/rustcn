@@ -94,6 +94,7 @@ class strings in `component.tsx`. A `data-[slot=x]` selector styles the part `x`
 | `rounded-md`, `rounded-lg`, `rounded-full` | `.rounded(theme.radius_md)`, `.rounded(theme.radius_lg)`, `.rounded_full()` |
 | `text-xs`, `text-sm` | `.text_size(theme.text_xs)`, `.text_size(theme.text_sm)` |
 | `font-medium`, `font-semibold` | `.font_weight(FontWeight::MEDIUM)`, `.font_weight(FontWeight::SEMIBOLD)` |
+| `font-mono` | `.font_family(theme.font_mono.clone())`. `font-sans` (Geist) comes from the window root, which sets `theme.font_sans`. |
 | `h-9`, `size-4`, `px-2.5`, `gap-0.5` | `.h(px(36.))`, `.size(px(16.))`, `.px_2p5()`, `.gap_0p5()` (1 unit = 4px) |
 | `flex`, `flex-col`, `items-center`, `justify-between` | `.flex()`, `.flex_col()`, `.items_center()`, `.justify_between()` |
 | `grid` with one column | `.flex().flex_col()` |

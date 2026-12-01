@@ -10,6 +10,7 @@ mod macros;
 mod assets;
 mod components;
 mod cover;
+mod fonts;
 mod icon;
 mod theme;
 
@@ -48,8 +49,10 @@ pub mod prelude {
     };
 }
 
-/// Installs the light theme and registers the key bindings used by [`AlertDialog`].
+/// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
+/// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
+    fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
 }

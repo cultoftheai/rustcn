@@ -12,3 +12,4 @@ image = { version = "0.25", default-features = false }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
+ttf-parser = "0.25"

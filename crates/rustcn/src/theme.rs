@@ -1,6 +1,8 @@
 //! shadcn v4 design tokens stored as a GPUI global.
 
-use gpui::{App, Global, Hsla, Pixels, hsla, px};
+use gpui::{App, Global, Hsla, Pixels, SharedString, hsla, px};
+
+use crate::fonts::{FONT_MONO, FONT_SANS};
 
 /// Light or dark color scheme.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +56,11 @@ pub struct Theme {
     pub text_lg: Pixels,
     pub text_xl: Pixels,
     pub text_2xl: Pixels,
+    /// The text font family. [`crate::init`] registers it; set it on the root of a window
+    /// with `font_family(theme.font_sans.clone())`.
+    pub font_sans: SharedString,
+    /// The code font family.
+    pub font_mono: SharedString,
 }
 
 impl Global for Theme {}
@@ -92,6 +99,8 @@ impl Theme {
             text_lg: px(18.),
             text_xl: px(20.),
             text_2xl: px(24.),
+            font_sans: FONT_SANS.into(),
+            font_mono: FONT_MONO.into(),
         }
     }
 
