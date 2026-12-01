@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::{
-    icon::{Icon, IconName},
+    icon::Icon,
     theme::{ActiveTheme, Theme},
 };
 
@@ -41,7 +41,7 @@ pub struct Toggle {
     size: ToggleSize,
     pressed: bool,
     disabled: bool,
-    icon: Option<IconName>,
+    icon: Option<Icon>,
     on_change: Option<ChangeHandler>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -104,9 +104,10 @@ impl Toggle {
         self
     }
 
-    /// Shows an icon before the label, sized by the toggle size.
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    /// Shows an icon before the label, sized by the toggle size. Takes an [`IconName`](crate::IconName) or an
+    /// [`Icon`], for example a filled one.
+    pub fn icon(mut self, icon: impl Into<Icon>) -> Self {
+        self.icon = Some(icon.into());
         self
     }
 
@@ -130,11 +131,8 @@ impl RenderOnce for Toggle {
             interactive(base, &colors, self.pressed, self.on_change)
         };
         root.style().refine(&self.style);
-        root.children(
-            self.icon
-                .map(|icon| Icon::new(icon).size(metrics.icon_size)),
-        )
-        .children(self.children)
+        root.children(self.icon.map(|icon| icon.size(metrics.icon_size)))
+            .children(self.children)
     }
 }
 
@@ -236,6 +234,7 @@ fn interactive(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::icon::IconName;
 
     #[test]
     fn setters_store_values() {
@@ -252,8 +251,20 @@ mod tests {
         assert_eq!(toggle.size, ToggleSize::Large);
         assert!(toggle.pressed);
         assert!(toggle.disabled);
-        assert_eq!(toggle.icon, Some(IconName::Italic));
+        assert_eq!(
+            toggle.icon.map(|icon| icon.path()),
+            Some(IconName::Italic.path())
+        );
         assert!(toggle.on_change.is_some());
+    }
+
+    #[test]
+    fn icon_accepts_a_filled_icon() {
+        let toggle = Toggle::new().icon(Icon::new(IconName::Bookmark).filled(true));
+        assert_eq!(
+            toggle.icon.map(|icon| icon.path()),
+            Some(IconName::Bookmark.filled_path())
+        );
     }
 
     #[test]

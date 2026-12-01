@@ -1,7 +1,7 @@
 //! Window tests of `Toggle`.
 
 use gpui::{TestAppContext, prelude::*, px, size};
-use rustcn::{Toggle, ToggleSize};
+use rustcn::{Icon, IconName, Toggle, ToggleSize};
 
 use crate::support::{Log, click, measure, open_window, target};
 
@@ -58,6 +58,17 @@ fn small_toggle_is_28px_high(cx: &mut TestAppContext) {
             .into_any_element()
     });
     assert_eq!(size.height, px(28.));
+}
+
+#[gpui::test]
+fn small_toggle_sizes_a_passed_icon_to_14px(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        Toggle::new()
+            .size(ToggleSize::Small)
+            .icon(Icon::new(IconName::Bookmark).filled(true))
+            .into_any_element()
+    });
+    assert_eq!(measured, size(px(34.), px(28.)));
 }
 
 #[gpui::test]

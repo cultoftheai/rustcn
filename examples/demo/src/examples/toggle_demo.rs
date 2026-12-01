@@ -19,7 +19,7 @@ impl Render for ToggleDemo {
             <Toggle
                 size={ToggleSize::Small}
                 variant={ToggleVariant::Outline}
-                icon={IconName::Bookmark}
+                icon={Icon::new(IconName::Bookmark).filled(self.bookmark)}
                 pressed={self.bookmark}
                 on_change={move |pressed, _, cx| bookmark.update(cx, |this, cx| {
                     this.bookmark = pressed;

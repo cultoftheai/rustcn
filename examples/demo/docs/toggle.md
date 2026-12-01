@@ -46,5 +46,5 @@ Use the `size` attribute to change the size of the toggle.
 | `pressed` | `bool` | `false` |
 | `on_change` | `impl Fn(bool, &mut Window, &mut App) + 'static` | - |
 | `disabled` | `bool` | `false` |
-| `icon` | `IconName` | - |
+| `icon` | `IconName \| Icon` | - |
 | `id` | `impl Into<ElementId>` | The call site |

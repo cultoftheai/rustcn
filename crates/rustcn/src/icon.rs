@@ -18,6 +18,13 @@ macro_rules! icons {
                     $(Self::$name => concat!("icons/", $file, ".svg"),)*
                 }
             }
+
+            /// The asset path that [`Assets`](crate::Assets) serves the filled icon under.
+            pub(crate) fn filled_path(self) -> &'static str {
+                match self {
+                    $(Self::$name => concat!("icons/filled/", $file, ".svg"),)*
+                }
+            }
         }
 
         /// The SVG source of every icon, by asset path.
@@ -106,6 +113,7 @@ icons! {
 #[derive(IntoElement)]
 pub struct Icon {
     name: IconName,
+    filled: bool,
     style: StyleRefinement,
 }
 
@@ -116,15 +124,37 @@ impl Icon {
     pub fn new(name: IconName) -> Self {
         Self {
             name,
+            filled: false,
             style: StyleRefinement::default(),
         }
+    }
+
+    /// Fills the shape of the icon with its color, like `fill-current` on a lucide icon.
+    pub fn filled(mut self, filled: bool) -> Self {
+        self.filled = filled;
+        self
+    }
+
+    /// The asset path of the outlined or filled icon.
+    pub(crate) fn path(&self) -> &'static str {
+        if self.filled {
+            self.name.filled_path()
+        } else {
+            self.name.path()
+        }
+    }
+}
+
+impl From<IconName> for Icon {
+    fn from(name: IconName) -> Self {
+        Self::new(name)
     }
 }
 
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
         let mut icon = svg()
-            .path(self.name.path())
+            .path(self.path())
             .flex_none()
             .size(px(16.))
             .text_color(window.text_style().color);
@@ -148,5 +178,19 @@ mod tests {
     #[test]
     fn icon_path_matches_its_lucide_file() {
         assert_eq!(IconName::Trash2.path(), "icons/trash-2.svg");
+    }
+
+    #[test]
+    fn icon_is_outlined_by_default() {
+        let icon = Icon::new(IconName::Bookmark);
+        assert!(!icon.filled);
+        assert_eq!(icon.path(), "icons/bookmark.svg");
+    }
+
+    #[test]
+    fn filled_icon_uses_the_filled_path() {
+        let icon = Icon::new(IconName::Bookmark).filled(true);
+        assert!(icon.filled);
+        assert_eq!(icon.path(), "icons/filled/bookmark.svg");
     }
 }
