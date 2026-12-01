@@ -17,6 +17,7 @@ mod hover_card;
 mod icon;
 mod item;
 mod marker;
+mod menubar;
 mod native_select;
 mod navigation_menu;
 mod resizable;

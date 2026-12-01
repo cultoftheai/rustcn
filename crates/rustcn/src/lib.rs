@@ -49,6 +49,11 @@ pub use components::item::{
     ItemTitle, ItemVariant,
 };
 pub use components::marker::{Marker, MarkerVariant};
+pub use components::menubar::{
+    Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup,
+    MenubarItem, MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup,
+    MenubarRadioItem, MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger,
+};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
 };
@@ -87,7 +92,10 @@ pub mod prelude {
         DropdownMenuSub, DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon,
         IconName, Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription,
         ItemFooter, ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant,
-        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Marker, MarkerVariant, NativeSelect,
+        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Marker, MarkerVariant, Menubar,
+        MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
+        MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, NativeSelect,
         NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
         NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
@@ -98,7 +106,7 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`ContextMenu`], [`DropdownMenu`] and [`NativeSelect`].
+/// [`ContextMenu`], [`DropdownMenu`], [`Menubar`] and [`NativeSelect`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();

@@ -35,7 +35,7 @@ gpui::actions!(
 const KEY_CONTEXT: &str = "DropdownMenu";
 
 /// Binds escape, down, up, enter, space, right and left in the key context "DropdownMenu", used
-/// by [`DropdownMenu`] and [`ContextMenu`](crate::ContextMenu).
+/// by [`DropdownMenu`], [`ContextMenu`](crate::ContextMenu) and [`Menubar`](crate::Menubar).
 pub(crate) fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
@@ -394,12 +394,18 @@ impl DropdownMenuLabel {
         self
     }
 
-    fn render(self, theme: &Theme) -> AnyElement {
+    /// Renders the label in extra-small text, or in small text when `text_sm` is set.
+    fn render(self, theme: &Theme, text_sm: bool) -> AnyElement {
+        let (text_size, line_height) = if text_sm {
+            (theme.text_sm, px(20.))
+        } else {
+            (theme.text_xs, px(16.))
+        };
         let mut label = div()
             .px_1p5()
             .py_1()
-            .text_size(theme.text_xs)
-            .line_height(px(16.))
+            .text_size(text_size)
+            .line_height(line_height)
             .font_weight(FontWeight::MEDIUM)
             .text_color(theme.muted_foreground)
             .when(self.inset, |label| label.pl(px(28.)));
@@ -683,6 +689,10 @@ pub(crate) struct PanelLayout {
     pub(crate) root_min_width: Pixels,
     pub(crate) sub_min_width: Pixels,
     pub(crate) sub_align_offset: Pixels,
+    /// Puts the check of checkbox and radio items at their start instead of their end.
+    pub(crate) check_at_start: bool,
+    /// Shows labels in small text instead of extra-small text.
+    pub(crate) label_text_sm: bool,
 }
 
 /// The keyed state of the menu `id`, synced with `open` (see [`sync_open`]).
@@ -719,6 +729,8 @@ fn panel_layout(anchor: Option<Bounds<Pixels>>) -> PanelLayout {
         root_min_width: px(128.),
         sub_min_width: px(96.),
         sub_align_offset: px(-3.),
+        check_at_start: false,
+        label_text_sm: false,
     }
 }
 
@@ -924,16 +936,22 @@ impl Overlay {
                 }
             })
             .on_action(move |_: &OpenSubmenu, _, cx| {
-                open.update(cx, |state, cx| {
-                    state.open_submenu();
+                let opened = open.update(cx, |state, cx| {
                     cx.notify();
-                })
+                    state.open_submenu()
+                });
+                if !opened {
+                    cx.propagate();
+                }
             })
             .on_action(move |_: &CloseSubmenu, _, cx| {
-                leave.update(cx, |state, cx| {
-                    state.highlight.leave_submenu();
+                let left = leave.update(cx, |state, cx| {
                     cx.notify();
-                })
+                    state.highlight.leave_submenu()
+                });
+                if !left {
+                    cx.propagate();
+                }
             })
     }
 }
@@ -965,7 +983,7 @@ impl Overlay {
                 .flex_col()
                 .children(self.entries(parent, group.entries, level))
                 .into_any_element(),
-            Entry::Label(label) => label.render(&self.theme),
+            Entry::Label(label) => label.render(&self.theme, self.layout.label_text_sm),
             Entry::Item(item) => self.item(parent, item, level),
             Entry::CheckboxItem(item) => self.checkbox_item(parent, item, level),
             Entry::RadioGroup(group) => self.radio_group(parent, group, level),
@@ -1083,7 +1101,8 @@ impl Overlay {
         self.interactive(row, path, item.disabled, false, activate)
     }
 
-    /// The row of a checkbox or radio item: room for the check at its right.
+    /// The row of a checkbox or radio item: room for the check at its end, or at its start when
+    /// the layout says so.
     fn choice(
         &self,
         id: ElementId,
@@ -1094,12 +1113,19 @@ impl Overlay {
         children: Vec<AnyElement>,
     ) -> Stateful<Div> {
         let colors = item_colors(DropdownMenuItemVariant::Default, highlighted, &self.theme);
+        let at_start = self.layout.check_at_start;
         let mut row = row(id, &colors, &self.theme)
-            .pl_1p5()
-            .pr_8()
+            .map(|row| {
+                if at_start {
+                    row.pl(px(28.)).pr_1p5()
+                } else {
+                    row.pl_1p5().pr_8()
+                }
+            })
             .when(inset, |row| row.pl(px(28.)));
         row.style().refine(style);
-        row.children(checked.then(indicator)).children(children)
+        row.children(checked.then(|| indicator(at_start)))
+            .children(children)
     }
 
     fn sub(&self, parent: &[usize], sub: DropdownMenuSub, level: &mut Level) -> Option<AnyElement> {
@@ -1358,13 +1384,20 @@ fn trailing() -> Div {
     div().flex_grow().flex().justify_end()
 }
 
-/// The check at the right of a checked checkbox item or selected radio item.
-fn indicator() -> Div {
+/// The check of a checked checkbox item or selected radio item: at its right, or in a 16px box
+/// 6px from its left when `at_start` is set.
+fn indicator(at_start: bool) -> Div {
     div()
         .absolute()
         .top_0()
         .bottom_0()
-        .right_2()
+        .map(|check| {
+            if at_start {
+                check.left_1p5().w(px(16.))
+            } else {
+                check.right_2()
+            }
+        })
         .flex()
         .items_center()
         .justify_center()
@@ -1587,6 +1620,8 @@ mod tests {
                 root_min_width: px(128.),
                 sub_min_width: px(96.),
                 sub_align_offset: px(-3.),
+                check_at_start: false,
+                label_text_sm: false,
             }
         );
     }

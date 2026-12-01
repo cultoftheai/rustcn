@@ -14,6 +14,7 @@ pub(crate) mod dropdown_menu;
 pub(crate) mod hover_card;
 pub(crate) mod item;
 pub(crate) mod marker;
+pub(crate) mod menubar;
 pub(crate) mod native_select;
 pub(crate) mod navigation_menu;
 pub(crate) mod resizable;

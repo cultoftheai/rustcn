@@ -1,6 +1,6 @@
-//! The state of an open menu ([`DropdownMenu`](super::DropdownMenu) or
-//! [`ContextMenu`](crate::ContextMenu)): focus, the highlighted entries, the open submenus, and
-//! the bounds the panels are placed against.
+//! The state of an open menu ([`DropdownMenu`](super::DropdownMenu),
+//! [`ContextMenu`](crate::ContextMenu) or a menu of a [`Menubar`](crate::Menubar)): focus, the
+//! highlighted entries, the open submenus, and the bounds the panels are placed against.
 
 use std::{
     cell::{Cell, RefCell},
@@ -71,12 +71,15 @@ impl Highlight {
         }
     }
 
-    /// Closes the deepest open submenu and leaves the highlight on its sub trigger.
-    pub(super) fn leave_submenu(&mut self) {
-        if self.open > 0 {
-            self.path.truncate(self.open);
-            self.open -= 1;
+    /// Closes the deepest open submenu and leaves the highlight on its sub trigger. Returns
+    /// whether a submenu was open.
+    pub(super) fn leave_submenu(&mut self) -> bool {
+        if self.open == 0 {
+            return false;
         }
+        self.path.truncate(self.open);
+        self.open -= 1;
+        true
     }
 
     /// The index of the highlighted entry of the deepest open level.
@@ -141,12 +144,16 @@ impl MenuState {
         self.highlighted().map(|entry| entry.activate.clone())
     }
 
-    /// Opens the submenu of the highlighted sub trigger.
-    pub(super) fn open_submenu(&mut self) {
+    /// Opens the submenu of the highlighted sub trigger. Returns whether a submenu is open
+    /// now with the keyboard in it: one just opened, or one the pointer opened, with nothing
+    /// highlighted in it yet.
+    pub(super) fn open_submenu(&mut self) -> bool {
         let submenu = self.highlighted().and_then(|entry| entry.submenu.clone());
         if let Some(submenu) = submenu {
             self.highlight.enter_submenu(&submenu);
+            return true;
         }
+        self.highlight.open > 0 && self.highlight.path.len() == self.highlight.open
     }
 
     fn highlighted(&self) -> Option<&NavEntry> {
@@ -252,9 +259,9 @@ mod tests {
         let mut state = highlight(&[1], 0);
         state.enter_submenu(&[false, true]);
         assert_eq!(state, highlight(&[1, 1], 1));
-        state.leave_submenu();
+        assert!(state.leave_submenu());
         assert_eq!(state, highlight(&[1], 0));
-        state.leave_submenu();
+        assert!(!state.leave_submenu());
         assert_eq!(state, highlight(&[1], 0));
     }
 }

@@ -97,6 +97,11 @@ mod marker_link_button;
 mod marker_separator;
 mod marker_status;
 mod marker_variants;
+mod menubar_checkbox;
+mod menubar_demo;
+mod menubar_icons;
+mod menubar_radio;
+mod menubar_submenu;
 mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
@@ -271,6 +276,11 @@ pub fn all() -> Vec<Example> {
         element_example!(marker_separator),
         element_example!(marker_status),
         element_example!(marker_variants),
+        view_example!(menubar_checkbox, MenubarCheckbox),
+        view_example!(menubar_demo, MenubarDemo),
+        element_example!(menubar_icons),
+        view_example!(menubar_radio, MenubarRadio),
+        element_example!(menubar_submenu),
         view_example!(native_select_demo, NativeSelectDemo),
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),

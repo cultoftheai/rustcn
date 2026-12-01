@@ -244,6 +244,8 @@ fn panel_layout(anchor: Option<Bounds<Pixels>>) -> PanelLayout {
         root_min_width: px(144.),
         sub_min_width: px(144.),
         sub_align_offset: px(4.),
+        check_at_start: false,
+        label_text_sm: false,
     }
 }
 
@@ -315,6 +317,8 @@ mod tests {
                 root_min_width: px(144.),
                 sub_min_width: px(144.),
                 sub_align_offset: px(4.),
+                check_at_start: false,
+                label_text_sm: false,
             }
         );
     }
