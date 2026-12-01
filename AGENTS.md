@@ -151,3 +151,6 @@ versions.
   (`https://github.com/shadcn.png`), it uses a local copy in `examples/demo/assets/images/`,
   listed in `IMAGES` in `src/assets.rs`. Show it with `img("images/shadcn.jpg")`. To add
   one, download it to that folder with its real extension and add it to `IMAGES`.
+- For `object-cover` with rounded corners, show `img(cover_image(source, ratio))` with the
+  ratio of its box. `ObjectFit::Cover` alone paints the image past its box, and GPUI clips
+  it to a rectangle, so the rounded corners are lost.

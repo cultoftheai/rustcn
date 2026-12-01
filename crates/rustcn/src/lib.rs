@@ -9,6 +9,7 @@ mod macros;
 
 mod assets;
 mod components;
+mod cover;
 mod icon;
 mod theme;
 
@@ -28,6 +29,7 @@ pub use components::breadcrumb::{
     BreadcrumbSeparator,
 };
 pub use components::button::{Button, ButtonSize, ButtonVariant};
+pub use cover::cover_image;
 pub use icon::{Icon, IconName};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
 
@@ -41,7 +43,7 @@ pub mod prelude {
         AttachmentMedia, AttachmentOrientation, AttachmentSize, AttachmentState, Avatar,
         AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
-        Button, ButtonSize, ButtonVariant, Icon, IconName, Theme, ThemeMode,
+        Button, ButtonSize, ButtonVariant, Icon, IconName, Theme, ThemeMode, cover_image,
     };
 }
 

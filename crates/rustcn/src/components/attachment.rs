@@ -10,6 +10,7 @@ use gpui::{
 
 use crate::{
     components::button::{Button, ButtonSize, ButtonVariant},
+    cover::cover_image,
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme},
 };
@@ -553,7 +554,7 @@ fn media_element(media: AttachmentMedia, look: &Look) -> Div {
             square.child(Icon::new(icon).size(icon_size(look.size, look.orientation)))
         }
         AttachmentMedia::Image(source) => square.opacity(image_opacity(look.state)).child(
-            img(source)
+            img(cover_image(source, 1.))
                 .size_full()
                 .object_fit(ObjectFit::Cover)
                 .rounded(look.metrics.media_radius),
