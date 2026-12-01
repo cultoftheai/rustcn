@@ -21,6 +21,11 @@ mod alert_dialog_small_media;
 mod aspect_ratio_demo;
 mod aspect_ratio_portrait;
 mod aspect_ratio_square;
+mod badge_colors;
+mod badge_demo;
+mod badge_icon;
+mod badge_link;
+mod badge_variants;
 mod breadcrumb_basic;
 mod breadcrumb_demo;
 mod breadcrumb_ellipsis;
@@ -94,6 +99,11 @@ pub fn all() -> Vec<Example> {
         element_example!(aspect_ratio_demo, cx),
         element_example!(aspect_ratio_portrait, cx),
         element_example!(aspect_ratio_square, cx),
+        element_example!(badge_colors, cx),
+        element_example!(badge_demo),
+        element_example!(badge_icon),
+        element_example!(badge_link),
+        element_example!(badge_variants),
         element_example!(breadcrumb_basic),
         element_example!(breadcrumb_demo),
         element_example!(breadcrumb_ellipsis),

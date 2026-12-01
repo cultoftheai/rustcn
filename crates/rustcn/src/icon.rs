@@ -33,7 +33,9 @@ macro_rules! icons {
 icons! {
     ArrowUp => "arrow-up",
     ArrowUpRight => "arrow-up-right",
+    BadgeCheck => "badge-check",
     Bluetooth => "bluetooth",
+    Bookmark => "bookmark",
     ChevronDown => "chevron-down",
     ChevronRight => "chevron-right",
     ChevronUp => "chevron-up",
