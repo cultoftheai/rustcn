@@ -81,6 +81,10 @@ pub use components::resizable::{
     ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
 };
 pub use components::scroll_area::ScrollArea;
+pub use components::select::{
+    Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
+    SelectSize, SelectTrigger,
+};
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
 pub use components::table::{
@@ -128,16 +132,18 @@ pub mod prelude {
         NativeSelectOptGroup, NativeSelectOption, NativeSelectSize, NavigationMenu,
         NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, ResizableChild,
         ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup, ScrollArea,
-        Separator, SeparatorOrientation, Spinner, Table, TableBody, TableCell, TableFooter,
-        TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster,
-        Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
-        TypographyVariant, cover_image,
+        Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
+        SelectSize, SelectTrigger, Separator, SeparatorOrientation, Spinner, Table, TableBody,
+        TableCell, TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId,
+        ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
+        Typography, TypographyVariant, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`] and [`NativeSelect`].
+/// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`] and
+/// [`Select`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -146,4 +152,5 @@ pub fn init(cx: &mut App) {
     components::dropdown_menu::bind_keys(cx);
     components::input::bind_keys(cx);
     components::native_select::bind_keys(cx);
+    components::select::bind_keys(cx);
 }

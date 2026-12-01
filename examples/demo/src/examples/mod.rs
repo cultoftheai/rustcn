@@ -120,6 +120,7 @@ mod input_demo;
 mod input_disabled;
 mod input_field;
 mod input_fieldgroup;
+mod input_form;
 mod input_grid;
 mod input_inline;
 mod input_invalid;
@@ -163,6 +164,11 @@ mod resizable_handle;
 mod resizable_vertical;
 mod scroll_area_demo;
 mod scroll_area_horizontal_demo;
+mod select_demo;
+mod select_disabled;
+mod select_groups;
+mod select_invalid;
+mod select_scrollable;
 mod separator_demo;
 mod separator_list;
 mod separator_menu;
@@ -358,6 +364,7 @@ pub fn all() -> Vec<Example> {
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),
         element_example!(input_fieldgroup, cx),
+        view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
         element_example!(input_inline),
         element_example!(input_invalid, cx),
@@ -401,6 +408,11 @@ pub fn all() -> Vec<Example> {
         element_example!(resizable_vertical, cx),
         element_example!(scroll_area_demo, cx),
         element_example!(scroll_area_horizontal_demo, cx),
+        view_example!(select_demo, SelectDemo),
+        element_example!(select_disabled),
+        view_example!(select_groups, SelectGroups),
+        view_example!(select_invalid, SelectInvalid),
+        view_example!(select_scrollable, SelectScrollable),
         element_example!(separator_demo, cx),
         element_example!(separator_list, cx),
         element_example!(separator_menu, cx),

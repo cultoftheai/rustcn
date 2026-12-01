@@ -69,6 +69,12 @@ Use `Badge` in the label to highlight a recommended field.
 
 <ComponentPreview name="input_badge" />
 
+## Form
+
+A full form example with multiple inputs, a select, and a button.
+
+<ComponentPreview name="input_form" />
+
 ## API Reference
 
 Without `state`, the input keeps its own text. Pass an `Entity<InputState>` created with `cx.new(InputState::new)` to read the text with `text()`, change it with `set_text` and listen to `InputEvent::Change`.

@@ -3,6 +3,8 @@ title: Native Select
 description: A styled native HTML select element with consistent design system integration.
 ---
 
+For a styled select component, see the `Select` component.
+
 <ComponentPreview name="native_select_demo" />
 
 ## Usage
@@ -55,6 +57,12 @@ Add the `disabled` attribute to the `NativeSelect` component to disable the sele
 Use the `invalid` attribute to show validation errors.
 
 <ComponentPreview name="native_select_invalid" />
+
+## Native Select vs Select
+
+Use `NativeSelect` for native browser behavior, better performance, or mobile-optimized dropdowns.
+
+Use `Select` for custom styling, animations, or complex interactions.
 
 ## API Reference
 

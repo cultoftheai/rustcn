@@ -545,7 +545,7 @@ pub(crate) fn invalid_ring(color: Hsla, radius: Pixels) -> Div {
 }
 
 /// `ring-1 ring-foreground/10 shadow-md` of the list.
-fn list_shadow(theme: &Theme) -> Vec<BoxShadow> {
+pub(crate) fn list_shadow(theme: &Theme) -> Vec<BoxShadow> {
     vec![
         BoxShadow {
             color: theme.foreground.opacity(0.1),
@@ -570,16 +570,16 @@ fn list_shadow(theme: &Theme) -> Vec<BoxShadow> {
 
 /// Colors of the trigger.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct NativeSelectColors {
-    background: Hsla,
-    hover_background: Option<Hsla>,
-    border: Hsla,
-    ring: Option<Hsla>,
+pub(crate) struct NativeSelectColors {
+    pub(crate) background: Hsla,
+    pub(crate) hover_background: Option<Hsla>,
+    pub(crate) border: Hsla,
+    pub(crate) ring: Option<Hsla>,
 }
 
 /// The trigger colors: transparent in light mode, `input/30` with an `input/50` hover in dark
 /// mode, and a destructive border and ring when invalid.
-fn colors(invalid: bool, theme: &Theme) -> NativeSelectColors {
+pub(crate) fn colors(invalid: bool, theme: &Theme) -> NativeSelectColors {
     let dark = theme.mode() == ThemeMode::Dark;
     let (background, hover_background) = if dark {
         (theme.input.opacity(0.3), Some(theme.input.opacity(0.5)))
