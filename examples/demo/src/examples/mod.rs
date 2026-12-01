@@ -92,6 +92,9 @@ mod native_select_disabled;
 mod native_select_groups;
 mod native_select_invalid;
 mod navigation_menu_demo;
+mod resizable_demo;
+mod resizable_handle;
+mod resizable_vertical;
 mod separator_demo;
 mod separator_list;
 mod separator_menu;
@@ -236,6 +239,9 @@ pub fn all() -> Vec<Example> {
         view_example!(native_select_groups, NativeSelectGroups),
         view_example!(native_select_invalid, NativeSelectInvalid),
         element_example!(navigation_menu_demo, cx),
+        element_example!(resizable_demo, cx),
+        element_example!(resizable_handle, cx),
+        element_example!(resizable_vertical, cx),
         element_example!(separator_demo, cx),
         element_example!(separator_list, cx),
         element_example!(separator_menu, cx),

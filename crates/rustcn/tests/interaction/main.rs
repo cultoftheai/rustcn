@@ -18,6 +18,7 @@ mod icon;
 mod marker;
 mod native_select;
 mod navigation_menu;
+mod resizable;
 mod separator;
 mod spinner;
 mod toggle;
