@@ -31,6 +31,7 @@ pub use components::breadcrumb::{
 };
 pub use components::button::{Button, ButtonSize, ButtonVariant};
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
+pub use components::marker::{Marker, MarkerVariant};
 pub use components::spinner::Spinner;
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
@@ -47,7 +48,7 @@ pub mod prelude {
         AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Button, ButtonSize, ButtonVariant, HoverCard, HoverCardAlign, HoverCardSide, Icon,
-        IconName, Spinner, Theme, ThemeMode, cover_image,
+        IconName, Marker, MarkerVariant, Spinner, Theme, ThemeMode, cover_image,
     };
 }
 

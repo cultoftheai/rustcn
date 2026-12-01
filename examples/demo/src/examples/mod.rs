@@ -58,6 +58,13 @@ mod button_spinner;
 mod button_with_icon;
 mod hover_card_demo;
 mod hover_card_sides;
+mod marker_border;
+mod marker_demo;
+mod marker_icon;
+mod marker_link_button;
+mod marker_separator;
+mod marker_status;
+mod marker_variants;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -159,6 +166,13 @@ pub fn all() -> Vec<Example> {
         element_example!(button_with_icon),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
+        element_example!(marker_border),
+        element_example!(marker_demo),
+        element_example!(marker_icon),
+        element_example!(marker_link_button),
+        element_example!(marker_separator),
+        element_example!(marker_status),
+        element_example!(marker_variants),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),
