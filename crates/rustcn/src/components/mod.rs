@@ -1,0 +1,6 @@
+//! The shadcn components that are ported and documented in the demo, one per file.
+
+pub(crate) mod accordion;
+pub(crate) mod alert;
+pub(crate) mod alert_dialog;
+pub(crate) mod button;

@@ -16,12 +16,12 @@ component. To document the component in the demo app, follow the root `AGENTS.md
 
    | Need | Reference file |
    |---|---|
-   | Variants and sizes, hover and disabled, click handler | `src/button.rs` |
-   | Text slots (`title`, `description`) | `src/alert.rs` |
-   | Parts that the user composes (`AccordionItem`) | `src/accordion.rs` |
-   | Controlled value (`value` + `on_change`) | `src/accordion.rs` |
-   | Focus, keyboard actions | `src/alert_dialog.rs` |
-   | Overlay above the page, backdrop | `src/alert_dialog.rs` |
+   | Variants and sizes, hover and disabled, click handler | `src/components/button.rs` |
+   | Text slots (`title`, `description`) | `src/components/alert.rs` |
+   | Parts that the user composes (`AccordionItem`) | `src/components/accordion.rs` |
+   | Controlled value (`value` + `on_change`) | `src/components/accordion.rs` |
+   | Focus, keyboard actions | `src/components/alert_dialog.rs` |
+   | Overlay above the page, backdrop | `src/components/alert_dialog.rs` |
    | An icon (`<ChevronDownIcon />`) | `src/icon.rs`, see "Icons" below |
 
 3. Never fake a feature. If a case needs something rustcn does not have (animations,
@@ -32,11 +32,12 @@ component. To document the component in the demo app, follow the root `AGENTS.md
 
 ## Files
 
-- One component per file: `src/<component>.rs`, with `-` replaced by `_`
-  (`button-group` becomes `src/button_group.rs`).
+- One component per file: `src/components/<component>.rs`, with `-` replaced by `_`
+  (`button-group` becomes `src/components/button_group.rs`). Shared code (`theme.rs`,
+  `icon.rs`, `assets.rs`, `macros.rs`) stays in `src/`.
 - The file starts with a module doc: `//! shadcn \`<ButtonGroup>\`.`
-- In `src/lib.rs`, add the `mod`, the `pub use` and the `prelude` entries. Keep each list
-  alphabetical.
+- In `src/components/mod.rs`, add `pub(crate) mod <component>;`. In `src/lib.rs`, add the
+  `pub use` and the `prelude` entries. Keep each list alphabetical.
 - Order inside the file: imports, public enums, the struct, `impl_styled!` and
   `impl_parent_element!`, `impl Component` (`new` and setters), `impl RenderOnce`,
   private helpers, `#[cfg(test)] mod tests`.
@@ -148,14 +149,14 @@ with `Application::new().with_assets(rustcn::Assets)`.
   that can wrap (a description, a title, content):
   - Give an overlay panel a pixel width, not a percentage:
     `.w(max_width.min(viewport_width))`, not `.w_full().max_w(max_width)`. See
-    `src/alert_dialog.rs`.
+    `src/components/alert_dialog.rs`.
   - A text column next to an icon or media in a flex row gets `.flex_1().min_w_0()`.
     Without `min_w_0` the column cannot be narrower than its unwrapped text. See
-    `src/alert.rs`.
+    `src/components/alert.rs`.
   - A text column in a flex column with `items_center` gets `.w_full()`, so its width does
     not depend on its text.
   - Content whose height animates keeps an explicit height once it is open: its measured
-    height, updated when it changes by 1px or more. See `src/accordion.rs`.
+    height, updated when it changes by 1px or more. See `src/components/accordion.rs`.
 - GPUI test windows do not reproduce every text measuring problem. For a layout with wrapped
   text, also check the demo page in the real app. A test can count the lines of a
   `StyledText` with `text.layout().wrapped_text()` and compare them with the same text in

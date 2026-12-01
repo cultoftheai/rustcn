@@ -8,7 +8,7 @@ use gpui::{
     deferred, div, point, prelude::*, px,
 };
 
-use crate::button::{Button, ButtonVariant};
+use crate::components::button::{Button, ButtonVariant};
 use crate::theme::{ActiveTheme, Theme};
 
 gpui::actions!(alert_dialog, [Close]);

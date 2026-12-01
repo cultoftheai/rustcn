@@ -42,7 +42,7 @@ versions.
    - `apps/v4/content/docs/components/base/<component>.mdx`: the page structure and texts.
    - `apps/v4/examples/base/<component>-<example>.tsx`: the code of each example.
 
-   Read `crates/rustcn/src/<component>.rs` to learn what the rustcn component supports.
+   Read `crates/rustcn/src/components/<component>.rs` to learn what the rustcn component supports.
 
 2. **Write one file per example** in `examples/demo/src/examples/`. Name the file like the
    shadcn example, with underscores: `alert-demo` becomes `alert_demo.rs`. Port the example

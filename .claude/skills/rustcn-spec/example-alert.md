@@ -9,7 +9,7 @@ Port `Alert` from shadcn/ui (Base UI, nova style) to `crates/rustcn` and documen
 
 ## Current state
 
-`crates/rustcn/src/alert.rs` has `variant`, `title` and `description`. It uses the old style:
+`crates/rustcn/src/components/alert.rs` has `variant`, `title` and `description`. It uses the old style:
 `p_4`, `gap_1`, background `theme.background`, a destructive border, and a description in
 the foreground color. It has no action.
 

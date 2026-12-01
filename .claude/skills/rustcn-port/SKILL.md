@@ -32,7 +32,7 @@ Read these files completely before you write code:
 - `docs/markup-syntax.md`: the `markup!` syntax, including slots
   (`action=<Button>"Enable"</Button>`).
 - The reference files that `crates/rustcn/AGENTS.md` lists for the patterns in the spec.
-- `crates/rustcn/src/<component>.rs` if it exists, and `crates/rustcn/tests/interaction.rs`.
+- `crates/rustcn/src/components/<component>.rs` if it exists, and `crates/rustcn/tests/interaction.rs`.
 
 ## 3. Plan
 
@@ -45,8 +45,8 @@ Stop and ask the user if:
 
 ## 4. Implement the component
 
-1. Write the types and the builder methods of the API section. Export them in
-   `src/lib.rs` and in its `prelude`.
+1. Write the types and the builder methods of the API section. Declare the module in
+   `src/components/mod.rs`. Export the types in `src/lib.rs` and in its `prelude`.
 2. For each case, in order:
    1. Write the code for the case.
    2. Write its test, with the name from the spec.

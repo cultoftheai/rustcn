@@ -9,7 +9,7 @@ Port `<Component>` from shadcn/ui (Base UI, nova style) to `crates/rustcn` and d
 
 ## Current state
 
-<"`crates/rustcn/src/<component>.rs` does not exist." or what the file supports today and what differs from the nova style.>
+<"`crates/rustcn/src/components/<component>.rs` does not exist." or what the file supports today and what differs from the nova style.>
 
 ## API
 

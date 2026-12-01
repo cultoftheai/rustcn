@@ -7,19 +7,16 @@
 #[macro_use]
 mod macros;
 
-mod accordion;
-mod alert;
-mod alert_dialog;
 mod assets;
-mod button;
+mod components;
 mod icon;
 mod theme;
 
-pub use accordion::{Accordion, AccordionItem};
-pub use alert::{Alert, AlertVariant};
-pub use alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
 pub use assets::Assets;
-pub use button::{Button, ButtonSize, ButtonVariant};
+pub use components::accordion::{Accordion, AccordionItem};
+pub use components::alert::{Alert, AlertVariant};
+pub use components::alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
+pub use components::button::{Button, ButtonSize, ButtonVariant};
 pub use icon::{Icon, IconName};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
 
@@ -37,5 +34,5 @@ pub mod prelude {
 /// Installs the light theme and registers the key bindings used by [`AlertDialog`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
-    alert_dialog::bind_keys(cx);
+    components::alert_dialog::bind_keys(cx);
 }

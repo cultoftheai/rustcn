@@ -49,7 +49,7 @@ If it fails, show the error to the user and stop.
 Read every downloaded file completely. Then read:
 
 - `crates/rustcn/AGENTS.md`: the API mapping, the styles table, the test kinds.
-- `crates/rustcn/src/<component>.rs` if it exists (`-` becomes `_`), and `src/lib.rs`.
+- `crates/rustcn/src/components/<component>.rs` if it exists (`-` becomes `_`), and `src/lib.rs`.
 - `crates/rustcn/src/theme.rs`: the token names.
 - `examples/demo/docs/<component>.md` if it exists.
 
