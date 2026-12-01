@@ -53,6 +53,7 @@ pub use components::item::{
     ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize,
     ItemTitle, ItemVariant,
 };
+pub use components::label::Label;
 pub use components::marker::{Marker, MarkerVariant};
 pub use components::menubar::{
     Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup,
@@ -104,7 +105,7 @@ pub mod prelude {
         HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Input, InputEvent, InputState,
         InputType, Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription,
         ItemFooter, ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant,
-        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Marker, MarkerVariant, Menubar,
+        ItemSeparator, ItemSize, ItemTitle, ItemVariant, Label, Marker, MarkerVariant, Menubar,
         MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
         MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
         MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, NativeSelect,

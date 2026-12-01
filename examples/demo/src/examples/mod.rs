@@ -106,6 +106,7 @@ mod item_image;
 mod item_link;
 mod item_size;
 mod item_variant;
+mod label_demo;
 mod marker_border;
 mod marker_demo;
 mod marker_icon;
@@ -309,6 +310,7 @@ pub fn all() -> Vec<Example> {
         element_example!(item_link),
         element_example!(item_size),
         element_example!(item_variant),
+        element_example!(label_demo),
         element_example!(marker_border),
         element_example!(marker_demo),
         element_example!(marker_icon),
