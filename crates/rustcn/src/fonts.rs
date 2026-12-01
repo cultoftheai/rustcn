@@ -10,13 +10,17 @@ pub(crate) const FONT_SANS: &str = "Geist";
 /// The family of the code font, `font-mono` in shadcn.
 pub(crate) const FONT_MONO: &str = "Geist Mono";
 
-/// The font files: the weights of Geist that the nova style uses, and Geist Mono.
-const FONTS: [&[u8]; 5] = [
+/// The font files: the weights of Geist that the nova style uses, Geist Italic, and Geist Mono
+/// in regular and semibold.
+const FONTS: [&[u8]; 8] = [
     include_bytes!("../assets/fonts/Geist-Regular.ttf"),
     include_bytes!("../assets/fonts/Geist-Medium.ttf"),
     include_bytes!("../assets/fonts/Geist-SemiBold.ttf"),
     include_bytes!("../assets/fonts/Geist-Bold.ttf"),
+    include_bytes!("../assets/fonts/Geist-ExtraBold.ttf"),
+    include_bytes!("../assets/fonts/Geist-Italic.ttf"),
     include_bytes!("../assets/fonts/GeistMono-Regular.ttf"),
+    include_bytes!("../assets/fonts/GeistMono-SemiBold.ttf"),
 ];
 
 /// Adds the fonts to the text system of the app.
@@ -45,7 +49,7 @@ mod tests {
     }
 
     #[test]
-    fn fonts_are_geist_in_four_weights_and_geist_mono() {
+    fn fonts_are_geist_and_geist_mono() {
         let faces: Vec<_> = FONTS
             .iter()
             .map(|bytes| Face::parse(bytes, 0).expect("a valid font file"))
@@ -56,17 +60,21 @@ mod tests {
                 (
                     family(face).expect("a family name"),
                     face.weight().to_number(),
+                    face.is_italic(),
                 )
             })
             .collect();
         let expected = [
-            (FONT_SANS, 400),
-            (FONT_SANS, 500),
-            (FONT_SANS, 600),
-            (FONT_SANS, 700),
-            (FONT_MONO, 400),
+            (FONT_SANS, 400, false),
+            (FONT_SANS, 500, false),
+            (FONT_SANS, 600, false),
+            (FONT_SANS, 700, false),
+            (FONT_SANS, 800, false),
+            (FONT_SANS, 400, true),
+            (FONT_MONO, 400, false),
+            (FONT_MONO, 600, false),
         ]
-        .map(|(family, weight)| (family.to_string(), weight));
+        .map(|(family, weight, italic)| (family.to_string(), weight, italic));
         assert_eq!(found, expected);
     }
 }

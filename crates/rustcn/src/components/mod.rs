@@ -19,3 +19,4 @@ pub(crate) mod resizable;
 pub(crate) mod separator;
 pub(crate) mod spinner;
 pub(crate) mod toggle;
+pub(crate) mod typography;

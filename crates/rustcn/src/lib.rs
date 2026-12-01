@@ -56,6 +56,7 @@ pub use components::resizable::{
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
+pub use components::typography::{Typography, TypographyVariant};
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
@@ -82,7 +83,8 @@ pub mod prelude {
         NativeSelectOption, NativeSelectSize, NavigationMenu, NavigationMenuAlign,
         NavigationMenuItem, NavigationMenuLink, ResizableChild, ResizableHandle,
         ResizableOrientation, ResizablePanel, ResizablePanelGroup, Separator, SeparatorOrientation,
-        Spinner, Theme, ThemeMode, Toggle, ToggleSize, ToggleVariant, cover_image,
+        Spinner, Theme, ThemeMode, Toggle, ToggleSize, ToggleVariant, Typography,
+        TypographyVariant, cover_image,
     };
 }
 

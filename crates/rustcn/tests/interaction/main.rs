@@ -22,3 +22,4 @@ mod resizable;
 mod separator;
 mod spinner;
 mod toggle;
+mod typography;

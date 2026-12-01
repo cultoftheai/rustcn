@@ -56,6 +56,8 @@ pub struct Theme {
     pub text_lg: Pixels,
     pub text_xl: Pixels,
     pub text_2xl: Pixels,
+    pub text_3xl: Pixels,
+    pub text_4xl: Pixels,
     /// The text font family. [`crate::init`] registers it; set it on the root of a window
     /// with `font_family(theme.font_sans.clone())`.
     pub font_sans: SharedString,
@@ -99,6 +101,8 @@ impl Theme {
             text_lg: px(18.),
             text_xl: px(20.),
             text_2xl: px(24.),
+            text_3xl: px(30.),
+            text_4xl: px(36.),
             font_sans: FONT_SANS.into(),
             font_mono: FONT_MONO.into(),
         }
@@ -186,6 +190,7 @@ mod tests {
         assert_ne!(light.background, dark.background);
         assert_ne!(light.primary, dark.primary);
         assert_eq!(light.radius_md, dark.radius_md);
+        assert_eq!(light.text_4xl, dark.text_4xl);
     }
 
     #[test]
@@ -203,6 +208,10 @@ mod tests {
                 theme.radius_xl
             ),
             (px(6.), px(8.), px(10.), px(14.))
+        );
+        assert_eq!(
+            (theme.text_2xl, theme.text_3xl, theme.text_4xl),
+            (px(24.), px(30.), px(36.))
         );
     }
 

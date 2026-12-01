@@ -110,6 +110,20 @@ mod toggle_disabled;
 mod toggle_outline;
 mod toggle_sizes;
 mod toggle_text;
+mod typography_blockquote;
+mod typography_demo;
+mod typography_h1;
+mod typography_h2;
+mod typography_h3;
+mod typography_h4;
+mod typography_inline_code;
+mod typography_large;
+mod typography_lead;
+mod typography_list;
+mod typography_muted;
+mod typography_p;
+mod typography_small;
+mod typography_table;
 
 use gpui::IntoElement;
 
@@ -257,5 +271,19 @@ pub fn all() -> Vec<Example> {
         view_example!(toggle_outline, ToggleOutline),
         view_example!(toggle_sizes, ToggleSizes),
         view_example!(toggle_text, ToggleText),
+        element_example!(typography_blockquote),
+        element_example!(typography_demo, cx),
+        element_example!(typography_h1),
+        element_example!(typography_h2),
+        element_example!(typography_h3),
+        element_example!(typography_h4),
+        element_example!(typography_inline_code),
+        element_example!(typography_large),
+        element_example!(typography_lead),
+        element_example!(typography_list, cx),
+        element_example!(typography_muted),
+        element_example!(typography_p),
+        element_example!(typography_small),
+        element_example!(typography_table, cx),
     ]
 }
