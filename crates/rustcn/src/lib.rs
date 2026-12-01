@@ -35,6 +35,7 @@ pub use components::marker::{Marker, MarkerVariant};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
 };
+pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
@@ -52,7 +53,8 @@ pub mod prelude {
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Button, ButtonSize, ButtonVariant, HoverCard, HoverCardAlign, HoverCardSide, Icon,
         IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
-        NativeSelectOption, NativeSelectSize, Spinner, Theme, ThemeMode, cover_image,
+        NativeSelectOption, NativeSelectSize, Separator, SeparatorOrientation, Spinner, Theme,
+        ThemeMode, cover_image,
     };
 }
 

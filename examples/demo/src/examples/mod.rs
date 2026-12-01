@@ -69,6 +69,10 @@ mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
 mod native_select_invalid;
+mod separator_demo;
+mod separator_list;
+mod separator_menu;
+mod separator_vertical;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -181,6 +185,10 @@ pub fn all() -> Vec<Example> {
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),
         view_example!(native_select_invalid, NativeSelectInvalid),
+        element_example!(separator_demo, cx),
+        element_example!(separator_list, cx),
+        element_example!(separator_menu, cx),
+        element_example!(separator_vertical, cx),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),

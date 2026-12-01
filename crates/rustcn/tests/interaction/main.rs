@@ -15,4 +15,5 @@ mod hover_card;
 mod icon;
 mod marker;
 mod native_select;
+mod separator;
 mod spinner;
