@@ -1,4 +1,4 @@
-//! shadcn "zinc" design tokens stored as a GPUI global.
+//! shadcn v4 design tokens stored as a GPUI global.
 
 use gpui::{App, Global, Hsla, Pixels, hsla, px};
 
@@ -20,7 +20,8 @@ impl ThemeMode {
     }
 }
 
-/// shadcn design tokens (zinc palette), installed as a GPUI global by [`crate::init`].
+/// shadcn v4 design tokens, from `:root` and `.dark` in `apps/v4/app/globals.css`, installed
+/// as a GPUI global by [`crate::init`]. Radii follow `--radius: 0.625rem`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
     mode: ThemeMode,
@@ -58,33 +59,33 @@ pub struct Theme {
 impl Global for Theme {}
 
 impl Theme {
-    /// The light zinc theme.
+    /// The light theme (`:root`).
     pub fn light() -> Self {
         Self {
             mode: ThemeMode::Light,
             background: hsl(0., 0., 100.),
-            foreground: hsl(240., 10., 3.9),
+            foreground: hsl(0., 0., 0.),
             card: hsl(0., 0., 100.),
-            card_foreground: hsl(240., 10., 3.9),
+            card_foreground: hsl(0., 0., 0.),
             popover: hsl(0., 0., 100.),
-            popover_foreground: hsl(240., 10., 3.9),
-            primary: hsl(240., 5.9, 10.),
+            popover_foreground: hsl(0., 0., 0.),
+            primary: hsl(0., 0., 0.),
             primary_foreground: hsl(0., 0., 98.),
-            secondary: hsl(240., 4.8, 95.9),
-            secondary_foreground: hsl(240., 5.9, 10.),
-            muted: hsl(240., 4.8, 95.9),
-            muted_foreground: hsl(240., 3.8, 46.1),
-            accent: hsl(240., 4.8, 95.9),
-            accent_foreground: hsl(240., 5.9, 10.),
-            destructive: hsl(0., 84.2, 60.2),
-            destructive_foreground: hsl(0., 0., 98.),
-            border: hsl(240., 5.9, 90.),
-            input: hsl(240., 5.9, 90.),
-            ring: hsl(240., 10., 3.9),
-            radius_sm: px(4.),
-            radius_md: px(6.),
-            radius_lg: px(8.),
-            radius_xl: px(12.),
+            secondary: hsl(0., 0., 96.1),
+            secondary_foreground: hsl(0., 0., 9.1),
+            muted: hsl(0., 0., 96.1),
+            muted_foreground: hsl(0., 0., 45.2),
+            accent: hsl(0., 0., 96.1),
+            accent_foreground: hsl(0., 0., 9.1),
+            destructive: hsl(357.2, 100., 45.3),
+            destructive_foreground: hsl(359.7, 59.4, 96.9),
+            border: hsl(0., 0., 89.8),
+            input: hsl(0., 0., 89.8),
+            ring: hsl(0., 0., 63.),
+            radius_sm: px(6.),
+            radius_md: px(8.),
+            radius_lg: px(10.),
+            radius_xl: px(14.),
             text_xs: px(12.),
             text_sm: px(14.),
             text_base: px(16.),
@@ -94,29 +95,29 @@ impl Theme {
         }
     }
 
-    /// The dark zinc theme.
+    /// The dark theme (`.dark`).
     pub fn dark() -> Self {
         Self {
             mode: ThemeMode::Dark,
-            background: hsl(240., 10., 3.9),
+            background: hsl(0., 0., 3.9),
             foreground: hsl(0., 0., 98.),
-            card: hsl(240., 10., 3.9),
+            card: hsl(0., 0., 9.1),
             card_foreground: hsl(0., 0., 98.),
-            popover: hsl(240., 10., 3.9),
+            popover: hsl(0., 0., 9.1),
             popover_foreground: hsl(0., 0., 98.),
-            primary: hsl(0., 0., 98.),
-            primary_foreground: hsl(240., 5.9, 10.),
-            secondary: hsl(240., 3.7, 15.9),
+            primary: hsl(0., 0., 89.8),
+            primary_foreground: hsl(0., 0., 9.1),
+            secondary: hsl(0., 0., 14.9),
             secondary_foreground: hsl(0., 0., 98.),
-            muted: hsl(240., 3.7, 15.9),
-            muted_foreground: hsl(240., 5., 64.9),
-            accent: hsl(240., 3.7, 15.9),
+            muted: hsl(0., 0., 14.9),
+            muted_foreground: hsl(0., 0., 63.),
+            accent: hsl(0., 0., 25.),
             accent_foreground: hsl(0., 0., 98.),
             destructive: hsl(358.7, 100., 69.6),
-            destructive_foreground: hsl(0., 0., 98.),
-            border: hsl(240., 3.7, 15.9),
-            input: hsl(240., 3.7, 15.9),
-            ring: hsl(240., 4.9, 83.9),
+            destructive_foreground: hsl(358.9, 74.7, 50.3),
+            border: hsl(0., 0., 100.).opacity(0.1),
+            input: hsl(0., 0., 100.).opacity(0.15),
+            ring: hsl(0., 0., 45.2),
             ..Self::light()
         }
     }
@@ -179,16 +180,30 @@ mod tests {
     }
 
     #[test]
-    fn light_tokens_match_shadcn_zinc() {
+    fn light_tokens_match_shadcn_v4() {
         let theme = Theme::light();
         assert_eq!(theme.background, hsla(0., 0., 1., 1.));
-        assert_eq!(theme.destructive, hsl(0., 84.2, 60.2));
-        assert_eq!(theme.radius_xl, px(12.));
+        assert_eq!(theme.primary, hsl(0., 0., 0.));
+        assert_eq!(theme.destructive, hsl(357.2, 100., 45.3));
+        assert_eq!(theme.muted_foreground, hsl(0., 0., 45.2));
+        assert_eq!(
+            (
+                theme.radius_sm,
+                theme.radius_md,
+                theme.radius_lg,
+                theme.radius_xl
+            ),
+            (px(6.), px(8.), px(10.), px(14.))
+        );
     }
 
     #[test]
-    fn dark_destructive_matches_shadcn() {
-        assert_eq!(Theme::dark().destructive, hsl(358.7, 100., 69.6));
+    fn dark_tokens_match_shadcn_v4() {
+        let theme = Theme::dark();
+        assert_eq!(theme.background, hsl(0., 0., 3.9));
+        assert_eq!(theme.destructive, hsl(358.7, 100., 69.6));
+        assert_eq!(theme.border, hsla(0., 0., 1., 0.1));
+        assert_eq!(theme.input, hsla(0., 0., 1., 0.15));
     }
 
     #[test]
