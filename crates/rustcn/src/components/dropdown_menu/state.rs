@@ -159,7 +159,9 @@ impl MenuState {
 }
 
 /// Follows a change of `open`: opening keeps the focused element and focuses the menu,
-/// closing focuses the kept element again. Both start without a highlight.
+/// closing focuses the kept element again. Both start without a highlight and forget the
+/// trigger bounds, which were measured before the change: a trigger button is still pressed
+/// then, 1px lower. The root panel waits for bounds measured while the menu is open.
 pub(super) fn sync_open(state: &Entity<MenuState>, open: bool, window: &mut Window, cx: &mut App) {
     if state.read(cx).was_open == open {
         return;
@@ -182,6 +184,7 @@ pub(super) fn sync_open(state: &Entity<MenuState>, open: bool, window: &mut Wind
             state.pointer = None;
         }
         state.highlight = Highlight::default();
+        state.trigger_bounds.set(None);
         state.sub_bounds.borrow_mut().clear();
     });
 }

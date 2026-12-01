@@ -388,3 +388,43 @@ fn shortcut_keeps_the_gap_after_an_icon(cx: &mut TestAppContext) {
     let icon = bounds(cx, "icon");
     assert_eq!(bounds(cx, "text").origin.x, icon.right() + px(6.));
 }
+
+/// A window with a closed menu whose trigger is a bare button, opened by clicking it.
+fn button_menu_window(cx: &mut TestAppContext) -> &mut VisualTestContext {
+    let open = Rc::new(Cell::new(false));
+    let cx = open_window(cx, move |_, _| {
+        let flag = open.clone();
+        div()
+            .p_4()
+            .child(
+                DropdownMenu::new()
+                    .open(open.get())
+                    .on_open_change(move |open, _, _| flag.set(open))
+                    .trigger(Button::new().child(probe("trigger", 20.).w(px(40.))))
+                    .child(
+                        DropdownMenuContent::new()
+                            .child(DropdownMenuItem::new().child(probe("a", 20.)))
+                            .child(DropdownMenuItem::new().child(probe("b", 20.))),
+                    ),
+            )
+            .into_any_element()
+    });
+    rerender(cx);
+    cx
+}
+
+#[gpui::test]
+fn panel_opens_where_it_stays_when_an_item_is_hovered(cx: &mut TestAppContext) {
+    let cx = button_menu_window(cx);
+    click(cx, "trigger");
+    let mut drawn = vec![cx.debug_bounds("a")];
+    rerender(cx);
+    drawn.push(cx.debug_bounds("a"));
+    let item = bounds(cx, "b");
+    cx.simulate_mouse_move(item.center(), None, Modifiers::none());
+    let hovered = bounds(cx, "a");
+    assert!(
+        drawn.iter().flatten().all(|drawn| *drawn == hovered),
+        "drawn at {drawn:?}, then at {hovered:?} on hover"
+    );
+}
