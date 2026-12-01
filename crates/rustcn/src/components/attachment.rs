@@ -1,11 +1,11 @@
 //! shadcn `<Attachment>`.
 
-use std::panic::Location;
+use std::{cell::RefCell, panic::Location, rc::Rc, time::Instant};
 
 use gpui::{
     AbsoluteLength, AnyElement, App, ClickEvent, DefiniteLength, Div, ElementId, FontWeight, Hsla,
-    ImageSource, Length, ObjectFit, Pixels, Stateful, StyleRefinement, Window, div, img,
-    prelude::*, px,
+    ImageSource, Length, ObjectFit, Pixels, ScrollDelta, ScrollHandle, Stateful, StyleRefinement,
+    Window, div, img, point, prelude::*, px,
 };
 
 use crate::{
@@ -16,8 +16,10 @@ use crate::{
 };
 
 mod line;
+mod scroll_latch;
 
 use line::one_line;
+use scroll_latch::{Axis, ScrollLatch};
 
 /// Upload state of an [`Attachment`].
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -319,7 +321,8 @@ impl AttachmentGroup {
 }
 
 impl RenderOnce for AttachmentGroup {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let scroll_key = ElementId::NamedChild(Box::new(self.id.clone()), "scroll".into());
         let mut root = div()
             .id(self.id)
             .flex()
@@ -328,9 +331,46 @@ impl RenderOnce for AttachmentGroup {
             .gap_3()
             .py_1()
             .overflow_x_scroll();
+        root = lock_scroll_axis(root, scroll_key, window, cx);
         root.style().refine(&self.style);
         root.children(self.children)
     }
+}
+
+/// Locks each scroll gesture over the group to one axis, like a browser does: a horizontal
+/// swipe scrolls only the group and leaves the page still, a vertical swipe scrolls only the
+/// page and leaves the group still. GPUI runs the group's own scrolling before this listener.
+fn lock_scroll_axis(
+    root: Stateful<Div>,
+    key: ElementId,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let (handle, latch) = window
+        .use_keyed_state(key, cx, |_, _| {
+            (
+                ScrollHandle::new(),
+                Rc::new(RefCell::new(ScrollLatch::default())),
+            )
+        })
+        .read(cx)
+        .clone();
+    let mut root = root.track_scroll(&handle);
+    root.style().restrict_scroll_to_axis = Some(true);
+    root.on_scroll_wheel(move |event, window, cx| {
+        let delta = event.delta.pixel_delta(window.line_height());
+        let precise = matches!(event.delta, ScrollDelta::Pixels(_));
+        let axis = latch
+            .borrow_mut()
+            .axis(event.touch_phase, delta, precise, Instant::now());
+        match axis {
+            Axis::Horizontal => cx.stop_propagation(),
+            Axis::Vertical => {
+                let offset = handle.offset();
+                handle.set_offset(point(offset.x - delta.x, offset.y));
+            }
+        }
+    })
 }
 
 /// Colors of an attachment state.

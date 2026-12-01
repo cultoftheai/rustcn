@@ -3,8 +3,8 @@
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
-    Bounds, Modifiers, Pixels, StyledText, TestAppContext, TextLayout, VisualTestContext, div,
-    point, prelude::*, px, size,
+    Bounds, Modifiers, Pixels, ScrollDelta, ScrollHandle, ScrollWheelEvent, StyledText,
+    TestAppContext, TextLayout, TouchPhase, VisualTestContext, div, point, prelude::*, px, size,
 };
 use rustcn::{
     Attachment, AttachmentAction, AttachmentGroup, AttachmentMedia, AttachmentOrientation,
@@ -173,6 +173,62 @@ fn group_places_children_in_one_row_12px_apart(cx: &mut TestAppContext) {
     assert_eq!(b.left() - a.left(), px(112.));
     assert_eq!(b.top(), a.top());
     assert_eq!(a.top() - group.top(), px(4.));
+}
+
+#[gpui::test]
+fn scroll_gesture_over_group_moves_only_its_axis(cx: &mut TestAppContext) {
+    let page = ScrollHandle::new();
+    let tracked = page.clone();
+    let cx = open_window(cx, move |_, _| {
+        div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&tracked)
+            .child(
+                AttachmentGroup::new()
+                    .w(px(150.))
+                    .child(
+                        div()
+                            .debug_selector(|| "a".into())
+                            .flex_none()
+                            .w(px(100.))
+                            .h(px(40.)),
+                    )
+                    .child(div().flex_none().w(px(100.)).h(px(40.))),
+            )
+            .child(div().h(px(2000.)))
+            .into_any_element()
+    });
+    let start = cx.debug_bounds("a").expect("a was not rendered");
+    cx.simulate_mouse_move(start.center(), None, Modifiers::none());
+
+    swipe(cx, start.center(), &[(0., 0.), (-10., -2.), (-2., -6.)]);
+    let swiped = cx.debug_bounds("a").expect("a was not rendered");
+    assert_eq!(swiped.left() - start.left(), px(-12.));
+    assert_eq!(page.offset().y, px(0.));
+
+    swipe(cx, start.center(), &[(0., 0.), (1., -10.), (-3., -10.)]);
+    let scrolled = cx.debug_bounds("a").expect("a was not rendered");
+    assert_eq!(scrolled.left(), swiped.left());
+    assert_eq!(page.offset().y, px(-20.));
+}
+
+/// Sends one trackpad gesture: the first delta starts it, the others move it.
+fn swipe(cx: &mut VisualTestContext, position: gpui::Point<Pixels>, deltas: &[(f32, f32)]) {
+    for (ix, (x, y)) in deltas.iter().enumerate() {
+        cx.simulate_event(ScrollWheelEvent {
+            position,
+            delta: ScrollDelta::Pixels(point(px(*x), px(*y))),
+            touch_phase: if ix == 0 {
+                TouchPhase::Started
+            } else {
+                TouchPhase::Moved
+            },
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
 }
 
 /// Renders `attachment` with `title` in a 384px wide column and returns the title as laid out.
