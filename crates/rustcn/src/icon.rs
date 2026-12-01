@@ -78,6 +78,7 @@ icons! {
     MessageSquare => "message-square",
     Monitor => "monitor",
     Moon => "moon",
+    OctagonX => "octagon-x",
     Palette => "palette",
     PanelsTopLeft => "panels-top-left",
     Pencil => "pencil",

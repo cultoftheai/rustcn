@@ -21,5 +21,6 @@ mod navigation_menu;
 mod resizable;
 mod separator;
 mod spinner;
+mod toast;
 mod toggle;
 mod typography;

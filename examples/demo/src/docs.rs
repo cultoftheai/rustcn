@@ -121,6 +121,7 @@ impl Render for Docs {
                         {self.render_toc(cx)}
                     }
                 </div>
+                <Toaster />
             </div>
         }
     }

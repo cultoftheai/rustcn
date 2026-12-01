@@ -50,6 +50,7 @@ pub struct Theme {
     pub radius_md: Pixels,
     pub radius_lg: Pixels,
     pub radius_xl: Pixels,
+    pub radius_2xl: Pixels,
     pub text_xs: Pixels,
     pub text_sm: Pixels,
     pub text_base: Pixels,
@@ -95,6 +96,7 @@ impl Theme {
             radius_md: px(8.),
             radius_lg: px(10.),
             radius_xl: px(14.),
+            radius_2xl: px(18.),
             text_xs: px(12.),
             text_sm: px(14.),
             text_base: px(16.),
@@ -191,6 +193,7 @@ mod tests {
         assert_ne!(light.primary, dark.primary);
         assert_eq!(light.radius_md, dark.radius_md);
         assert_eq!(light.text_4xl, dark.text_4xl);
+        assert_eq!(light.radius_2xl, dark.radius_2xl);
     }
 
     #[test]
@@ -205,9 +208,10 @@ mod tests {
                 theme.radius_sm,
                 theme.radius_md,
                 theme.radius_lg,
-                theme.radius_xl
+                theme.radius_xl,
+                theme.radius_2xl
             ),
-            (px(6.), px(8.), px(10.), px(14.))
+            (px(6.), px(8.), px(10.), px(14.), px(18.))
         );
         assert_eq!(
             (theme.text_2xl, theme.text_3xl, theme.text_4xl),

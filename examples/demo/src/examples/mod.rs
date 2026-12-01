@@ -105,6 +105,9 @@ mod spinner_custom;
 mod spinner_demo;
 mod spinner_empty;
 mod spinner_size;
+mod toast_demo;
+mod toast_promise;
+mod toast_types;
 mod toggle_demo;
 mod toggle_disabled;
 mod toggle_outline;
@@ -266,6 +269,9 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_demo, cx),
         element_example!(spinner_empty, cx),
         element_example!(spinner_size),
+        element_example!(toast_demo),
+        element_example!(toast_promise),
+        element_example!(toast_types),
         view_example!(toggle_demo, ToggleDemo),
         element_example!(toggle_disabled),
         view_example!(toggle_outline, ToggleOutline),

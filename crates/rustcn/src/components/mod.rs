@@ -18,5 +18,6 @@ pub(crate) mod navigation_menu;
 pub(crate) mod resizable;
 pub(crate) mod separator;
 pub(crate) mod spinner;
+pub(crate) mod toast;
 pub(crate) mod toggle;
 pub(crate) mod typography;
