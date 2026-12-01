@@ -13,7 +13,10 @@ macro_rules! images {
 
 /// The local copies of the images that the shadcn examples load from the web. Examples show
 /// them with `img("images/<file>")`.
-const IMAGES: [(&str, &[u8]); 17] = images![
+const IMAGES: [(&str, &[u8]); 20] = images![
+    "images/avatar-02.png",
+    "images/avatar-03.png",
+    "images/avatar-10.png",
     "images/coffee-shop-conversations.png",
     "images/digital-rain.png",
     "images/evilrabbit.png",
