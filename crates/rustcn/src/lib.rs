@@ -47,6 +47,9 @@ pub use components::marker::{Marker, MarkerVariant};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
 };
+pub use components::navigation_menu::{
+    NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
+};
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
@@ -73,7 +76,8 @@ pub mod prelude {
         DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide,
         DropdownMenuSub, DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon,
         IconName, Marker, MarkerVariant, NativeSelect, NativeSelectChild, NativeSelectOptGroup,
-        NativeSelectOption, NativeSelectSize, Separator, SeparatorOrientation, Spinner, Theme,
+        NativeSelectOption, NativeSelectSize, NavigationMenu, NavigationMenuAlign,
+        NavigationMenuItem, NavigationMenuLink, Separator, SeparatorOrientation, Spinner, Theme,
         ThemeMode, Toggle, ToggleSize, ToggleVariant, cover_image,
     };
 }

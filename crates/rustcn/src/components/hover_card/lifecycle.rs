@@ -218,7 +218,7 @@ pub(super) fn fade<E: IntoElement + Styled + 'static>(
 
 /// Whether the measured trigger moved or changed size by a pixel or more. Smaller differences
 /// come from pixel snapping, and following them would redraw forever.
-pub(super) fn bounds_changed(stored: Option<Bounds<Pixels>>, measured: Bounds<Pixels>) -> bool {
+pub(crate) fn bounds_changed(stored: Option<Bounds<Pixels>>, measured: Bounds<Pixels>) -> bool {
     stored.is_none_or(|stored| {
         changed(stored.origin.x, measured.origin.x)
             || changed(stored.origin.y, measured.origin.y)
@@ -227,7 +227,7 @@ pub(super) fn bounds_changed(stored: Option<Bounds<Pixels>>, measured: Bounds<Pi
 }
 
 /// Whether the measured card changed size by a pixel or more.
-pub(super) fn size_changed(stored: Option<Size<Pixels>>, measured: Size<Pixels>) -> bool {
+pub(crate) fn size_changed(stored: Option<Size<Pixels>>, measured: Size<Pixels>) -> bool {
     stored.is_none_or(|stored| {
         changed(stored.width, measured.width) || changed(stored.height, measured.height)
     })

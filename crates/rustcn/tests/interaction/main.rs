@@ -17,6 +17,7 @@ mod hover_card;
 mod icon;
 mod marker;
 mod native_select;
+mod navigation_menu;
 mod separator;
 mod spinner;
 mod toggle;

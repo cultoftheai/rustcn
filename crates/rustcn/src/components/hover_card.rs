@@ -13,7 +13,8 @@ use crate::theme::{ActiveTheme, Theme};
 mod lifecycle;
 mod placement;
 
-use lifecycle::{Delays, HoverState, Part, bounds_changed, fade, set_hovered, size_changed};
+use lifecycle::{Delays, HoverState, Part, fade, set_hovered};
+pub(crate) use lifecycle::{bounds_changed, size_changed};
 use placement::{Placement, origin};
 
 /// Side of the trigger the card opens on.

@@ -46,6 +46,7 @@ icons! {
     ChevronUp => "chevron-up",
     CircleAlert => "circle-alert",
     CircleCheck => "circle-check",
+    CircleDashed => "circle-dashed",
     CircleFadingArrowUp => "circle-fading-arrow-up",
     CircleFadingPlus => "circle-fading-plus",
     CircleQuestionMark => "circle-question-mark",

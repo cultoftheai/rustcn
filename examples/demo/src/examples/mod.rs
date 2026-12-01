@@ -91,6 +91,7 @@ mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
 mod native_select_invalid;
+mod navigation_menu_demo;
 mod separator_demo;
 mod separator_list;
 mod separator_menu;
@@ -234,6 +235,7 @@ pub fn all() -> Vec<Example> {
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),
         view_example!(native_select_invalid, NativeSelectInvalid),
+        element_example!(navigation_menu_demo, cx),
         element_example!(separator_demo, cx),
         element_example!(separator_list, cx),
         element_example!(separator_menu, cx),
