@@ -171,8 +171,7 @@ impl AlertDialog {
         let layout = layout(size, viewport_width);
         let on_close = on_close.filter(|_| interactive);
         let mut panel = div()
-            .w_full()
-            .max_w(layout.max_width)
+            .w(layout.max_width.min(viewport_width))
             .flex()
             .flex_col()
             .gap_4()
@@ -410,14 +409,14 @@ fn header(
             .text_center()
             .gap_1p5()
             .children(media)
-            .child(text)
+            .child(text.w_full())
     } else {
         div()
             .flex()
             .items_start()
             .gap_4()
             .children(media)
-            .child(text)
+            .child(text.flex_1().min_w_0())
     })
 }
 

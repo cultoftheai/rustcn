@@ -8,7 +8,7 @@ use std::{
 
 use gpui::{
     Context, Entity, FocusHandle, Focusable, IntoElement, Modifiers, Render, SharedString,
-    TestAppContext, VisualTestContext, Window, canvas, div, prelude::*, px, size,
+    StyledText, TestAppContext, VisualTestContext, Window, canvas, div, prelude::*, px, size,
 };
 use rustcn::{
     Accordion, AccordionItem, Alert, AlertDialog, AlertDialogMedia, AlertDialogSize, Button,
@@ -680,4 +680,80 @@ fn closing_item_folds_then_disappears(cx: &mut TestAppContext) {
     cx.executor().advance_clock(Duration::from_millis(200));
     rerender(cx);
     assert_eq!(height.get(), full - px(70.));
+}
+
+const LONG_DESCRIPTION: &str =
+    "This action cannot be undone. This will permanently delete your account from our servers.";
+
+type LayoutSlot = Rc<RefCell<Option<gpui::TextLayout>>>;
+
+/// A new `StyledText` of the long description, whose layout `slot` keeps.
+fn long_text(slot: &LayoutSlot) -> StyledText {
+    let text = StyledText::new(LONG_DESCRIPTION);
+    slot.replace(Some(text.layout().clone()));
+    text
+}
+
+fn line_count(slot: &LayoutSlot) -> usize {
+    let layout = slot.borrow().clone().expect("text was rendered");
+    layout.wrapped_text().lines().count()
+}
+
+/// The lines the long description breaks into in a box of `width`.
+fn reference_lines(cx: &mut TestAppContext, width: gpui::Pixels) -> usize {
+    let slot = LayoutSlot::default();
+    let text = slot.clone();
+    open_window(cx, move |_, _| {
+        div()
+            .w(width)
+            .text_sm()
+            .child(long_text(&text))
+            .into_any_element()
+    });
+    line_count(&slot)
+}
+
+/// The lines and width of the description of an open dialog of `size`.
+fn description_lines(cx: &mut TestAppContext, size: AlertDialogSize) -> (usize, gpui::Pixels) {
+    let slot = LayoutSlot::default();
+    let text = slot.clone();
+    open_window(cx, move |_, _| {
+        AlertDialog::new()
+            .open(true)
+            .size(size)
+            .media(AlertDialogMedia::new())
+            .title("Title")
+            .description(long_text(&text))
+            .into_any_element()
+    });
+    let width = slot
+        .borrow()
+        .clone()
+        .expect("text was rendered")
+        .bounds()
+        .size
+        .width;
+    (line_count(&slot), width)
+}
+
+#[gpui::test]
+fn description_wraps_inside_a_default_dialog(cx: &mut TestAppContext) {
+    let (lines, width) = description_lines(cx, AlertDialogSize::Default);
+    let text_column = px(384.) - px(32.) - px(40.) - px(16.);
+    assert!(
+        width <= text_column,
+        "{width:?} is wider than {text_column:?}"
+    );
+    assert_eq!(lines, reference_lines(cx, width));
+}
+
+#[gpui::test]
+fn description_wraps_inside_a_small_dialog(cx: &mut TestAppContext) {
+    let (lines, width) = description_lines(cx, AlertDialogSize::Small);
+    let text_column = px(320.) - px(32.);
+    assert!(
+        width <= text_column,
+        "{width:?} is wider than {text_column:?}"
+    );
+    assert_eq!(lines, reference_lines(cx, width));
 }
