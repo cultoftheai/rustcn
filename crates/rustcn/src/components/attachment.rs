@@ -3,8 +3,9 @@
 use std::panic::Location;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, Hsla, ImageSource, ObjectFit, Pixels,
-    Stateful, StyleRefinement, Window, div, img, prelude::*, px,
+    AbsoluteLength, AnyElement, App, ClickEvent, DefiniteLength, Div, ElementId, FontWeight, Hsla,
+    ImageSource, Length, ObjectFit, Pixels, Stateful, StyleRefinement, Window, div, img,
+    prelude::*, px,
 };
 
 use crate::{
@@ -200,9 +201,13 @@ impl RenderOnce for Attachment {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme().clone();
         let colors = colors(self.state, &theme);
-        let metrics = metrics(self.size, &theme);
         let has_media = self.media.is_some();
         let has_content = self.title.is_some() || self.description.is_some();
+        let metrics = oriented_metrics(
+            metrics(self.size, &theme),
+            self.orientation,
+            card_width(&self.style, has_content),
+        );
         let framed = frame(self.id.clone(), &theme, &colors, &metrics);
         let oriented = oriented(framed, self.orientation, has_content);
         let padded = padded(oriented, padding(&metrics, has_media, has_content));
@@ -441,6 +446,31 @@ fn vertical_width(has_content: bool) -> Pixels {
     if has_content { px(120.) } else { px(96.) }
 }
 
+/// The width of a vertical card: the pixel width the user set, else the nova width.
+fn card_width(style: &StyleRefinement, has_content: bool) -> Pixels {
+    match style.size.width {
+        Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(width)))) => width,
+        _ => vertical_width(has_content),
+    }
+}
+
+/// The metrics of an orientation. The square media of a vertical card fills the card inside
+/// its padding and border. Its side is computed: a square sized by a percent width comes out
+/// 0px high when GPUI measures its parent, and the parent is then laid out too short.
+fn oriented_metrics(
+    metrics: AttachmentMetrics,
+    orientation: AttachmentOrientation,
+    card_width: Pixels,
+) -> AttachmentMetrics {
+    match orientation {
+        AttachmentOrientation::Horizontal => metrics,
+        AttachmentOrientation::Vertical => AttachmentMetrics {
+            media_side: card_width - (metrics.media_padding + px(1.)) * 2.,
+            ..metrics
+        },
+    }
+}
+
 /// What the parts of an attachment need to know about it.
 struct Look {
     state: AttachmentState,
@@ -507,7 +537,7 @@ fn interactive(
 
 /// The muted square that holds the icon or the image.
 fn media_element(media: AttachmentMedia, look: &Look) -> Div {
-    let mut square = div()
+    let square = div()
         .relative()
         .flex()
         .flex_none()
@@ -516,12 +546,8 @@ fn media_element(media: AttachmentMedia, look: &Look) -> Div {
         .overflow_hidden()
         .bg(look.colors.media_background)
         .text_color(look.colors.media_foreground)
-        .rounded(look.metrics.media_radius);
-    square = match look.orientation {
-        AttachmentOrientation::Horizontal => square.size(look.metrics.media_side),
-        AttachmentOrientation::Vertical => square.w_full(),
-    };
-    square.style().aspect_ratio = Some(1.);
+        .rounded(look.metrics.media_radius)
+        .size(look.metrics.media_side);
     match media {
         AttachmentMedia::Icon(icon) => {
             square.child(Icon::new(icon).size(icon_size(look.size, look.orientation)))
@@ -769,6 +795,21 @@ mod tests {
             );
             assert_eq!(padding(&metrics, false, false), (px(0.), px(0.)));
         }
+    }
+
+    #[test]
+    fn vertical_media_fills_the_card_inside_its_padding() {
+        let mut wide = StyleRefinement::default();
+        wide.size.width = Some(px(200.).into());
+        assert_eq!(card_width(&StyleRefinement::default(), true), px(120.));
+        assert_eq!(card_width(&StyleRefinement::default(), false), px(96.));
+        assert_eq!(card_width(&wide, true), px(200.));
+        let base = metrics(AttachmentSize::Default, &Theme::light());
+        let vertical = oriented_metrics(base, AttachmentOrientation::Vertical, px(120.));
+        assert_eq!(vertical.media_side, px(102.));
+        let base = metrics(AttachmentSize::Default, &Theme::light());
+        let horizontal = oriented_metrics(base, AttachmentOrientation::Horizontal, px(120.));
+        assert_eq!(horizontal.media_side, px(40.));
     }
 
     #[test]

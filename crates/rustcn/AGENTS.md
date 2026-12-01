@@ -161,6 +161,10 @@ with `Application::new().with_assets(rustcn::Assets)`.
     not depend on its text.
   - Content whose height animates keeps an explicit height once it is open: its measured
     height, updated when it changes by 1px or more. See `src/components/accordion.rs`.
+- A box sized only by a percent width and `aspect_ratio` (`w_full()` and
+  `style().aspect_ratio = Some(1.)`) is measured 0px high when GPUI sizes its parent. The
+  parent comes out too short and the box is painted past it. Give such a box a pixel size,
+  computed from the parent width. See `oriented_metrics` in `src/components/attachment.rs`.
 - GPUI test windows do not reproduce every text measuring problem. For a layout with wrapped
   text, also check the demo page in the real app. A test can count the lines of a
   `StyledText` with `text.layout().wrapped_text()` and compare them with the same text in
