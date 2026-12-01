@@ -21,6 +21,7 @@ pub(crate) mod resizable;
 pub(crate) mod scroll_area;
 pub(crate) mod separator;
 pub(crate) mod spinner;
+pub(crate) mod table;
 pub(crate) mod toast;
 pub(crate) mod toggle;
 pub(crate) mod typography;

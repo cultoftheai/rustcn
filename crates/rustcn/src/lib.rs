@@ -66,6 +66,9 @@ pub use components::resizable::{
 pub use components::scroll_area::ScrollArea;
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::spinner::Spinner;
+pub use components::table::{
+    Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
+};
 pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
 pub use components::typography::{Typography, TypographyVariant};
@@ -100,9 +103,9 @@ pub mod prelude {
         NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
         NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
-        ScrollArea, Separator, SeparatorOrientation, Spinner, Theme, ThemeMode, Toast, ToastId,
-        ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant, Typography, TypographyVariant,
-        cover_image,
+        ScrollArea, Separator, SeparatorOrientation, Spinner, Table, TableBody, TableCell,
+        TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
+        Toaster, Toggle, ToggleSize, ToggleVariant, Typography, TypographyVariant, cover_image,
     };
 }
 

@@ -24,6 +24,7 @@ mod resizable;
 mod scroll_area;
 mod separator;
 mod spinner;
+mod table;
 mod toast;
 mod toggle;
 mod typography;

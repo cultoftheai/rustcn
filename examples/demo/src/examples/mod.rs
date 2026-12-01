@@ -122,6 +122,9 @@ mod spinner_custom;
 mod spinner_demo;
 mod spinner_empty;
 mod spinner_size;
+mod table_actions;
+mod table_demo;
+mod table_footer;
 mod toast_demo;
 mod toast_promise;
 mod toast_types;
@@ -303,6 +306,9 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_demo, cx),
         element_example!(spinner_empty, cx),
         element_example!(spinner_size),
+        view_example!(table_actions, TableActions),
+        element_example!(table_demo),
+        element_example!(table_footer),
         element_example!(toast_demo),
         element_example!(toast_promise),
         element_example!(toast_types),
