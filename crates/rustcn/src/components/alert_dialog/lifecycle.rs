@@ -1,5 +1,5 @@
-//! The open and close lifecycle of an [`AlertDialog`](super::AlertDialog): focus, and the
-//! fade in and out.
+//! The open and close lifecycle of a modal dialog ([`AlertDialog`](super::AlertDialog) and
+//! [`Dialog`](crate::Dialog)): focus, and the fade in and out.
 
 use std::time::Duration;
 
@@ -11,9 +11,9 @@ use gpui::{
 /// How long the dialog fades in and out.
 const FADE: Duration = Duration::from_millis(100);
 
-/// Visibility of an [`AlertDialog`](super::AlertDialog): the fade-out keeps the dialog for 100ms after it closes.
+/// Visibility of a dialog: the fade-out keeps the dialog for 100ms after it closes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Phase {
+pub(crate) enum Phase {
     Closed,
     Open,
     Closing,
@@ -29,15 +29,15 @@ fn next_phase(phase: Phase, open: bool) -> Phase {
 }
 
 /// State kept while the dialog is in the element tree.
-pub(super) struct DialogState {
-    pub(super) handle: FocusHandle,
+pub(crate) struct DialogState {
+    pub(crate) handle: FocusHandle,
     restore: Option<FocusHandle>,
     phase: Phase,
     closing: Option<Task<()>>,
 }
 
 impl DialogState {
-    pub(super) fn new(cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(cx: &mut Context<Self>) -> Self {
         Self {
             handle: cx.focus_handle(),
             restore: None,
@@ -47,7 +47,7 @@ impl DialogState {
     }
 }
 
-pub(super) fn sync_phase(
+pub(crate) fn sync_phase(
     state: &Entity<DialogState>,
     open: bool,
     window: &mut Window,
@@ -103,7 +103,7 @@ fn close(state: &Entity<DialogState>, window: &mut Window, cx: &mut App) {
     });
 }
 
-pub(super) fn fade(id: &ElementId, backdrop: Div, phase: Phase) -> AnyElement {
+pub(crate) fn fade(id: &ElementId, backdrop: Div, phase: Phase) -> AnyElement {
     match phase {
         Phase::Closing => backdrop
             .with_animation(

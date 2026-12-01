@@ -49,6 +49,7 @@ pub use components::context_menu::{
     ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide,
     ContextMenuSub, ContextMenuSubTrigger,
 };
+pub use components::dialog::{Dialog, DialogFooter};
 pub use components::dropdown_menu::{
     DropdownMenu, DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent,
     DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant,
@@ -112,15 +113,15 @@ pub mod prelude {
         ContextMenuAlign, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry,
         ContextMenuGroup, ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel,
         ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide,
-        ContextMenuSub, ContextMenuSubTrigger, DropdownMenu, DropdownMenuAlign,
-        DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
-        DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
-        DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
-        DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Input,
-        InputEvent, InputState, InputType, Item, ItemActions, ItemChild, ItemContent,
-        ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild, ItemHeader,
-        ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant, Label,
-        Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent,
+        ContextMenuSub, ContextMenuSubTrigger, Dialog, DialogFooter, DropdownMenu,
+        DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry,
+        DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel,
+        DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide,
+        DropdownMenuSub, DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon,
+        IconName, Input, InputEvent, InputState, InputType, Item, ItemActions, ItemChild,
+        ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild,
+        ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant,
+        Label, Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent,
         MenubarEntry, MenubarGroup, MenubarItem, MenubarItemVariant, MenubarLabel, MenubarMenu,
         MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide, MenubarSub,
         MenubarSubTrigger, Message, MessageAlign, MessageGroup, NativeSelect, NativeSelectChild,
@@ -136,11 +137,12 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`ContextMenu`], [`DropdownMenu`], [`Input`], [`Menubar`] and [`NativeSelect`].
+/// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`] and [`NativeSelect`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
+    components::dialog::bind_keys(cx);
     components::dropdown_menu::bind_keys(cx);
     components::input::bind_keys(cx);
     components::native_select::bind_keys(cx);

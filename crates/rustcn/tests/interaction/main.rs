@@ -15,6 +15,7 @@ mod button;
 mod card;
 mod code_block;
 mod context_menu;
+mod dialog;
 mod dropdown_menu;
 mod hover_card;
 mod icon;

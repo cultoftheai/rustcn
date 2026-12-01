@@ -71,20 +71,9 @@ Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollab
 
 ## Trigger
 
-Set `on_click` to make the whole card open a link or dialog. The actions stay clickable: a click on an action does not reach `on_click`.
+Set `on_click` to make the whole card open a dialog. The actions stay clickable: a click on an action does not reach `on_click`.
 
-```rust
-markup! {
-    <Attachment
-        media={AttachmentMedia::Icon(IconName::FileText)}
-        title="research-summary.pdf"
-        description="Open preview"
-        on_click={move |_, _, cx| cx.open_url("https://example.com/research-summary.pdf")}
-    >
-        <AttachmentAction icon={IconName::X} />
-    </Attachment>
-}
-```
+<ComponentPreview name="attachment_trigger" />
 
 ## API Reference
 

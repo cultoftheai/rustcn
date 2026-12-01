@@ -69,6 +69,7 @@ icons! {
     File => "file",
     FileCode => "file-code",
     FileExclamationPoint => "file-exclamation-point",
+    FileSearch => "file-search",
     FileText => "file-text",
     Folder => "folder",
     FolderOpen => "folder-open",

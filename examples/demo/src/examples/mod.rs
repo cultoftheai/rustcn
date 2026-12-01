@@ -27,6 +27,7 @@ mod attachment_group;
 mod attachment_image;
 mod attachment_sizes;
 mod attachment_states;
+mod attachment_trigger;
 mod avatar_badge;
 mod avatar_badge_icon;
 mod avatar_basic;
@@ -94,6 +95,11 @@ mod context_menu_radio;
 mod context_menu_shortcuts;
 mod context_menu_sides;
 mod context_menu_submenu;
+mod dialog_close_button;
+mod dialog_demo;
+mod dialog_no_close_button;
+mod dialog_scrollable_content;
+mod dialog_sticky_footer;
 mod dropdown_menu_avatar;
 mod dropdown_menu_basic;
 mod dropdown_menu_checkboxes;
@@ -259,6 +265,7 @@ pub fn all() -> Vec<Example> {
         element_example!(attachment_image),
         element_example!(attachment_sizes),
         element_example!(attachment_states),
+        view_example!(attachment_trigger, AttachmentTrigger),
         element_example!(avatar_badge, cx),
         element_example!(avatar_badge_icon),
         element_example!(avatar_basic),
@@ -326,6 +333,11 @@ pub fn all() -> Vec<Example> {
         view_example!(context_menu_shortcuts, ContextMenuShortcuts),
         view_example!(context_menu_sides, ContextMenuSides),
         view_example!(context_menu_submenu, ContextMenuSubmenu),
+        view_example!(dialog_close_button, DialogCloseButton),
+        view_example!(dialog_demo, DialogDemo),
+        view_example!(dialog_no_close_button, DialogNoCloseButton),
+        view_example!(dialog_scrollable_content, DialogScrollableContent),
+        view_example!(dialog_sticky_footer, DialogStickyFooter),
         view_example!(dropdown_menu_avatar, DropdownMenuAvatar),
         view_example!(dropdown_menu_basic, DropdownMenuBasic),
         view_example!(dropdown_menu_checkboxes, DropdownMenuCheckboxes),

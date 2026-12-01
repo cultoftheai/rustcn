@@ -10,7 +10,7 @@ use gpui::{
 use crate::components::button::{Button, ButtonVariant};
 use crate::theme::{ActiveTheme, Theme};
 
-mod lifecycle;
+pub(crate) mod lifecycle;
 
 use lifecycle::{DialogState, Phase, fade, sync_phase};
 
@@ -211,7 +211,7 @@ fn backdrop(viewport: Size<Pixels>, interactive: bool) -> Div {
     }
 }
 
-fn ring(theme: &Theme) -> Vec<BoxShadow> {
+pub(crate) fn ring(theme: &Theme) -> Vec<BoxShadow> {
     vec![BoxShadow {
         color: theme.foreground.opacity(0.1),
         offset: point(px(0.), px(0.)),
