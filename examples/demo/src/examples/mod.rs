@@ -18,6 +18,10 @@ mod alert_dialog_destructive;
 mod alert_dialog_media;
 mod alert_dialog_small;
 mod alert_dialog_small_media;
+mod breadcrumb_basic;
+mod breadcrumb_demo;
+mod breadcrumb_ellipsis;
+mod breadcrumb_separator;
 mod button_default;
 mod button_demo;
 mod button_destructive;
@@ -84,6 +88,10 @@ pub fn all() -> Vec<Example> {
         view_example!(alert_dialog_media, AlertDialogWithMedia),
         view_example!(alert_dialog_small, AlertDialogSmall),
         view_example!(alert_dialog_small_media, AlertDialogSmallWithMedia),
+        element_example!(breadcrumb_basic),
+        element_example!(breadcrumb_demo),
+        element_example!(breadcrumb_ellipsis),
+        element_example!(breadcrumb_separator),
         element_example!(button_default),
         element_example!(button_demo),
         element_example!(button_destructive),
