@@ -7,6 +7,7 @@ use gpui::{AnyElement, AnyView, App, SharedString, Window};
 pub enum Group {
     Sections,
     Components,
+    AiElements,
 }
 
 /// One documentation page.

@@ -12,9 +12,10 @@ use crate::model::Group;
 const SIDEBAR_WIDTH: f32 = 288.;
 const ITEM_GROUP: &str = "sidebar-item";
 
-const GROUPS: [(Group, &str); 2] = [
+const GROUPS: [(Group, &str); 3] = [
     (Group::Sections, "Sections"),
     (Group::Components, "Components"),
+    (Group::AiElements, "AI Elements"),
 ];
 
 impl Docs {

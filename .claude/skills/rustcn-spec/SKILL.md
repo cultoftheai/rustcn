@@ -1,6 +1,6 @@
 ---
 name: rustcn-spec
-description: Write the porting spec of one shadcn/ui component into a GitHub issue. The spec lists every part, variant, size, state, behavior and example of the component, and maps each one to a rustcn API, a demo example and a test. Use when the user gives an issue number and a shadcn docs link, or asks to spec, describe or write the issue for a rustcn component.
+description: Write the porting spec of one shadcn/ui component or AI element into a GitHub issue. The spec lists every part, variant, size, state, behavior and example of the component, and maps each one to a rustcn API, a demo example and a test. Use when the user gives an issue number and a shadcn docs link, or asks to spec, describe or write the issue for a rustcn component.
 argument-hint: <issue-number> [shadcn-url]
 ---
 
@@ -20,11 +20,15 @@ Arguments: `$ARGUMENTS`
    Then read its deferred notes, left by the specs of components that were ported earlier:
    `gh issue view <number> --json comments --jq '.comments[] | select(.body | startswith("<!-- rustcn-deferred")) | .body'`.
    Each row is an item of another component that waits for this component.
-3. The URL is the `https://ui.shadcn.com/docs/components/...` link in the arguments. If there
-   is none, take the component name from the issue title ("Port Button Group component"
-   becomes `button-group`) and use `https://ui.shadcn.com/docs/components/base/<component>`.
-4. If the issue title says "AI element", stop. Tell the user that this skill covers
-   shadcn/ui components only.
+3. The URL is the `https://ui.shadcn.com/docs/components/...` or
+   `https://ui.shadcn.com/docs/ai-elements/...` link in the arguments. If there is none, take
+   the name from the issue title ("Port Button Group component" becomes `button-group`) and
+   use `https://ui.shadcn.com/docs/components/base/<component>`. When the title ends in
+   "AI element", use `https://ui.shadcn.com/docs/ai-elements/base/<element>`.
+4. If the issue title ends in "AI element", also follow the section "AI elements" at the
+   end of this file. In every path of this skill, `<component>` is then `ai-<element>`
+   (`target/rustcn-spec/ai-plan/`), so that an AI element and a component with the same
+   name (Message) do not share files.
 5. If the issue body is not empty, show it to the user and ask whether to replace it. Stop
    if they say no.
 
@@ -180,3 +184,31 @@ spec of the other component reads it (step 1).
 
 Tell the user the issue URL, the number of cases, the out-of-scope items and the notes you
 left.
+
+## AI elements
+
+An AI element (`https://ui.shadcn.com/docs/ai-elements/base/<element>`) is not a new
+component. Its page shows how to build one part of an AI chat from components that exist
+already: "Plan is built with `Trace` with a `TraceCollapsible` for the plan." shadcn has no
+`plan.tsx`, and rustcn gets no `Plan` type either. `fetch-shadcn.sh` downloads `page.mdx`
+and the examples, and no `component.tsx` or `styles.css`.
+
+Write the spec with the same steps and template, with these differences:
+
+- Step 3: read the rustcn files of the components the page is built with (the
+  "built with" sentence and the `ComponentSource` of `page.mdx`), and their demo pages.
+- Step 4: there are no parts, variants or styles of its own. Extract the compositions the
+  page shows (each example, and each state such as running, done or failed), the
+  components and builder methods they use, and the classes of the examples.
+- Step 5: a case is one composition, mapped to the rustcn components and their builder
+  methods. A case adds an API only when an example needs something those components do
+  not have; it then changes that component, with a test of that component, like any
+  other case. A case that only composes components is tested by the demo tests: the page
+  renders and shows each example once. Name that test "demo tests" in the case.
+- Out of scope, with the reason "AI SDK only": the sections `## AI SDK`, `## AI SDK Helper`
+  and `## Migrating from AI SDK Elements`, and code that streams or reads AI SDK messages.
+- Demo page: `examples/demo/docs/ai-<element>.md` with `group: ai-elements` in its
+  frontmatter. Example files keep the shadcn names (`plan-demo` becomes `plan_demo.rs`).
+  An `## API Reference` that only points to another component ("See Trace") becomes one
+  sentence that names that component; links are not supported.
+- Usage: the `use` line imports the components the element is built with.

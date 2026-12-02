@@ -2,7 +2,7 @@
 // Screenshots one shadcn/ui Base UI docs page with headless Google Chrome: one PNG per "## "
 // section, from the page title down, in the light or dark theme. Each PNG shows the content
 // column only, at 2x.
-// Usage: node screenshot-shadcn.mjs <component> <light|dark> <out-dir>
+// Usage: node screenshot-shadcn.mjs <component | ai-<element>> <light|dark> <out-dir>
 // Output: <out-dir>/<component>-<mode>-<nn>-<section-id>.png, then the list of the files.
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -15,7 +15,9 @@ if (!component || !["light", "dark"].includes(mode) || !outDir) {
   process.exit(1);
 }
 const chromePath = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const url = `https://ui.shadcn.com/docs/components/base/${component}`;
+const url = component.startsWith("ai-")
+  ? `https://ui.shadcn.com/docs/ai-elements/base/${component.slice(3)}`
+  : `https://ui.shadcn.com/docs/components/base/${component}`;
 const maxSectionHeight = 2400;
 
 const chrome = spawn(chromePath, [

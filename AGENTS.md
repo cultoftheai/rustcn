@@ -23,7 +23,8 @@ component.
 
 Follow the **Base UI** version of the shadcn docs only
 (`https://ui.shadcn.com/docs/components/base/<component>`). Ignore the Radix UI and React Aria
-versions.
+versions. AI elements (`https://ui.shadcn.com/docs/ai-elements/base/<element>`) are pages built
+with existing components; their page is `docs/ai-<element>.md`.
 
 ### Files
 
@@ -83,7 +84,8 @@ versions.
    ```
 
    The keys are `title`, `description` and `group`. `group` is `components` by
-   default; only the Introduction and Components pages use `sections`. Delete the other
+   default; only the Introduction and Components pages use `sections`, and the AI element
+   pages use `ai-elements`. Delete the other
    shadcn keys (`base`, `component`, `links`, `featured`): unknown keys are errors.
 
    The body supports this markdown:

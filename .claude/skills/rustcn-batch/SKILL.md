@@ -29,13 +29,16 @@ Files of this skill:
 2. Read each issue: `gh issue view <n> --json title,body,state`.
 3. Find the component of each issue: the `https://ui.shadcn.com/docs/components/base/<slug>`
    link in the body, else the title ("Port Button Group component" is `button-group`).
-   The module name is the slug with `_` (`button_group`).
+   The module name is the slug with `_` (`button_group`). An AI element (the title ends in
+   "AI element", or the link is `https://ui.shadcn.com/docs/ai-elements/base/<element>`)
+   has the slug `ai-<element>` (`ai-plan`), so it never shares a worktree, branch or page
+   with a component of the same name. Its URL is the `ai-elements` link.
 4. Sort the issues by the state of their body:
    - Only the link (or empty): it needs a spec. Running this skill approves replacing
      the body; do not ask again.
    - It has a `## Cases` section: the spec exists. Do not write it again.
    - Any other text: ask the user once, for all such issues, whether to replace it.
-   - The title says "AI element", or the issue is closed: leave it out and tell the user.
+   - The issue is closed: leave it out and tell the user.
    - The component is already exported in `crates/rustcn/src/lib.rs`: ask the user
      whether to port it again.
 
@@ -82,6 +85,7 @@ so they share the main working tree. The prompt is `prompts/spec.md` with:
 | Placeholder | Value |
 |---|---|
 | `{{issue}}`, `{{slug}}`, `{{module}}` | The issue number, the slug, the module name |
+| `{{url}}` | The shadcn page: `https://ui.shadcn.com/docs/components/base/<slug>` or, for an AI element, `https://ui.shadcn.com/docs/ai-elements/base/<element>` |
 | `{{repo}}` | The repository root |
 | `{{branch}}` | The batch branch |
 | `{{wave}}` | The wave of this component |

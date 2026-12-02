@@ -1,6 +1,6 @@
 ---
 name: rustcn-port
-description: Implement one shadcn/ui component in crates/rustcn and document it in the demo app, case by case, from the spec in its GitHub issue. Use when the user gives an issue number or a shadcn docs link and asks to port, implement or build a rustcn component.
+description: Implement one shadcn/ui component or AI element in crates/rustcn and document it in the demo app, case by case, from the spec in its GitHub issue. Use when the user gives an issue number or a shadcn docs link and asks to port, implement or build a rustcn component.
 argument-hint: <issue-number | shadcn-url>
 ---
 
@@ -18,10 +18,13 @@ Arguments: `$ARGUMENTS`
 2. If they only have a URL, find the issue: take the last part of the URL
    (`button-group`), and search
    `gh issue list --search "Port <Title Case Name> in:title" --json number,title`.
+   A `/docs/ai-elements/` URL is the issue whose title ends in "AI element".
 3. If the issue body has no `## Cases` section, run the `rustcn-spec` skill first with the
    issue number and the URL, then read the issue again.
 4. Download the shadcn sources. You need the example code later:
-   `.claude/skills/rustcn-spec/scripts/fetch-shadcn.sh <component>`.
+   `.claude/skills/rustcn-spec/scripts/fetch-shadcn.sh <component>`. For an AI element, pass
+   `ai-<element>`: its files are in `target/rustcn-spec/ai-<element>/`, and its demo page is
+   `examples/demo/docs/ai-<element>.md` (section "AI elements" of the `rustcn-spec` skill).
 
 ## 2. Read the rules
 
@@ -47,6 +50,8 @@ Stop and ask the user if:
 
 1. Write the types and the builder methods of the API section. Declare the module in
    `src/components/mod.rs`. Export the types in `src/lib.rs` and in its `prelude`.
+   An AI element has no module of its own: skip this step, and do only the cases that
+   change a component it is built with.
 2. For each case, in order:
    1. Write the code for the case.
    2. Write its test, with the name from the spec.

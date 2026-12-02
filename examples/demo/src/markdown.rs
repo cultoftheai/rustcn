@@ -65,8 +65,9 @@ fn parse_group(value: &str) -> Result<Group, String> {
     match value {
         "sections" => Ok(Group::Sections),
         "components" => Ok(Group::Components),
+        "ai-elements" => Ok(Group::AiElements),
         other => Err(format!(
-            "unknown group `{other}`, use `sections` or `components`"
+            "unknown group `{other}`, use `sections`, `components` or `ai-elements`"
         )),
     }
 }
@@ -267,6 +268,13 @@ use rustcn::Alert;
         let page = parse("---\ntitle: Components\ndescription: All.\ngroup: sections\n---\n\n<ComponentsList />\n").unwrap();
         assert_eq!(page.group, Group::Sections);
         assert_eq!(page.blocks, [Block::ComponentsList]);
+    }
+
+    #[test]
+    fn parses_the_ai_elements_group() {
+        let page =
+            parse("---\ntitle: Plan\ndescription: Steps.\ngroup: ai-elements\n---\n").unwrap();
+        assert_eq!(page.group, Group::AiElements);
     }
 
     #[test]
