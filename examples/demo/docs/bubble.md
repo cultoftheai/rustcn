@@ -109,6 +109,12 @@ Wrap a bubble in a `Tooltip` to reveal metadata on hover, such as when a message
 
 <ComponentPreview name="bubble_tooltip" />
 
+## Popover
+
+Pair a bubble with a `Popover` to surface more information on demand, such as the full error message for a failed action.
+
+<ComponentPreview name="bubble_popover" />
+
 ## API Reference
 
 Every part also takes the `Styled` attributes, for example `p_0`.

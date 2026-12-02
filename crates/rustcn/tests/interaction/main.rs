@@ -28,6 +28,7 @@ mod menubar;
 mod message;
 mod native_select;
 mod navigation_menu;
+mod popover;
 mod resizable;
 mod scroll_area;
 mod select;

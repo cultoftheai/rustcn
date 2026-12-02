@@ -25,6 +25,7 @@ pub(crate) mod menubar;
 pub(crate) mod message;
 pub(crate) mod native_select;
 pub(crate) mod navigation_menu;
+pub(crate) mod popover;
 pub(crate) mod resizable;
 pub(crate) mod scroll_area;
 pub(crate) mod select;

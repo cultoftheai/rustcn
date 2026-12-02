@@ -78,6 +78,10 @@ pub use components::native_select::{
 pub use components::navigation_menu::{
     NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
 };
+pub use components::popover::{
+    Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
+    PopoverTitle,
+};
 pub use components::resizable::{
     ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
 };
@@ -131,7 +135,8 @@ pub mod prelude {
         MenubarMenu, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide,
         MenubarSub, MenubarSubTrigger, Message, MessageAlign, MessageGroup, NativeSelect,
         NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
-        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink,
+        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Popover,
+        PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide, PopoverTitle,
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
         ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
         SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Spinner,
@@ -143,8 +148,8 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`] and
-/// [`Select`].
+/// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`],
+/// [`Popover`] and [`Select`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -153,5 +158,6 @@ pub fn init(cx: &mut App) {
     components::dropdown_menu::bind_keys(cx);
     components::input::bind_keys(cx);
     components::native_select::bind_keys(cx);
+    components::popover::bind_keys(cx);
     components::select::bind_keys(cx);
 }

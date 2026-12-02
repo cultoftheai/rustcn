@@ -50,6 +50,7 @@ mod bubble_alignment;
 mod bubble_demo;
 mod bubble_group_demo;
 mod bubble_link_button;
+mod bubble_popover;
 mod bubble_reactions;
 mod bubble_tooltip;
 mod bubble_variants;
@@ -163,6 +164,10 @@ mod native_select_disabled;
 mod native_select_groups;
 mod native_select_invalid;
 mod navigation_menu_demo;
+mod popover_alignments;
+mod popover_basic;
+mod popover_demo;
+mod popover_form;
 mod resizable_demo;
 mod resizable_handle;
 mod resizable_vertical;
@@ -299,6 +304,7 @@ pub fn all() -> Vec<Example> {
         element_example!(bubble_demo),
         element_example!(bubble_group_demo),
         element_example!(bubble_link_button),
+        view_example!(bubble_popover, BubblePopover),
         element_example!(bubble_reactions),
         element_example!(bubble_tooltip),
         element_example!(bubble_variants, cx),
@@ -412,6 +418,10 @@ pub fn all() -> Vec<Example> {
         view_example!(native_select_groups, NativeSelectGroups),
         view_example!(native_select_invalid, NativeSelectInvalid),
         element_example!(navigation_menu_demo, cx),
+        view_example!(popover_alignments, PopoverAlignments),
+        view_example!(popover_basic, PopoverBasic),
+        view_example!(popover_demo, PopoverDemo),
+        view_example!(popover_form, PopoverForm),
         element_example!(resizable_demo, cx),
         element_example!(resizable_handle, cx),
         element_example!(resizable_vertical, cx),

@@ -17,7 +17,7 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components in alphabetical order.
-const SOURCES: [(&str, &str); 37] = pages![
+const SOURCES: [(&str, &str); 38] = pages![
     "introduction",
     "components",
     "accordion",
@@ -45,6 +45,7 @@ const SOURCES: [(&str, &str); 37] = pages![
     "message",
     "native-select",
     "navigation-menu",
+    "popover",
     "resizable",
     "scroll-area",
     "select",
