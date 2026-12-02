@@ -282,6 +282,7 @@ mod message_avatar;
 mod message_demo;
 mod message_group;
 mod message_header_footer;
+mod message_pattern;
 mod message_scroller_anchoring;
 mod message_scroller_commands;
 mod message_scroller_demo;
@@ -751,6 +752,7 @@ pub fn all() -> Vec<Example> {
         element_example!(message_demo),
         element_example!(message_group),
         element_example!(message_header_footer),
+        view_example!(message_pattern, MessagePattern),
         view_example!(message_scroller_anchoring, MessageScrollerAnchoring),
         view_example!(message_scroller_commands, MessageScrollerCommands),
         view_example!(message_scroller_demo, MessageScrollerDemo),
