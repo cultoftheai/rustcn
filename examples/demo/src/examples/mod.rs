@@ -120,6 +120,11 @@ mod dropdown_menu_radio_group;
 mod dropdown_menu_radio_icons;
 mod dropdown_menu_shortcuts;
 mod dropdown_menu_submenu;
+mod empty_avatar;
+mod empty_avatar_group;
+mod empty_background;
+mod empty_demo;
+mod empty_outline;
 mod hover_card_demo;
 mod hover_card_sides;
 mod input_badge;
@@ -407,6 +412,11 @@ pub fn all() -> Vec<Example> {
         view_example!(dropdown_menu_radio_icons, DropdownMenuRadioIcons),
         view_example!(dropdown_menu_shortcuts, DropdownMenuShortcuts),
         view_example!(dropdown_menu_submenu, DropdownMenuSubmenu),
+        element_example!(empty_avatar),
+        element_example!(empty_avatar_group, cx),
+        element_example!(empty_background, cx),
+        element_example!(empty_demo, cx),
+        element_example!(empty_outline),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
         element_example!(input_badge, cx),
@@ -489,7 +499,7 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_button),
         element_example!(spinner_custom),
         element_example!(spinner_demo, cx),
-        element_example!(spinner_empty, cx),
+        element_example!(spinner_empty),
         element_example!(spinner_size),
         view_example!(table_actions, TableActions),
         element_example!(table_demo),

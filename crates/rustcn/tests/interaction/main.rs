@@ -18,6 +18,7 @@ mod collapsible;
 mod context_menu;
 mod dialog;
 mod dropdown_menu;
+mod empty;
 mod hover_card;
 mod icon;
 mod input;

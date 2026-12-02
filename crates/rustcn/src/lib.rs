@@ -57,6 +57,9 @@ pub use components::dropdown_menu::{
     DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator,
     DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger,
 };
+pub use components::empty::{
+    Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle,
+};
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
 pub use components::input::{Input, InputEvent, InputState, InputType};
 pub use components::item::{
@@ -135,8 +138,9 @@ pub mod prelude {
         DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
         DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
         DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
-        DropdownMenuSubTrigger, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Input,
-        InputEvent, InputState, InputType, Item, ItemActions, ItemChild, ItemContent,
+        DropdownMenuSubTrigger, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia,
+        EmptyMediaVariant, EmptyTitle, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName,
+        Input, InputEvent, InputState, InputType, Item, ItemActions, ItemChild, ItemContent,
         ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild, ItemHeader,
         ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant, Kbd,
         KbdGroup, Label, Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem,
