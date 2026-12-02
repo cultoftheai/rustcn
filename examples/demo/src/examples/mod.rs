@@ -327,6 +327,8 @@ mod questionnaire_resume;
 mod questionnaire_shortcuts;
 mod questionnaire_skip;
 mod questionnaire_validation;
+mod queue_demo;
+mod queue_descriptions;
 mod radio_group_choice_card;
 mod radio_group_demo;
 mod radio_group_description;
@@ -822,6 +824,8 @@ pub fn all() -> Vec<Example> {
         view_example!(questionnaire_shortcuts, QuestionnaireShortcutsExample),
         element_example!(questionnaire_skip),
         view_example!(questionnaire_validation, QuestionnaireValidation),
+        view_example!(queue_demo, QueueDemo),
+        view_example!(queue_descriptions, QueueDescriptions),
         view_example!(radio_group_choice_card, RadioGroupChoiceCard),
         view_example!(radio_group_demo, RadioGroupDemo),
         view_example!(radio_group_description, RadioGroupDescription),
