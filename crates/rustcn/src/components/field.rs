@@ -4,11 +4,12 @@ use std::panic::Location;
 
 use gpui::{
     AlignItems, AnyElement, App, ClickEvent, Component, Div, ElementId, FontWeight, Hsla, Pixels,
-    Stateful, StyleRefinement, Window, div, prelude::*, px, relative, transparent_black,
+    Refineable, Stateful, StyleRefinement, Window, div, prelude::*, px, relative,
+    transparent_black,
 };
 
 use crate::{
-    components::{label, radio_group::RadioGroup},
+    components::{checkbox::Checkbox, label, radio_group::RadioGroup, separator::Separator},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -91,6 +92,14 @@ pub struct FieldTitle {
     children: Vec<AnyElement>,
 }
 
+/// A 20px row with a line through its middle and optional centered muted text. It overlaps
+/// 8px into the gaps above and below it.
+#[derive(IntoElement, Default)]
+pub struct FieldSeparator {
+    style: StyleRefinement,
+    children: Vec<AnyElement>,
+}
+
 /// Muted helper text of a field.
 #[derive(IntoElement, Default)]
 pub struct FieldDescription {
@@ -113,6 +122,7 @@ impl_styled!(
     FieldContent,
     FieldLabel,
     FieldTitle,
+    FieldSeparator,
     FieldDescription,
     FieldError,
 );
@@ -124,6 +134,7 @@ impl_parent_element!(
     FieldContent,
     FieldLabel,
     FieldTitle,
+    FieldSeparator,
     FieldDescription,
     FieldError,
 );
@@ -236,6 +247,13 @@ impl FieldTitle {
     }
 }
 
+impl FieldSeparator {
+    /// Creates a separator without text.
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
 impl FieldDescription {
     /// Creates an empty description.
     pub fn new() -> Self {
@@ -319,7 +337,7 @@ impl RenderOnce for FieldLabel {
                 as_card(root, card_colors(self.checked, theme), theme)
             })
             .when_some(self.on_click, |root, handler| root.on_click(handler));
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(padded_fields(self.children, card))
     }
 }
@@ -335,6 +353,25 @@ impl RenderOnce for FieldTitle {
             .line_height(px(19.25));
         root.style().refine(&self.style);
         root.children(self.children)
+    }
+}
+
+impl RenderOnce for FieldSeparator {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
+        let content = (!self.children.is_empty()).then(|| separator_content(self.children, theme));
+        let mut root = div()
+            .relative()
+            .flex()
+            .justify_center()
+            .items_center()
+            .w_full()
+            .h(px(20.))
+            .my(px(-8.))
+            .text_size(theme.text_sm)
+            .line_height(px(20.));
+        root.style().refine(&self.style);
+        root.child(separator_line()).children(content)
     }
 }
 
@@ -374,6 +411,7 @@ enum Part {
     Content,
     Field,
     RadioGroup,
+    Checkbox,
     Other,
 }
 
@@ -395,6 +433,8 @@ fn part(child: &mut AnyElement) -> Part {
         Part::Field
     } else if child.downcast_mut::<Component<RadioGroup>>().is_some() {
         Part::RadioGroup
+    } else if child.downcast_mut::<Component<Checkbox>>().is_some() {
+        Part::Checkbox
     } else {
         Part::Other
     }
@@ -429,8 +469,9 @@ fn field_placements(
         .iter()
         .enumerate()
         .map(|(ix, part)| Placement {
-            margin_top: description_offset(parts, ix)
-                .or((beside_content && *part == Part::RadioGroup).then_some(px(1.))),
+            margin_top: description_offset(parts, ix).or((beside_content
+                && matches!(part, Part::RadioGroup | Part::Checkbox))
+            .then_some(px(1.))),
             grows: horizontal && *part == Part::Label,
             opacity: (disabled && matches!(part, Part::Label | Part::Title)).then_some(0.5),
         })
@@ -508,6 +549,38 @@ fn legend(variant: FieldLegendVariant, theme: &Theme) -> Div {
         .font_weight(FontWeight::MEDIUM)
         .text_size(size)
         .line_height(line)
+}
+
+/// Applies the user style after the base styles of a [`FieldLabel`]. GPUI replaces the whole
+/// text style of an element on refine, so a user `font_weight` would drop the label text size
+/// and line height: the user text properties are merged into the base ones instead.
+fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
+    let mut text = root.style().text.clone().unwrap_or_default();
+    if let Some(user_text) = &style.text {
+        text.refine(user_text);
+    }
+    root.style().refine(style);
+    root.style().text = Some(text);
+}
+
+/// The 1px line through the middle of a [`FieldSeparator`].
+fn separator_line() -> Div {
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .top(px(10.))
+        .child(Separator::new())
+}
+
+/// The muted text of a [`FieldSeparator`], on the page background so the line stops at it.
+fn separator_content(children: Vec<AnyElement>, theme: &Theme) -> Div {
+    div()
+        .relative()
+        .px_2()
+        .bg(theme.background)
+        .text_color(theme.muted_foreground)
+        .children(children)
 }
 
 /// The full-width row or column of a [`Field`]. A row beside a [`FieldContent`] aligns to the
@@ -655,6 +728,18 @@ mod tests {
             false,
         );
         assert_eq!(vertical[1].margin_top, None);
+        let checkbox_beside_content = field_placements(
+            &[Part::Checkbox, Part::Content],
+            FieldOrientation::Horizontal,
+            false,
+        );
+        assert_eq!(checkbox_beside_content[0].margin_top, Some(px(1.)));
+        let checkbox_beside_label = field_placements(
+            &[Part::Checkbox, Part::Label],
+            FieldOrientation::Horizontal,
+            false,
+        );
+        assert_eq!(checkbox_beside_label[0].margin_top, None);
         let without_content = field_placements(
             &[Part::Label, Part::RadioGroup],
             FieldOrientation::Horizontal,
@@ -763,6 +848,7 @@ mod tests {
                 RadioGroup::new()
                     .child(RadioGroupItem::new())
                     .into_any_element(),
+                Checkbox::new().into_any_element(),
                 div().into_any_element(),
             ];
             assert_eq!(
@@ -775,6 +861,7 @@ mod tests {
                     Part::Content,
                     Part::Field,
                     Part::RadioGroup,
+                    Part::Checkbox,
                     Part::Other,
                 ]
             );

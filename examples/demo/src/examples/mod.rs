@@ -104,6 +104,13 @@ mod chart_example_grid;
 mod chart_example_legend;
 mod chart_example_tooltip;
 mod chart_tooltip;
+mod checkbox_basic;
+mod checkbox_demo;
+mod checkbox_description;
+mod checkbox_disabled;
+mod checkbox_group;
+mod checkbox_invalid;
+mod checkbox_table;
 mod code_block_actions;
 mod code_block_basic;
 mod code_block_chat;
@@ -167,8 +174,11 @@ mod empty_avatar_group;
 mod empty_background;
 mod empty_demo;
 mod empty_outline;
+mod field_checkbox;
 mod field_choice_card;
+mod field_demo;
 mod field_fieldset;
+mod field_group;
 mod field_input;
 mod field_radio;
 mod field_select;
@@ -505,6 +515,13 @@ pub fn all() -> Vec<Example> {
         element_example!(chart_example_legend),
         element_example!(chart_example_tooltip),
         element_example!(chart_tooltip, cx),
+        view_example!(checkbox_basic, CheckboxBasic),
+        view_example!(checkbox_demo, CheckboxDemo),
+        view_example!(checkbox_description, CheckboxDescription),
+        element_example!(checkbox_disabled),
+        view_example!(checkbox_group, CheckboxGroup),
+        view_example!(checkbox_invalid, CheckboxInvalid),
+        view_example!(checkbox_table, CheckboxTable),
         view_example!(code_block_actions, CodeBlockActionsExample),
         element_example!(code_block_basic),
         element_example!(code_block_chat, cx),
@@ -568,8 +585,11 @@ pub fn all() -> Vec<Example> {
         element_example!(empty_background, cx),
         element_example!(empty_demo, cx),
         element_example!(empty_outline),
+        view_example!(field_checkbox, FieldCheckbox),
         view_example!(field_choice_card, FieldChoiceCard),
+        view_example!(field_demo, FieldDemo),
         view_example!(field_fieldset, FieldFieldset),
+        view_example!(field_group, FieldGroupExample),
         view_example!(field_input, FieldInput),
         view_example!(field_radio, FieldRadio),
         view_example!(field_select, FieldSelect),
@@ -613,7 +633,7 @@ pub fn all() -> Vec<Example> {
         element_example!(kbd_demo),
         element_example!(kbd_group, cx),
         element_example!(kbd_tooltip),
-        element_example!(label_demo),
+        view_example!(label_demo, LabelDemo),
         element_example!(marker_border),
         element_example!(marker_demo),
         element_example!(marker_icon),

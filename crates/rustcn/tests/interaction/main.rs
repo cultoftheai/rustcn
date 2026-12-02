@@ -17,6 +17,7 @@ mod calendar;
 mod card;
 mod carousel;
 mod chart;
+mod checkbox;
 mod code_block;
 mod collapsible;
 mod context_menu;

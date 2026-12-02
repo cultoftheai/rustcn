@@ -3,7 +3,8 @@
 use gpui::{TestAppContext, div, prelude::*, px};
 use rustcn::{
     Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend,
-    FieldLegendVariant, FieldOrientation, FieldSet, FieldTitle, RadioGroup, RadioGroupItem,
+    FieldLegendVariant, FieldOrientation, FieldSeparator, FieldSet, FieldTitle, RadioGroup,
+    RadioGroupItem,
 };
 
 use crate::support::{Log, click, measure, open_window, target};
@@ -118,6 +119,19 @@ fn field_group_stacks_children_20px_apart(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn field_separator_overlaps_the_gaps(cx: &mut TestAppContext) {
+    let size = measure(cx, || {
+        FieldGroup::new()
+            .w(px(200.))
+            .child(div().h(px(20.)))
+            .child(FieldSeparator::new())
+            .child(div().h(px(20.)))
+            .into_any_element()
+    });
+    assert_eq!(size.height, px(84.));
+}
+
+#[gpui::test]
 fn field_content_stacks_children_2px_apart(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         FieldContent::new()
@@ -170,6 +184,20 @@ fn field_label_around_field_is_a_padded_card(cx: &mut TestAppContext) {
 }
 
 /// The 19.25px line is laid out on the 0.5px grid of the 2x test window: 19.5px.
+#[gpui::test]
+fn field_label_keeps_its_text_with_a_user_font_weight(cx: &mut TestAppContext) {
+    let plain = measure(cx, || {
+        FieldLabel::new().child("Hard disks").into_any_element()
+    });
+    let normal = measure(cx, || {
+        FieldLabel::new()
+            .font_weight(gpui::FontWeight::NORMAL)
+            .child("Hard disks")
+            .into_any_element()
+    });
+    assert_eq!(normal.height, plain.height);
+}
+
 #[gpui::test]
 fn field_title_line_is_19_25px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {

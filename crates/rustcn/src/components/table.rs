@@ -3,10 +3,14 @@
 use std::panic::Location;
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, Hsla, StyleRefinement, Window, div, prelude::*, px,
+    AnyElement, App, Component, Div, ElementId, FontWeight, Hsla, StyleRefinement, Window, div,
+    prelude::*, px,
 };
 
-use crate::theme::{ActiveTheme, Theme};
+use crate::{
+    components::checkbox::Checkbox,
+    theme::{ActiveTheme, Theme},
+};
 
 /// A full-width table: a column of [`TableHeader`], [`TableBody`] and [`TableFooter`]
 /// sections in small text, with an optional caption below them.
@@ -296,8 +300,9 @@ impl RenderOnce for TableRow {
 }
 
 impl RenderOnce for TableHead {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
+        let checkbox = has_checkbox(&mut self.children);
         let head = div()
             .flex()
             .items_center()
@@ -307,24 +312,34 @@ impl RenderOnce for TableHead {
             .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap()
             .overflow_hidden();
-        let mut root = cell_sizing(head, &self.style, 1);
+        let mut root = cell_sizing(head, &self.style, 1).when(checkbox, |head| head.pr_0());
         root.style().refine(&self.style);
         root.children(self.children)
     }
 }
 
 impl RenderOnce for TableCell {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let checkbox = has_checkbox(&mut self.children);
         let cell = div()
             .flex()
             .items_center()
             .p_2()
             .whitespace_nowrap()
             .overflow_hidden();
-        let mut root = cell_sizing(cell, &self.style, self.col_span);
+        let mut root =
+            cell_sizing(cell, &self.style, self.col_span).when(checkbox, |cell| cell.pr_0());
         root.style().refine(&self.style);
         root.children(self.children)
     }
+}
+
+/// Whether one of the children is a [`Checkbox`]: the cell drops its right padding
+/// (`[&:has([role=checkbox])]:pr-0`).
+fn has_checkbox(children: &mut [AnyElement]) -> bool {
+    children
+        .iter_mut()
+        .any(|child| child.downcast_mut::<Component<Checkbox>>().is_some())
 }
 
 /// A full-width column that holds the rows of a section.
@@ -436,6 +451,14 @@ mod tests {
         assert_eq!(last_flags(header), [false, false, false]);
         assert_eq!(last_flags(body), [false, false, true]);
         assert_eq!(last_flags(footer), [false, false, true]);
+    }
+
+    #[gpui::test]
+    fn has_checkbox_detects_checkbox_children(cx: &mut gpui::TestAppContext) {
+        cx.update(|_| {
+            assert!(has_checkbox(&mut [Checkbox::new().into_any_element()]));
+            assert!(!has_checkbox(&mut ["Name".into_any_element()]));
+        });
     }
 
     #[test]

@@ -3,12 +3,14 @@ title: Field
 description: Combine labels, controls, and help text to compose accessible form fields and grouped inputs.
 ---
 
+<ComponentPreview name="field_demo" />
+
 ## Usage
 
 ```rust
 use rustcn::{
     Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend,
-    FieldOrientation, FieldSet, FieldTitle,
+    FieldOrientation, FieldSeparator, FieldSet, FieldTitle,
 };
 ```
 
@@ -41,7 +43,7 @@ markup! {
 
 A `Field` holds a single control with its label, helper text, and validation: a `FieldLabel`, a control such as `Input`, `Textarea`, `Switch` or `Select`, a `FieldDescription` and a `FieldError`.
 
-A `FieldGroup` holds related fields in one group.
+A `FieldGroup` holds related fields in one group. Use `FieldSeparator` between sections when needed.
 
 A `FieldSet` groups fields with a `FieldLegend` and a `FieldDescription`, usually around a `FieldGroup`.
 
@@ -101,6 +103,10 @@ Wrap related fields with `FieldGroup`, and use `FieldSet` with `FieldLegend` for
 
 <ComponentPreview name="field_fieldset" />
 
+## Checkbox
+
+<ComponentPreview name="field_checkbox" />
+
 ## Radio
 
 <ComponentPreview name="field_radio" />
@@ -111,9 +117,15 @@ Wrap related fields with `FieldGroup`, and use `FieldSet` with `FieldLegend` for
 
 ## Choice Card
 
-Wrap a `Field` inside a `FieldLabel` to create a selectable card. Set `checked` on the `FieldLabel` of the selected card. This works with `RadioGroup` and `Switch` components.
+Wrap a `Field` inside a `FieldLabel` to create a selectable card. Set `checked` on the `FieldLabel` of the selected card. This works with `RadioGroup`, `Checkbox` and `Switch` components.
 
 <ComponentPreview name="field_choice_card" />
+
+## Field Group
+
+Stack `Field` components with `FieldGroup`. Add `FieldSeparator` to divide them.
+
+<ComponentPreview name="field_group" />
 
 ## Validation and Errors
 
@@ -153,6 +165,7 @@ Every part takes the style attributes and any children.
 | `FieldContent::child` | `impl IntoElement` | - |
 | `FieldLabel::child` | `impl IntoElement` | - |
 | `FieldTitle::child` | `impl IntoElement` | - |
+| `FieldSeparator::child` | `impl IntoElement` | - |
 | `FieldDescription::child` | `impl IntoElement` | - |
 | `FieldError::child` | `impl IntoElement` | - |
 
