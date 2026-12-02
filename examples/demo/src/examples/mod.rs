@@ -89,6 +89,12 @@ mod card_edge_to_edge;
 mod card_image;
 mod card_small;
 mod card_spacing;
+mod carousel_api;
+mod carousel_demo;
+mod carousel_orientation;
+mod carousel_plugin;
+mod carousel_size;
+mod carousel_spacing;
 mod chart_demo;
 mod chart_example;
 mod chart_example_axis;
@@ -441,6 +447,12 @@ pub fn all() -> Vec<Example> {
         element_example!(card_image, cx),
         element_example!(card_small, cx),
         view_example!(card_spacing, CardSpacing),
+        view_example!(carousel_api, CarouselApi),
+        view_example!(carousel_demo, CarouselDemo),
+        view_example!(carousel_orientation, CarouselOrientationDemo),
+        view_example!(carousel_plugin, CarouselPlugin),
+        view_example!(carousel_size, CarouselSize),
+        view_example!(carousel_spacing, CarouselSpacing),
         view_example!(chart_demo, ChartDemo),
         element_example!(chart_example),
         element_example!(chart_example_axis),
