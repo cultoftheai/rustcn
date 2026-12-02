@@ -96,6 +96,7 @@ icons! {
     FilePlus => "file-plus",
     FileSearch => "file-search",
     FileText => "file-text",
+    FlaskConical => "flask-conical",
     Folder => "folder",
     FolderCode => "folder-code",
     FolderOpen => "folder-open",
