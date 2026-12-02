@@ -41,5 +41,6 @@ mod tabs;
 mod textarea;
 mod toast;
 mod toggle;
+mod toggle_group;
 mod tooltip;
 mod typography;

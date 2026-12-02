@@ -114,6 +114,7 @@ icons! {
     Trash => "trash",
     Trash2 => "trash-2",
     TriangleAlert => "triangle-alert",
+    Underline => "underline",
     User => "user",
     Wallet => "wallet",
     WrapText => "wrap-text",

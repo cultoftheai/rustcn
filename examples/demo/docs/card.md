@@ -57,6 +57,8 @@ markup! {
 }
 ```
 
+<ComponentPreview name="card_spacing" />
+
 Use negative margins equal to the spacing, such as `mx={px(-16.)}` for a default card, to make content go edge to edge while keeping it aligned with the card inset. When the edge-to-edge content sits above a footer, use `mb={px(-16.)}` on `CardContent` to remove the section gap.
 
 <ComponentPreview name="card_edge_to_edge" />

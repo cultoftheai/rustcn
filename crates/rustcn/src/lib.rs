@@ -103,6 +103,7 @@ pub use components::tabs::{
 pub use components::textarea::{Textarea, TextareaEvent, TextareaState};
 pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
+pub use components::toggle_group::{ToggleGroup, ToggleGroupItem, ToggleGroupOrientation};
 pub use components::tooltip::{Tooltip, TooltipAlign, TooltipSide};
 pub use components::typography::{Typography, TypographyVariant};
 pub use cover::cover_image;
@@ -149,8 +150,9 @@ pub mod prelude {
         SheetFooter, SheetSide, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell,
         TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList,
         TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState,
-        Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant,
-        Tooltip, TooltipAlign, TooltipSide, Typography, TypographyVariant, cover_image,
+        Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
+        ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
+        Typography, TypographyVariant, cover_image,
     };
 }
 

@@ -70,6 +70,7 @@ mod card_demo;
 mod card_edge_to_edge;
 mod card_image;
 mod card_small;
+mod card_spacing;
 mod code_block_actions;
 mod code_block_basic;
 mod code_block_chat;
@@ -216,6 +217,13 @@ mod toast_promise;
 mod toast_types;
 mod toggle_demo;
 mod toggle_disabled;
+mod toggle_group_demo;
+mod toggle_group_disabled;
+mod toggle_group_font_weight_selector;
+mod toggle_group_outline;
+mod toggle_group_sizes;
+mod toggle_group_spacing;
+mod toggle_group_vertical;
 mod toggle_outline;
 mod toggle_sizes;
 mod toggle_text;
@@ -344,6 +352,7 @@ pub fn all() -> Vec<Example> {
         element_example!(card_edge_to_edge, cx),
         element_example!(card_image, cx),
         element_example!(card_small, cx),
+        view_example!(card_spacing, CardSpacing),
         view_example!(code_block_actions, CodeBlockActionsExample),
         element_example!(code_block_basic),
         element_example!(code_block_chat, cx),
@@ -490,6 +499,16 @@ pub fn all() -> Vec<Example> {
         element_example!(toast_types),
         view_example!(toggle_demo, ToggleDemo),
         element_example!(toggle_disabled),
+        view_example!(toggle_group_demo, ToggleGroupDemo),
+        element_example!(toggle_group_disabled),
+        view_example!(
+            toggle_group_font_weight_selector,
+            ToggleGroupFontWeightSelector
+        ),
+        view_example!(toggle_group_outline, ToggleGroupOutline),
+        view_example!(toggle_group_sizes, ToggleGroupSizes),
+        view_example!(toggle_group_spacing, ToggleGroupSpacing),
+        view_example!(toggle_group_vertical, ToggleGroupVertical),
         view_example!(toggle_outline, ToggleOutline),
         view_example!(toggle_sizes, ToggleSizes),
         view_example!(toggle_text, ToggleText),
