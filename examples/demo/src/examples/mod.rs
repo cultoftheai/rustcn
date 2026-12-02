@@ -376,6 +376,8 @@ mod spinner_demo;
 mod spinner_empty;
 mod spinner_input_group;
 mod spinner_size;
+mod stack_trace_demo;
+mod stack_trace_frames;
 mod suggestion_demo;
 mod switch_choice_card;
 mod switch_demo;
@@ -876,6 +878,8 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_empty),
         element_example!(spinner_input_group),
         element_example!(spinner_size),
+        view_example!(stack_trace_demo, StackTraceDemo),
+        view_example!(stack_trace_frames, StackTraceFrames),
         view_example!(suggestion_demo, SuggestionDemo),
         view_example!(switch_choice_card, SwitchChoiceCard),
         view_example!(switch_demo, SwitchDemo),
