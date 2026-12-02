@@ -80,6 +80,7 @@ pub struct InputGroupTextarea {
     placeholder: SharedString,
     disabled: bool,
     invalid: bool,
+    submit_on_enter: bool,
     style: StyleRefinement,
 }
 
@@ -245,6 +246,7 @@ impl InputGroupTextarea {
             placeholder: SharedString::default(),
             disabled: false,
             invalid: false,
+            submit_on_enter: false,
             style: StyleRefinement::default(),
         }
     }
@@ -276,6 +278,12 @@ impl InputGroupTextarea {
     /// Shows the group as invalid, like shadcn `aria-invalid`.
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
+        self
+    }
+
+    /// Forwards to [`Textarea::submit_on_enter`].
+    pub fn submit_on_enter(mut self, submit: bool) -> Self {
+        self.submit_on_enter = submit;
         self
     }
 }
@@ -608,6 +616,7 @@ impl InputGroupTextarea {
             .placeholder(self.placeholder)
             .disabled(self.disabled)
             .invalid(self.invalid)
+            .submit_on_enter(self.submit_on_enter)
             .bare(true)
             .when_some(self.state.as_ref(), |textarea, state| textarea.state(state))
             .flex_1();
@@ -856,6 +865,7 @@ mod tests {
             .placeholder("Enter your message")
             .disabled(true)
             .invalid(true)
+            .submit_on_enter(true)
             .min_h(px(200.));
         assert_eq!(textarea.id, ElementId::Name("message".into()));
         assert_eq!(
@@ -864,8 +874,10 @@ mod tests {
         );
         assert!(textarea.disabled);
         assert!(textarea.invalid);
+        assert!(textarea.submit_on_enter);
         assert!(textarea.style.min_size.height.is_some());
         assert!(InputGroupTextarea::new().state.is_none());
+        assert!(!InputGroupTextarea::new().submit_on_enter);
     }
 
     #[test]

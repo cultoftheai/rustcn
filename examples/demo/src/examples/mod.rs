@@ -308,6 +308,7 @@ mod popover_form;
 mod progress_controlled;
 mod progress_demo;
 mod progress_label;
+mod prompt_input_demo;
 mod questionnaire_card;
 mod questionnaire_conditional;
 mod questionnaire_controlled;
@@ -787,6 +788,7 @@ pub fn all() -> Vec<Example> {
         view_example!(progress_controlled, ProgressControlled),
         view_example!(progress_demo, ProgressDemo),
         element_example!(progress_label),
+        view_example!(prompt_input_demo, PromptInputDemo),
         element_example!(questionnaire_card, cx),
         view_example!(questionnaire_conditional, QuestionnaireConditional),
         view_example!(questionnaire_controlled, QuestionnaireControlled),

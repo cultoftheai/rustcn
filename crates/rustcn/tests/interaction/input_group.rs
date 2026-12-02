@@ -9,10 +9,10 @@ use gpui::{
 use rustcn::{
     Button, ButtonGroup, ButtonSize, ButtonVariant, Icon, IconName, InputGroup, InputGroupAddon,
     InputGroupAddonAlign, InputGroupButton, InputGroupButtonSize, InputGroupInput, InputGroupText,
-    InputGroupTextarea, InputState,
+    InputGroupTextarea, InputState, TextareaEvent, TextareaState,
 };
 
-use crate::support::{click, measure, open_window};
+use crate::support::{Log, click, measure, open_window};
 
 /// A window with `build()` inside a 300px wide box `"group"`.
 fn group_window(
@@ -152,6 +152,34 @@ fn group_input_edits_the_state_passed_to_it(cx: &mut TestAppContext) {
     cx.update(|window, cx| window.focus(&state.read(cx).focus_handle(cx)));
     cx.simulate_input("abc");
     assert_eq!(cx.update(|_, cx| state.read(cx).text().to_string()), "abc");
+}
+
+#[gpui::test]
+fn group_textarea_enter_emits_submit(cx: &mut TestAppContext) {
+    let state = cx.new(TextareaState::new);
+    let textarea = state.clone();
+    let cx = group_window(cx, move || {
+        InputGroup::new()
+            .child(
+                InputGroupTextarea::new()
+                    .state(&textarea)
+                    .submit_on_enter(true),
+            )
+            .into_any_element()
+    });
+    let events: Log<TextareaEvent> = Log::default();
+    let log = events.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&state, move |_, event: &TextareaEvent, _| {
+            log.borrow_mut().push(*event)
+        })
+        .detach()
+    });
+    click(cx, "group");
+    cx.simulate_input("hi");
+    cx.simulate_keystrokes("enter");
+    assert_eq!(cx.update(|_, cx| state.read(cx).text().to_string()), "hi");
+    assert_eq!(events.borrow().last(), Some(&TextareaEvent::Submit));
 }
 
 /// A group with the input of `state`, an addon `"addon"` and a button `"button"` in an

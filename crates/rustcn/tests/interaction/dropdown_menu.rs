@@ -334,6 +334,38 @@ fn clicking_radio_item_reports_its_value(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn radio_item_with_close_on_click_reports_close(cx: &mut TestAppContext) {
+    let values: Log<SharedString> = Log::default();
+    let log = values.clone();
+    let (cx, changes) = menu_window(cx, true, move || {
+        let log = log.clone();
+        DropdownMenuContent::new().child(
+            DropdownMenuRadioGroup::new()
+                .value("a")
+                .on_change(move |value, _, _| log.borrow_mut().push(value))
+                .child(
+                    DropdownMenuRadioItem::new()
+                        .value("a")
+                        .close_on_click(true)
+                        .child(probe("a", 20.)),
+                )
+                .child(
+                    DropdownMenuRadioItem::new()
+                        .value("b")
+                        .close_on_click(true)
+                        .child(probe("b", 20.)),
+                ),
+        )
+    });
+    click(cx, "b");
+    assert_eq!(*values.borrow(), vec![SharedString::from("b")]);
+    assert_eq!(*changes.borrow(), vec![false]);
+    click(cx, "a");
+    assert_eq!(*values.borrow(), vec![SharedString::from("b")]);
+    assert_eq!(*changes.borrow(), vec![false, false]);
+}
+
+#[gpui::test]
 fn hovering_sub_trigger_opens_submenu_to_its_right(cx: &mut TestAppContext) {
     let (cx, _) = menu_window(cx, true, || {
         DropdownMenuContent::new().child(

@@ -17,7 +17,7 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components and then the AI elements, each in alphabetical order.
-const SOURCES: [(&str, &str); 73] = pages![
+const SOURCES: [(&str, &str); 74] = pages![
     "introduction",
     "components",
     "accordion",
@@ -90,7 +90,8 @@ const SOURCES: [(&str, &str); 73] = pages![
     "ai-context",
     "ai-file-tree",
     "ai-inline-citation",
-    "ai-message"
+    "ai-message",
+    "ai-prompt-input"
 ];
 
 /// The index in [`all`] of the page `docs/<name>.md`.

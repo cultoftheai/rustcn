@@ -43,7 +43,7 @@ Pair with `Button` to create a textarea with a submit button.
 
 ## API Reference
 
-Without `state`, the textarea keeps its own text. Pass an `Entity<TextareaState>` created with `cx.new(TextareaState::new)` to read the text with `text()`, change it with `set_text` and listen to `TextareaEvent::Change`. Enter inserts a new line and the textarea grows with its text.
+Without `state`, the textarea keeps its own text. Pass an `Entity<TextareaState>` created with `cx.new(TextareaState::new)` to read the text with `text()`, change it with `set_text` and listen to `TextareaEvent::Change`. Enter inserts a new line, or emits `TextareaEvent::Submit` with `submit_on_enter`; Shift+Enter always inserts a new line and the textarea grows with its text.
 
 | Attribute | Type | Default |
 | --- | --- | --- |
@@ -52,5 +52,6 @@ Without `state`, the textarea keeps its own text. Pass an `Entity<TextareaState>
 | `Textarea::placeholder` | `impl Into<SharedString>` | empty |
 | `Textarea::disabled` | `bool` | `false` |
 | `Textarea::invalid` | `bool` | `false` |
+| `Textarea::submit_on_enter` | `bool` | `false` |
 | `TextareaState::text` | returns `SharedString` | - |
 | `TextareaState::set_text` | `impl Into<SharedString>` | - |

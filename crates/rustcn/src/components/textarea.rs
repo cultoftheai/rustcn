@@ -27,7 +27,10 @@ mod lines;
 
 use lines::{Lines, line_end, line_start, offset_in_lines, point_in_lines};
 
-gpui::actions!(textarea, [Newline, Up, Down, SelectUp, SelectDown]);
+gpui::actions!(
+    textarea,
+    [Newline, InsertNewline, Up, Down, SelectUp, SelectDown]
+);
 
 const KEY_CONTEXT: &str = "Textarea";
 
@@ -36,6 +39,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
         KeyBinding::new("enter", Newline, context),
+        KeyBinding::new("shift-enter", InsertNewline, context),
         KeyBinding::new("backspace", Backspace, context),
         KeyBinding::new("delete", Delete, context),
         KeyBinding::new("left", Left, context),
@@ -59,10 +63,12 @@ pub(crate) fn bind_keys(cx: &mut App) {
     ]);
 }
 
-/// Emitted by [`TextareaState`] when the user changes the text.
+/// Emitted by [`TextareaState`] when the user changes the text or presses Enter to submit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextareaEvent {
     Change,
+    /// Enter was pressed in a textarea with `submit_on_enter(true)`.
+    Submit,
 }
 
 /// The text, selection, caret and focus of a [`Textarea`]. Create it in a view with
@@ -71,6 +77,7 @@ pub struct TextareaState {
     focus_handle: FocusHandle,
     buffer: Buffer,
     disabled: bool,
+    submit_on_enter: bool,
     selecting: bool,
     last_bounds: Option<Bounds<Pixels>>,
     last_lines: Vec<WrappedLine>,
@@ -86,6 +93,7 @@ pub struct Textarea {
     placeholder: SharedString,
     disabled: bool,
     invalid: bool,
+    submit_on_enter: bool,
     bare: bool,
     style: StyleRefinement,
 }
@@ -109,6 +117,7 @@ impl Textarea {
             placeholder: SharedString::default(),
             disabled: false,
             invalid: false,
+            submit_on_enter: false,
             bare: false,
             style: StyleRefinement::default(),
         }
@@ -144,6 +153,13 @@ impl Textarea {
         self
     }
 
+    /// Makes Enter emit [`TextareaEvent::Submit`] instead of inserting a new line.
+    /// Shift+Enter always inserts a new line.
+    pub fn submit_on_enter(mut self, submit: bool) -> Self {
+        self.submit_on_enter = submit;
+        self
+    }
+
     /// Drops the border, background, radius and ring, for a textarea inside an `InputGroup`.
     pub(crate) fn bare(mut self, bare: bool) -> Self {
         self.bare = bare;
@@ -174,13 +190,16 @@ impl RenderOnce for Textarea {
 
 impl Textarea {
     /// The state passed with [`Textarea::state`], or else the one kept for this id. Copies
-    /// `disabled`, which the input handler of the state reads.
+    /// `disabled`, which the input handler of the state reads, and `submit_on_enter`.
     fn resolve_state(&self, window: &mut Window, cx: &mut App) -> Entity<TextareaState> {
         let state = self.state.clone().unwrap_or_else(|| {
             window.use_keyed_state(self.id.clone(), cx, |_, cx| TextareaState::new(cx))
         });
-        let disabled = self.disabled;
-        state.update(cx, |state, _| state.disabled = disabled);
+        let (disabled, submit_on_enter) = (self.disabled, self.submit_on_enter);
+        state.update(cx, |state, _| {
+            state.disabled = disabled;
+            state.submit_on_enter = submit_on_enter;
+        });
         state
     }
 
@@ -246,9 +265,8 @@ fn mouse_handlers(
 
 /// The keys that edit the text or move the caret inside a line, and the clipboard.
 fn editing_actions(root: Stateful<Div>, state: &Entity<TextareaState>) -> Stateful<Div> {
-    let root = on::<Newline>(root, state, |state, cx| {
-        state.edit(cx, |buffer| buffer.replace(None, "\n"))
-    });
+    let root = on::<Newline>(root, state, TextareaState::enter);
+    let root = on::<InsertNewline>(root, state, TextareaState::insert_newline);
     let root = on::<Backspace>(root, state, |state, cx| state.edit(cx, Buffer::backspace));
     let root = on::<Delete>(root, state, |state, cx| state.edit(cx, Buffer::delete));
     let root = on::<Left>(root, state, |state, cx| state.navigate(cx, Buffer::left));
@@ -322,6 +340,7 @@ impl TextareaState {
             focus_handle: cx.focus_handle().tab_stop(true),
             buffer: Buffer::default(),
             disabled: false,
+            submit_on_enter: false,
             selecting: false,
             last_bounds: None,
             last_lines: Vec::new(),
@@ -338,6 +357,19 @@ impl TextareaState {
     pub fn set_text(&mut self, text: impl Into<SharedString>, cx: &mut Context<Self>) {
         self.buffer.set_text(&text.into());
         cx.notify();
+    }
+
+    /// Emits [`TextareaEvent::Submit`] with `submit_on_enter`, or else inserts a new line.
+    fn enter(&mut self, cx: &mut Context<Self>) {
+        if self.submit_on_enter {
+            cx.emit(TextareaEvent::Submit);
+        } else {
+            self.insert_newline(cx);
+        }
+    }
+
+    fn insert_newline(&mut self, cx: &mut Context<Self>) {
+        self.edit(cx, |buffer| buffer.replace(None, "\n"));
     }
 
     /// Applies an edit and emits [`TextareaEvent::Change`] when the text changed.
@@ -575,11 +607,13 @@ mod tests {
             .placeholder("Message")
             .disabled(true)
             .invalid(true)
+            .submit_on_enter(true)
             .max_w(px(320.));
         assert_eq!(textarea.id, ElementId::Name("message".into()));
         assert_eq!(textarea.placeholder, SharedString::from("Message"));
         assert!(textarea.disabled);
         assert!(textarea.invalid);
+        assert!(textarea.submit_on_enter);
         assert!(textarea.style.max_size.width.is_some());
     }
 
@@ -590,6 +624,7 @@ mod tests {
         assert_eq!(textarea.placeholder, SharedString::default());
         assert!(!textarea.disabled);
         assert!(!textarea.invalid);
+        assert!(!textarea.submit_on_enter);
         assert!(!textarea.bare);
     }
 

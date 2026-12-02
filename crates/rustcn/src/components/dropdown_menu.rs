@@ -166,6 +166,7 @@ pub struct DropdownMenuRadioItem {
     value: SharedString,
     inset: bool,
     disabled: bool,
+    close_on_click: bool,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -556,6 +557,7 @@ impl DropdownMenuRadioItem {
             value: SharedString::default(),
             inset: false,
             disabled: false,
+            close_on_click: false,
             style: StyleRefinement::default(),
             children: Vec::new(),
         }
@@ -582,6 +584,12 @@ impl DropdownMenuRadioItem {
     /// Disables the item: dimmed, never highlighted, no click or keyboard handling.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Closes the menu after a click or Enter on the item, also when it is already selected.
+    pub fn close_on_click(mut self, close: bool) -> Self {
+        self.close_on_click = close;
         self
     }
 }
@@ -1079,12 +1087,8 @@ impl Overlay {
     ) -> AnyElement {
         let (path, highlighted) = self.next_path(parent, level);
         let checked = item.value == *selected;
-        let value = item.value.clone();
-        let activate: Activation = Rc::new(move |window, cx| {
-            if let Some(handler) = on_change.as_ref().filter(|_| !checked) {
-                handler(value.clone(), window, cx);
-            }
-        });
+        let close = item.close_on_click.then(|| self.close.clone());
+        let activate = choose(item.value.clone(), checked, on_change, close);
         level.nav.push(NavEntry {
             enabled: !item.disabled,
             activate: activate.clone(),
@@ -1231,6 +1235,24 @@ fn select(on_select: Option<SelectHandler>, close: Activation) -> Activation {
             handler(window, cx);
         }
         close(window, cx);
+    })
+}
+
+/// What a click on a radio item does: `on_change` unless it is already checked, then close the
+/// menu when `close` is given.
+fn choose(
+    value: SharedString,
+    checked: bool,
+    on_change: Option<ValueHandler>,
+    close: Option<Activation>,
+) -> Activation {
+    Rc::new(move |window, cx| {
+        if let Some(handler) = on_change.as_ref().filter(|_| !checked) {
+            handler(value.clone(), window, cx);
+        }
+        if let Some(close) = &close {
+            close(window, cx);
+        }
     })
 }
 
@@ -1487,10 +1509,11 @@ mod tests {
             .value("top")
             .inset(true)
             .disabled(true)
+            .close_on_click(true)
             .child("Top");
         assert_eq!(radio_item.id, ElementId::Name("top".into()));
         assert_eq!(radio_item.value, SharedString::from("top"));
-        assert!(radio_item.inset && radio_item.disabled);
+        assert!(radio_item.inset && radio_item.disabled && radio_item.close_on_click);
         assert_eq!(radio_item.children.len(), 1);
 
         let sub = DropdownMenuSub::new()
@@ -1525,6 +1548,7 @@ mod tests {
             DropdownMenuItem::new().variant,
             DropdownMenuItemVariant::Default
         );
+        assert!(!DropdownMenuRadioItem::new().close_on_click);
     }
 
     #[test]

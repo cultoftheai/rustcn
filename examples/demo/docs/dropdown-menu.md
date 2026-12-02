@@ -144,6 +144,7 @@ A richer example combining groups, icons, and submenus.
 | `DropdownMenuRadioItem::value` | `impl Into<SharedString>` | empty |
 | `DropdownMenuRadioItem::inset` | `bool` | `false` |
 | `DropdownMenuRadioItem::disabled` | `bool` | `false` |
+| `DropdownMenuRadioItem::close_on_click` | `bool` | `false` |
 | `DropdownMenuSub::trigger` | `DropdownMenuSubTrigger` | - |
 | `DropdownMenuSub::child` | `impl Into<DropdownMenuEntry>` | - |
 | `DropdownMenuSub::children` | `impl IntoIterator<Item = impl Into<DropdownMenuEntry>>` | - |

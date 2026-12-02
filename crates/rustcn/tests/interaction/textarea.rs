@@ -130,6 +130,31 @@ fn enter_inserts_a_new_line(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn enter_with_submit_on_enter_emits_submit(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea.submit_on_enter(true));
+    let events = change_log(cx, &state);
+    click(cx, "textarea");
+    cx.simulate_input("hi");
+    cx.simulate_keystrokes("enter");
+    assert_eq!(text(cx, &state), "hi");
+    assert_eq!(events.borrow().last(), Some(&TextareaEvent::Submit));
+}
+
+#[gpui::test]
+fn shift_enter_inserts_a_new_line(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea.submit_on_enter(true));
+    let events = change_log(cx, &state);
+    click(cx, "textarea");
+    cx.simulate_input("a");
+    cx.simulate_keystrokes("shift-enter");
+    cx.simulate_input("b");
+    assert_eq!(text(cx, &state), "a\nb");
+    assert!(!events.borrow().contains(&TextareaEvent::Submit));
+}
+
+#[gpui::test]
 fn cut_and_paste_keep_new_lines(cx: &mut TestAppContext) {
     let state = new_state(cx);
     let cx = textarea_window(cx, &state, |textarea| textarea);

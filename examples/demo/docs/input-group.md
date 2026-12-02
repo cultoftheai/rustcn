@@ -99,6 +99,7 @@ Every part takes the style attributes.
 | `InputGroupTextarea::placeholder` | `impl Into<SharedString>` | empty |
 | `InputGroupTextarea::disabled` | `bool` | `false` |
 | `InputGroupTextarea::invalid` | `bool` | `false` |
+| `InputGroupTextarea::submit_on_enter` | `bool` | `false` |
 | `InputGroupAddon::align` | `InputGroupAddonAlign` | `InlineStart` |
 | `InputGroupAddon::child` | `impl IntoElement` | - |
 | `InputGroupButton::id` | `impl Into<ElementId>` | call site |
