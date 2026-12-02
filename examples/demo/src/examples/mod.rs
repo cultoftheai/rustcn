@@ -213,6 +213,7 @@ mod field_textarea;
 mod file_tree_demo;
 mod hover_card_demo;
 mod hover_card_sides;
+mod inline_citation_demo;
 mod input_badge;
 mod input_basic;
 mod input_button_group;
@@ -681,6 +682,7 @@ pub fn all() -> Vec<Example> {
         view_example!(file_tree_demo, FileTreeDemo),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
+        element_example!(inline_citation_demo, cx),
         element_example!(input_badge, cx),
         element_example!(input_basic),
         element_example!(input_button_group, cx),
