@@ -37,6 +37,7 @@ mod navigation_menu;
 mod pagination;
 mod popover;
 mod progress;
+mod radio_group;
 mod resizable;
 mod scroll_area;
 mod select;

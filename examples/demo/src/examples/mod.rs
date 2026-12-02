@@ -221,6 +221,12 @@ mod popover_form;
 mod progress_controlled;
 mod progress_demo;
 mod progress_label;
+mod radio_group_choice_card;
+mod radio_group_demo;
+mod radio_group_description;
+mod radio_group_disabled;
+mod radio_group_fieldset;
+mod radio_group_invalid;
 mod resizable_demo;
 mod resizable_handle;
 mod resizable_vertical;
@@ -563,6 +569,12 @@ pub fn all() -> Vec<Example> {
         view_example!(progress_controlled, ProgressControlled),
         view_example!(progress_demo, ProgressDemo),
         element_example!(progress_label),
+        view_example!(radio_group_choice_card, RadioGroupChoiceCard),
+        view_example!(radio_group_demo, RadioGroupDemo),
+        view_example!(radio_group_description, RadioGroupDescription),
+        view_example!(radio_group_disabled, RadioGroupDisabled),
+        view_example!(radio_group_fieldset, RadioGroupFieldset),
+        view_example!(radio_group_invalid, RadioGroupInvalid),
         element_example!(resizable_demo, cx),
         element_example!(resizable_handle, cx),
         element_example!(resizable_vertical, cx),
