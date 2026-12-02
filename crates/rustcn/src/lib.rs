@@ -78,6 +78,10 @@ pub use components::empty::{
 };
 pub use components::hover_card::{HoverCard, HoverCardAlign, HoverCardSide};
 pub use components::input::{Input, InputEvent, InputState, InputType};
+pub use components::input_otp::{
+    InputOtp, InputOtpChild, InputOtpEvent, InputOtpGroup, InputOtpPattern, InputOtpSeparator,
+    InputOtpSlot, InputOtpState,
+};
 pub use components::item::{
     Item, ItemActions, ItemChild, ItemContent, ItemContentChild, ItemDescription, ItemFooter,
     ItemGroup, ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize,
@@ -175,36 +179,39 @@ pub mod prelude {
         DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
         DropdownMenuSubTrigger, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia,
         EmptyMediaVariant, EmptyTitle, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName,
-        Input, InputEvent, InputState, InputType, Item, ItemActions, ItemChild, ItemContent,
-        ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild, ItemHeader,
-        ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant, Kbd,
-        KbdGroup, Label, Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem,
-        MenubarContent, MenubarEntry, MenubarGroup, MenubarItem, MenubarItemVariant, MenubarLabel,
-        MenubarMenu, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide,
-        MenubarSub, MenubarSubTrigger, Message, MessageAlign, MessageGroup, MessageScroller,
-        MessageScrollerButton, MessageScrollerChild, MessageScrollerContent, MessageScrollerItem,
-        MessageScrollerPosition, MessageScrollerScrollable, MessageScrollerState, NativeSelect,
-        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
-        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination,
-        PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext,
-        PaginationPrevious, Popover, PopoverAlign, PopoverContent, PopoverDescription,
-        PopoverHeader, PopoverSide, PopoverTitle, Progress, RadioGroup, RadioGroupItem,
-        ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
-        ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
-        SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
-        SheetFooter, SheetSide, Skeleton, Slider, SliderOrientation, Spinner, Switch, SwitchSize,
-        Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs,
-        TabsChild, TabsContent, TabsList, TabsListVariant, TabsOrientation, TabsTrigger, Textarea,
-        TextareaEvent, TextareaState, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle,
-        ToggleGroup, ToggleGroupItem, ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip,
-        TooltipAlign, TooltipSide, Typography, TypographyVariant, XAxis, cover_image,
+        Input, InputEvent, InputOtp, InputOtpChild, InputOtpEvent, InputOtpGroup, InputOtpPattern,
+        InputOtpSeparator, InputOtpSlot, InputOtpState, InputState, InputType, Item, ItemActions,
+        ItemChild, ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup,
+        ItemGroupChild, ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize,
+        ItemTitle, ItemVariant, Kbd, KbdGroup, Label, Marker, MarkerVariant, Menubar, MenubarAlign,
+        MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
+        MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, Message, MessageAlign,
+        MessageGroup, MessageScroller, MessageScrollerButton, MessageScrollerChild,
+        MessageScrollerContent, MessageScrollerItem, MessageScrollerPosition,
+        MessageScrollerScrollable, MessageScrollerState, NativeSelect, NativeSelectChild,
+        NativeSelectOptGroup, NativeSelectOption, NativeSelectSize, NavigationMenu,
+        NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination, PaginationContent,
+        PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+        Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
+        PopoverTitle, Progress, RadioGroup, RadioGroupItem, ResizableChild, ResizableHandle,
+        ResizableOrientation, ResizablePanel, ResizablePanelGroup, ScrollArea, Select,
+        SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
+        SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide,
+        Skeleton, Slider, SliderOrientation, Spinner, Switch, SwitchSize, Table, TableBody,
+        TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent,
+        TabsList, TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent,
+        TextareaState, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup,
+        ToggleGroupItem, ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign,
+        TooltipSide, Typography, TypographyVariant, XAxis, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`Carousel`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`], [`Menubar`],
-/// [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`] and [`Textarea`].
+/// [`Carousel`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`],
+/// [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`] and
+/// [`Textarea`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -214,6 +221,7 @@ pub fn init(cx: &mut App) {
     components::drawer::bind_keys(cx);
     components::dropdown_menu::bind_keys(cx);
     components::input::bind_keys(cx);
+    components::input_otp::bind_keys(cx);
     components::native_select::bind_keys(cx);
     components::popover::bind_keys(cx);
     components::select::bind_keys(cx);

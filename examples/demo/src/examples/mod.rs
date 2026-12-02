@@ -178,6 +178,15 @@ mod input_form;
 mod input_grid;
 mod input_inline;
 mod input_invalid;
+mod input_otp_alphanumeric;
+mod input_otp_controlled;
+mod input_otp_demo;
+mod input_otp_disabled;
+mod input_otp_form;
+mod input_otp_four_digits;
+mod input_otp_invalid;
+mod input_otp_pattern;
+mod input_otp_separator;
 mod input_required;
 mod item_avatar;
 mod item_demo;
@@ -546,6 +555,15 @@ pub fn all() -> Vec<Example> {
         element_example!(input_grid, cx),
         element_example!(input_inline),
         element_example!(input_invalid, cx),
+        element_example!(input_otp_alphanumeric),
+        view_example!(input_otp_controlled, InputOtpControlled),
+        view_example!(input_otp_demo, InputOtpDemo),
+        view_example!(input_otp_disabled, InputOtpDisabled),
+        element_example!(input_otp_form, cx),
+        element_example!(input_otp_four_digits),
+        view_example!(input_otp_invalid, InputOtpInvalid),
+        element_example!(input_otp_pattern),
+        element_example!(input_otp_separator),
         element_example!(input_required, cx),
         element_example!(item_avatar),
         element_example!(item_demo),

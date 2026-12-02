@@ -24,6 +24,7 @@ pub(crate) mod dropdown_menu;
 pub(crate) mod empty;
 pub(crate) mod hover_card;
 pub(crate) mod input;
+pub(crate) mod input_otp;
 pub(crate) mod item;
 pub(crate) mod kbd;
 pub(crate) mod label;

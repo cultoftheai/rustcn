@@ -28,6 +28,7 @@ mod empty;
 mod hover_card;
 mod icon;
 mod input;
+mod input_otp;
 mod item;
 mod kbd;
 mod label;
