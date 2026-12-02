@@ -153,6 +153,7 @@ mod command_groups;
 mod command_scrollable;
 mod command_shortcuts;
 mod confirmation_demo;
+mod context_demo;
 mod context_menu_basic;
 mod context_menu_checkboxes;
 mod context_menu_demo;
@@ -619,6 +620,7 @@ pub fn all() -> Vec<Example> {
         view_example!(command_scrollable, CommandScrollable),
         view_example!(command_shortcuts, CommandShortcuts),
         view_example!(confirmation_demo, ConfirmationDemo),
+        element_example!(context_demo, cx),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
         view_example!(context_menu_demo, ContextMenuDemo),
