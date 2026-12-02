@@ -18,3 +18,8 @@ rsmarkup = { path = "crates/rsmarkup", version = "0.1.0" }
 rustcn = { path = "crates/rustcn", version = "0.1.0" }
 trybuild = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# Dependencies (GPUI, taffy) are built with optimizations in dev builds: unoptimized, the
+# demo takes about 55 ms instead of 13 ms to draw a frame of its largest pages.
+[profile.dev.package."*"]
+opt-level = 3
