@@ -9,7 +9,8 @@ description: Displays rich content in a portal, triggered by a button.
 
 ```rust
 use rustcn::{
-    Button, ButtonVariant, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle,
+    Button, ButtonVariant, Popover, PopoverContent, PopoverDescription,
+    PopoverHeader, PopoverTitle,
 };
 ```
 
