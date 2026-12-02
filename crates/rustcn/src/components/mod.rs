@@ -31,6 +31,7 @@ pub(crate) mod message;
 pub(crate) mod message_scroller;
 pub(crate) mod native_select;
 pub(crate) mod navigation_menu;
+pub(crate) mod pagination;
 pub(crate) mod popover;
 pub(crate) mod resizable;
 pub(crate) mod scroll_area;

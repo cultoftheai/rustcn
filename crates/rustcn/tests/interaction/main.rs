@@ -34,6 +34,7 @@ mod message;
 mod message_scroller;
 mod native_select;
 mod navigation_menu;
+mod pagination;
 mod popover;
 mod resizable;
 mod scroll_area;

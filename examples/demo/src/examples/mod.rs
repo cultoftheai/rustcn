@@ -211,6 +211,9 @@ mod native_select_disabled;
 mod native_select_groups;
 mod native_select_invalid;
 mod navigation_menu_demo;
+mod pagination_demo;
+mod pagination_icons_only;
+mod pagination_simple;
 mod popover_alignments;
 mod popover_basic;
 mod popover_demo;
@@ -547,6 +550,9 @@ pub fn all() -> Vec<Example> {
         view_example!(native_select_groups, NativeSelectGroups),
         view_example!(native_select_invalid, NativeSelectInvalid),
         element_example!(navigation_menu_demo, cx),
+        element_example!(pagination_demo),
+        view_example!(pagination_icons_only, PaginationIconsOnly),
+        element_example!(pagination_simple),
         view_example!(popover_alignments, PopoverAlignments),
         view_example!(popover_basic, PopoverBasic),
         view_example!(popover_demo, PopoverDemo),
