@@ -294,6 +294,7 @@ mod message_scroller_previous_context;
 mod message_scroller_scrollable;
 mod message_scroller_streaming;
 mod message_scroller_visibility;
+mod model_selector_demo;
 mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
@@ -775,6 +776,7 @@ pub fn all() -> Vec<Example> {
         ),
         view_example!(message_scroller_streaming, MessageScrollerStreaming),
         view_example!(message_scroller_visibility, MessageScrollerVisibility),
+        view_example!(model_selector_demo, ModelSelectorDemo),
         view_example!(native_select_demo, NativeSelectDemo),
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),
