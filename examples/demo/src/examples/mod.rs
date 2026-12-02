@@ -185,6 +185,12 @@ mod separator_vertical;
 mod sheet_demo;
 mod sheet_no_close_button;
 mod sheet_side;
+mod slider_controlled;
+mod slider_demo;
+mod slider_disabled;
+mod slider_multiple;
+mod slider_range;
+mod slider_vertical;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -442,6 +448,12 @@ pub fn all() -> Vec<Example> {
         view_example!(sheet_demo, SheetDemo),
         view_example!(sheet_no_close_button, SheetNoCloseButton),
         view_example!(sheet_side, SheetSides),
+        view_example!(slider_controlled, SliderControlled),
+        view_example!(slider_demo, SliderDemo),
+        element_example!(slider_disabled),
+        view_example!(slider_multiple, SliderMultiple),
+        view_example!(slider_range, SliderRange),
+        view_example!(slider_vertical, SliderVertical),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),

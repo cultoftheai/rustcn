@@ -34,6 +34,7 @@ mod scroll_area;
 mod select;
 mod separator;
 mod sheet;
+mod slider;
 mod spinner;
 mod table;
 mod toast;

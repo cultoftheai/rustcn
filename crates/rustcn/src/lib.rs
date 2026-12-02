@@ -92,6 +92,7 @@ pub use components::select::{
 };
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::sheet::{Sheet, SheetFooter, SheetSide};
+pub use components::slider::{Slider, SliderOrientation};
 pub use components::spinner::Spinner;
 pub use components::table::{
     Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
@@ -141,9 +142,9 @@ pub mod prelude {
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
         ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
         SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
-        SheetFooter, SheetSide, Spinner, Table, TableBody, TableCell, TableFooter, TableHead,
-        TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle,
-        ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
+        SheetFooter, SheetSide, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell,
+        TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
+        Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
         TypographyVariant, cover_image,
     };
 }
