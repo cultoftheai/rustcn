@@ -83,7 +83,7 @@ impl Render for ChartDemo {
             ),
         ];
         markup! {
-            <Card w_full py_0 pb_4 shadow_none>
+            <Card w_full py_0 pb_4>
                 <CardHeader p_0 items_center border_b_1 border_color={theme.border}>
                     <CardTitle px_6>"Bar Chart - Interactive"</CardTitle>
                     <CardDescription px_6>"Showing total visitors for the last 3 months"</CardDescription>
