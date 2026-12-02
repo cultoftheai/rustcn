@@ -92,10 +92,10 @@ pub struct SelectTrigger {
 }
 
 /// The list a [`Select`] opens. Its style applies to the list panel.
-#[derive(Default)]
 pub struct SelectContent {
     style: StyleRefinement,
     entries: Vec<SelectEntry>,
+    align_item_with_trigger: bool,
 }
 
 /// A group of entries of a [`SelectContent`], padded by 4px.
@@ -228,10 +228,27 @@ impl SelectTrigger {
     }
 }
 
+impl Default for SelectContent {
+    fn default() -> Self {
+        Self {
+            style: StyleRefinement::default(),
+            entries: Vec::new(),
+            align_item_with_trigger: true,
+        }
+    }
+}
+
 impl SelectContent {
     /// An empty list.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Opens the list so that the selected item is over the trigger when `true` (the
+    /// default), or always below the trigger when `false`.
+    pub fn align_item_with_trigger(mut self, align: bool) -> Self {
+        self.align_item_with_trigger = align;
+        self
     }
 
     /// Adds a group, a label, an item or a separator.
@@ -541,10 +558,13 @@ impl List {
         };
         let viewport = window.viewport_size();
         let (tops, list_height) = item_tops(&content.entries);
-        let selected_top = self.selected.and_then(|ix| tops.get(ix).copied());
+        let selected_top = self
+            .selected
+            .filter(|_| content.align_item_with_trigger)
+            .and_then(|ix| tops.get(ix).copied());
         let placed = placement(trigger, viewport, list_height, selected_top);
         self.scroll_to_start(&placed, cx);
-        let SelectContent { style, entries } = content;
+        let SelectContent { style, entries, .. } = content;
         let rows = self.entries(entries);
         let panel = self.panel(&placed, &style, cx).children(rows);
         let catcher = outside_click_catcher(&self.state, viewport);
@@ -870,6 +890,16 @@ mod tests {
         assert_eq!(item.value, Some(SharedString::from("a")));
         assert_eq!(item.label, SharedString::from("A"));
         assert!(item.disabled);
+    }
+
+    #[test]
+    fn content_aligns_the_selected_item_with_the_trigger_by_default() {
+        assert!(SelectContent::new().align_item_with_trigger);
+        assert!(
+            !SelectContent::new()
+                .align_item_with_trigger(false)
+                .align_item_with_trigger
+        );
     }
 
     #[test]

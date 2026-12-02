@@ -54,6 +54,12 @@ Select::new()
     )
 ```
 
+## Align Item With Trigger
+
+Use `align_item_with_trigger` on `SelectContent` to control whether the selected item aligns with the trigger. When `true` (default), the list opens so the selected item appears over the trigger. When `false`, the list opens below the trigger.
+
+<ComponentPreview name="select_align_item" />
+
 ## Groups
 
 Use `SelectGroup`, `SelectLabel`, and `SelectSeparator` to organize items.
@@ -89,6 +95,7 @@ Use the `invalid` attribute on `SelectTrigger` to show an error state. Show the 
 | `SelectTrigger::size` | `SelectSize::Default \| Small` | `Default` |
 | `SelectTrigger::invalid` | `bool` | `false` |
 | `SelectTrigger::placeholder` | `impl Into<SharedString>` | empty |
+| `SelectContent::align_item_with_trigger` | `bool` | `true` |
 | `SelectContent::child` | `impl Into<SelectEntry>` | - |
 | `SelectContent::children` | `impl IntoIterator<Item = impl Into<SelectEntry>>` | - |
 | `SelectGroup::child` | `impl Into<SelectEntry>` | - |

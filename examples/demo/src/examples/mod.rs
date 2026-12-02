@@ -232,6 +232,7 @@ mod resizable_handle;
 mod resizable_vertical;
 mod scroll_area_demo;
 mod scroll_area_horizontal_demo;
+mod select_align_item;
 mod select_demo;
 mod select_disabled;
 mod select_groups;
@@ -262,6 +263,12 @@ mod spinner_custom;
 mod spinner_demo;
 mod spinner_empty;
 mod spinner_size;
+mod switch_choice_card;
+mod switch_demo;
+mod switch_description;
+mod switch_disabled;
+mod switch_invalid;
+mod switch_sizes;
 mod table_actions;
 mod table_demo;
 mod table_footer;
@@ -586,6 +593,7 @@ pub fn all() -> Vec<Example> {
         element_example!(resizable_vertical, cx),
         element_example!(scroll_area_demo, cx),
         element_example!(scroll_area_horizontal_demo, cx),
+        view_example!(select_align_item, SelectAlignItem),
         view_example!(select_demo, SelectDemo),
         element_example!(select_disabled),
         view_example!(select_groups, SelectGroups),
@@ -616,6 +624,12 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_demo, cx),
         element_example!(spinner_empty),
         element_example!(spinner_size),
+        view_example!(switch_choice_card, SwitchChoiceCard),
+        view_example!(switch_demo, SwitchDemo),
+        view_example!(switch_description, SwitchDescription),
+        element_example!(switch_disabled),
+        view_example!(switch_invalid, SwitchInvalid),
+        view_example!(switch_sizes, SwitchSizes),
         view_example!(table_actions, TableActions),
         element_example!(table_demo),
         element_example!(table_footer),

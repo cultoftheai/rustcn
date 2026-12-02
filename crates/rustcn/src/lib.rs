@@ -120,6 +120,7 @@ pub use components::sheet::{Sheet, SheetFooter, SheetSide};
 pub use components::skeleton::Skeleton;
 pub use components::slider::{Slider, SliderOrientation};
 pub use components::spinner::Spinner;
+pub use components::switch::{Switch, SwitchSize};
 pub use components::table::{
     Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
 };
@@ -184,12 +185,12 @@ pub mod prelude {
         ResizableOrientation, ResizablePanel, ResizablePanelGroup, ScrollArea, Select,
         SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
         SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide,
-        Skeleton, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell, TableFooter,
-        TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList, TabsListVariant,
-        TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState, Theme, ThemeMode,
-        Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
-        ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
-        Typography, TypographyVariant, XAxis, cover_image,
+        Skeleton, Slider, SliderOrientation, Spinner, Switch, SwitchSize, Table, TableBody,
+        TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent,
+        TabsList, TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent,
+        TextareaState, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup,
+        ToggleGroupItem, ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign,
+        TooltipSide, Typography, TypographyVariant, XAxis, cover_image,
     };
 }
 

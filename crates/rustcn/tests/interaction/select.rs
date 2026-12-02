@@ -95,6 +95,20 @@ fn clicking_item_reports_its_value_and_closes_the_list(cx: &mut TestAppContext) 
 }
 
 #[gpui::test]
+fn unaligned_list_opens_below_the_trigger_with_a_selected_item(cx: &mut TestAppContext) {
+    let (cx, values, bounds) = select_window(cx, |select| {
+        select.value(some("b")).child(
+            SelectContent::new()
+                .align_item_with_trigger(false)
+                .children([item("a"), item("b"), item("c")]),
+        )
+    });
+    click_at(cx, bounds.center());
+    click_at(cx, row_center(bounds, 0));
+    assert_eq!(logged(&values), vec![some("a")]);
+}
+
+#[gpui::test]
 fn choosing_the_item_without_value_reports_none(cx: &mut TestAppContext) {
     let (cx, values, bounds) = select_window(cx, |select| {
         select.value(some("a")).child(

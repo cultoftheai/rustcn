@@ -46,6 +46,7 @@ mod sheet;
 mod skeleton;
 mod slider;
 mod spinner;
+mod switch;
 mod table;
 mod tabs;
 mod textarea;

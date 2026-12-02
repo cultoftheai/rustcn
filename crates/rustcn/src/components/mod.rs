@@ -43,6 +43,7 @@ pub(crate) mod sheet;
 pub(crate) mod skeleton;
 pub(crate) mod slider;
 pub(crate) mod spinner;
+pub(crate) mod switch;
 pub(crate) mod table;
 pub(crate) mod tabs;
 pub(crate) mod textarea;
