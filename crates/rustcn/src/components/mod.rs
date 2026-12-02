@@ -10,6 +10,7 @@ pub(crate) mod badge;
 pub(crate) mod breadcrumb;
 pub(crate) mod bubble;
 pub(crate) mod button;
+pub(crate) mod button_group;
 pub(crate) mod card;
 pub(crate) mod code_block;
 pub(crate) mod collapsible;

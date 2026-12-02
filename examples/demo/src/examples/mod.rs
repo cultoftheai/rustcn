@@ -59,6 +59,15 @@ mod button_default;
 mod button_demo;
 mod button_destructive;
 mod button_ghost;
+mod button_group_demo;
+mod button_group_dropdown;
+mod button_group_input;
+mod button_group_orientation;
+mod button_group_popover;
+mod button_group_select;
+mod button_group_separator;
+mod button_group_size;
+mod button_group_split;
 mod button_icon;
 mod button_link;
 mod button_outline;
@@ -129,6 +138,7 @@ mod hover_card_demo;
 mod hover_card_sides;
 mod input_badge;
 mod input_basic;
+mod input_button_group;
 mod input_demo;
 mod input_disabled;
 mod input_field;
@@ -351,6 +361,15 @@ pub fn all() -> Vec<Example> {
         element_example!(button_demo),
         element_example!(button_destructive),
         element_example!(button_ghost),
+        view_example!(button_group_demo, ButtonGroupDemo),
+        view_example!(button_group_dropdown, ButtonGroupDropdown),
+        element_example!(button_group_input),
+        element_example!(button_group_orientation),
+        view_example!(button_group_popover, ButtonGroupPopover),
+        view_example!(button_group_select, ButtonGroupSelect),
+        element_example!(button_group_separator),
+        element_example!(button_group_size),
+        element_example!(button_group_split),
         element_example!(button_icon),
         element_example!(button_link),
         element_example!(button_outline),
@@ -421,6 +440,7 @@ pub fn all() -> Vec<Example> {
         element_example!(hover_card_sides),
         element_example!(input_badge, cx),
         element_example!(input_basic),
+        element_example!(input_button_group, cx),
         element_example!(input_demo, cx),
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),

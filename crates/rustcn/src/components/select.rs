@@ -9,7 +9,10 @@ use gpui::{
 };
 
 use crate::{
-    components::native_select::{NativeSelectColors, colors, invalid_ring, list_shadow},
+    components::{
+        button_group::take_joint,
+        native_select::{NativeSelectColors, colors, invalid_ring, list_shadow},
+    },
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme},
 };
@@ -322,6 +325,9 @@ impl RenderOnce for Select {
         let metrics = metrics(trigger.size, &theme);
         let (text, muted) = trigger_text(&content.entries, &self.value, &trigger.placeholder);
         let mut trigger_box = trigger_box(&self.id, metrics, colors, &theme)
+            .when_some(take_joint(cx), |trigger_box, joint| {
+                joint.apply(trigger_box)
+            })
             .child(value_text(text, muted, &theme))
             .child(chevron(&theme));
         if !self.disabled {

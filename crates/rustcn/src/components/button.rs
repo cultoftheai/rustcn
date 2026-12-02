@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::{
-    components::spinner::Spinner,
+    components::{button_group::take_joint, spinner::Spinner},
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -155,6 +155,7 @@ impl Button {
 
 impl RenderOnce for Button {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let joint = take_joint(cx);
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
         let colors = if self.expanded {
@@ -168,7 +169,8 @@ impl RenderOnce for Button {
             self.icon_start.is_some() || self.spinner_start.is_some(),
             self.icon_end.is_some() || self.spinner_end.is_some(),
         );
-        let base = sized(base(self.id, &colors), &metrics, sides);
+        let base = sized(base(self.id, &colors), &metrics, sides)
+            .when_some(joint, |base, joint| joint.apply(base));
         let mut root = if self.disabled {
             base.opacity(0.5)
         } else {

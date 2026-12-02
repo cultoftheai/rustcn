@@ -69,6 +69,12 @@ Use `Badge` in the label to highlight a recommended field.
 
 <ComponentPreview name="input_badge" />
 
+## Button Group
+
+To add buttons to an input, use the `ButtonGroup` component. See the Button Group page for more examples.
+
+<ComponentPreview name="input_button_group" />
+
 ## Form
 
 A full form example with multiple inputs, a select, and a button.

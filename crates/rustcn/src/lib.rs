@@ -34,6 +34,9 @@ pub use components::bubble::{
     BubbleVariant,
 };
 pub use components::button::{Button, ButtonSize, ButtonVariant};
+pub use components::button_group::{
+    ButtonGroup, ButtonGroupOrientation, ButtonGroupSeparator, ButtonGroupText,
+};
 pub use components::card::{
     Card, CardAction, CardChild, CardContent, CardDescription, CardFooter, CardHeader,
     CardHeaderChild, CardSize, CardTitle,
@@ -125,7 +128,8 @@ pub mod prelude {
         AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Breadcrumb,
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Bubble, BubbleAlign, BubbleChild, BubbleContent, BubbleGroup, BubbleReactions, BubbleSide,
-        BubbleVariant, Button, ButtonSize, ButtonVariant, Card, CardAction, CardChild, CardContent,
+        BubbleVariant, Button, ButtonGroup, ButtonGroupOrientation, ButtonGroupSeparator,
+        ButtonGroupText, ButtonSize, ButtonVariant, Card, CardAction, CardChild, CardContent,
         CardDescription, CardFooter, CardHeader, CardHeaderChild, CardSize, CardTitle, CodeBlock,
         CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
         CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,

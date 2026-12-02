@@ -12,6 +12,7 @@ mod badge;
 mod breadcrumb;
 mod bubble;
 mod button;
+mod button_group;
 mod card;
 mod code_block;
 mod collapsible;

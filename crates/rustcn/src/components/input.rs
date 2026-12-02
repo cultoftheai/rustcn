@@ -10,7 +10,7 @@ use gpui::{
 };
 
 use crate::{
-    components::native_select::invalid_ring,
+    components::{button_group::take_joint, native_select::invalid_ring},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -174,7 +174,9 @@ impl RenderOnce for Input {
         let state = self.resolve_state(window, cx);
         let focused = state.read(cx).focus_handle.is_focused(window);
         let colors = colors(focused, self.invalid, self.disabled, &theme);
-        let mut root = self.base(colors, &theme);
+        let mut root = self
+            .base(colors, &theme)
+            .when_some(take_joint(cx), |root, joint| joint.apply(root));
         root.style().refine(&self.style);
         let root = root
             .child(Line::new(state.clone(), self.placeholder))
