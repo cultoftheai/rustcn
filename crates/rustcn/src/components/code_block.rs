@@ -590,6 +590,7 @@ impl CodeBlockLine {
         let mut line = div()
             .relative()
             .flex()
+            .flex_none()
             .min_h(metrics.line_height)
             .px(metrics.padding_x)
             .when_some(colors.background, |line, background| line.bg(background))

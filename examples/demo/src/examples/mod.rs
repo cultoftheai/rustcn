@@ -384,6 +384,8 @@ mod tabs_icons;
 mod tabs_line;
 mod tabs_vertical;
 mod task_demo;
+mod terminal_demo;
+mod terminal_error;
 mod textarea_button;
 mod textarea_demo;
 mod textarea_disabled;
@@ -868,6 +870,8 @@ pub fn all() -> Vec<Example> {
         view_example!(tabs_line, TabsLine),
         view_example!(tabs_vertical, TabsVertical),
         view_example!(task_demo, TaskDemo),
+        view_example!(terminal_demo, TerminalDemo),
+        view_example!(terminal_error, TerminalError),
         element_example!(textarea_button),
         element_example!(textarea_demo),
         element_example!(textarea_disabled),

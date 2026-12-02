@@ -3,7 +3,7 @@
 use gpui::{Modifiers, SharedString, TestAppContext, div, point, prelude::*, px};
 use rustcn::{
     CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader,
-    CodeBlockTitle,
+    CodeBlockLine, CodeBlockTitle,
 };
 
 use crate::support::{click, measure, open_window, rerender};
@@ -157,5 +157,33 @@ fn wrapped_block_next_to_a_long_line_keeps_its_height(cx: &mut TestAppContext) {
     assert!(
         example.size.height < px(220.),
         "one line, five lines and a gap, not {example:?}"
+    );
+}
+
+#[gpui::test]
+fn wrapped_lines_keep_their_height_when_the_content_scrolls(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        let line = |selector: &'static str, text: String| {
+            CodeBlockLine::new().child(div().debug_selector(move || selector.into()).child(text))
+        };
+        div()
+            .w(px(300.))
+            .child(
+                CodeBlock::new().child(
+                    CodeBlockContent::new()
+                        .wrap(true)
+                        .max_h(px(60.))
+                        .child(line("wrapped", "word ".repeat(40)))
+                        .child(line("next", "next".to_string())),
+                ),
+            )
+            .into_any_element()
+    });
+    rerender(cx);
+    let wrapped = cx.debug_bounds("wrapped").expect("line was not rendered");
+    let next = cx.debug_bounds("next").expect("line was not rendered");
+    assert!(
+        next.top() >= wrapped.bottom(),
+        "wrapped {wrapped:?}, next {next:?}"
     );
 }
