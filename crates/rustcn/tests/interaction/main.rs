@@ -36,6 +36,7 @@ mod native_select;
 mod navigation_menu;
 mod pagination;
 mod popover;
+mod progress;
 mod resizable;
 mod scroll_area;
 mod select;

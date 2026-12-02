@@ -218,6 +218,9 @@ mod popover_alignments;
 mod popover_basic;
 mod popover_demo;
 mod popover_form;
+mod progress_controlled;
+mod progress_demo;
+mod progress_label;
 mod resizable_demo;
 mod resizable_handle;
 mod resizable_vertical;
@@ -557,6 +560,9 @@ pub fn all() -> Vec<Example> {
         view_example!(popover_basic, PopoverBasic),
         view_example!(popover_demo, PopoverDemo),
         view_example!(popover_form, PopoverForm),
+        view_example!(progress_controlled, ProgressControlled),
+        view_example!(progress_demo, ProgressDemo),
+        element_example!(progress_label),
         element_example!(resizable_demo, cx),
         element_example!(resizable_handle, cx),
         element_example!(resizable_vertical, cx),

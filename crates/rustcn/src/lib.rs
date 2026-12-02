@@ -105,6 +105,7 @@ pub use components::popover::{
     Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
     PopoverTitle,
 };
+pub use components::progress::Progress;
 pub use components::resizable::{
     ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
 };
@@ -177,11 +178,11 @@ pub mod prelude {
         NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination, PaginationContent,
         PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
         Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
-        PopoverTitle, ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel,
-        ResizablePanelGroup, ScrollArea, Select, SelectContent, SelectEntry, SelectGroup,
-        SelectItem, SelectLabel, SelectSeparator, SelectSize, SelectTrigger, Separator,
-        SeparatorOrientation, Sheet, SheetFooter, SheetSide, Slider, SliderOrientation, Spinner,
-        Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs,
+        PopoverTitle, Progress, ResizableChild, ResizableHandle, ResizableOrientation,
+        ResizablePanel, ResizablePanelGroup, ScrollArea, Select, SelectContent, SelectEntry,
+        SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectSize, SelectTrigger,
+        Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide, Slider, SliderOrientation,
+        Spinner, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs,
         TabsChild, TabsContent, TabsList, TabsListVariant, TabsOrientation, TabsTrigger, Textarea,
         TextareaEvent, TextareaState, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle,
         ToggleGroup, ToggleGroupItem, ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip,
