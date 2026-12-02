@@ -45,6 +45,7 @@ pub(crate) mod scroll_area;
 pub(crate) mod select;
 pub(crate) mod separator;
 pub(crate) mod sheet;
+pub(crate) mod sidebar;
 pub(crate) mod skeleton;
 pub(crate) mod slider;
 pub(crate) mod spinner;

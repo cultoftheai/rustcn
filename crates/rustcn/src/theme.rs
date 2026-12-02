@@ -60,6 +60,20 @@ pub struct Theme {
     pub chart_4: Hsla,
     /// The fifth chart color (`--chart-5`), the same in both themes.
     pub chart_5: Hsla,
+    /// The background of a sidebar (`--sidebar`).
+    pub sidebar: Hsla,
+    /// The text of a sidebar (`--sidebar-foreground`).
+    pub sidebar_foreground: Hsla,
+    /// The background of a highlighted element in a sidebar (`--sidebar-primary`).
+    pub sidebar_primary: Hsla,
+    /// The text on [`Theme::sidebar_primary`] (`--sidebar-primary-foreground`).
+    pub sidebar_primary_foreground: Hsla,
+    /// The background of a hovered or active sidebar item (`--sidebar-accent`).
+    pub sidebar_accent: Hsla,
+    /// The text on [`Theme::sidebar_accent`] (`--sidebar-accent-foreground`).
+    pub sidebar_accent_foreground: Hsla,
+    /// The borders and separators of a sidebar (`--sidebar-border`).
+    pub sidebar_border: Hsla,
     pub radius_sm: Pixels,
     pub radius_md: Pixels,
     pub radius_lg: Pixels,
@@ -113,6 +127,13 @@ impl Theme {
             chart_3: hsl(221.3, 97.1, 53.5),
             chart_4: hsl(225.3, 84.1, 49.),
             chart_5: hsl(227.1, 75.7, 41.1),
+            sidebar: hsl(0., 0., 98.),
+            sidebar_foreground: hsl(0., 0., 0.),
+            sidebar_primary: hsl(0., 0., 9.1),
+            sidebar_primary_foreground: hsl(0., 0., 98.),
+            sidebar_accent: hsl(0., 0., 96.1),
+            sidebar_accent_foreground: hsl(0., 0., 9.1),
+            sidebar_border: hsl(0., 0., 89.8),
             radius_sm: px(6.),
             radius_md: px(8.),
             radius_lg: px(10.),
@@ -156,6 +177,13 @@ impl Theme {
             ring: hsl(0., 0., 45.2),
             selection: hsl(0., 0., 89.8),
             selection_foreground: hsl(0., 0., 9.1),
+            sidebar: hsl(0., 0., 9.1),
+            sidebar_foreground: hsl(0., 0., 98.),
+            sidebar_primary: hsl(225.3, 84.1, 49.),
+            sidebar_primary_foreground: hsl(0., 0., 98.),
+            sidebar_accent: hsl(0., 0., 14.9),
+            sidebar_accent_foreground: hsl(0., 0., 98.),
+            sidebar_border: hsl(0., 0., 100.).opacity(0.1),
             ..Self::light()
         }
     }
@@ -277,6 +305,45 @@ mod tests {
                 theme.mode()
             );
         }
+    }
+
+    #[test]
+    fn sidebar_tokens_match_shadcn_v4() {
+        let sidebar_tokens = |theme: Theme| {
+            [
+                theme.sidebar,
+                theme.sidebar_foreground,
+                theme.sidebar_primary,
+                theme.sidebar_primary_foreground,
+                theme.sidebar_accent,
+                theme.sidebar_accent_foreground,
+                theme.sidebar_border,
+            ]
+        };
+        assert_eq!(
+            sidebar_tokens(Theme::light()),
+            [
+                hsl(0., 0., 98.),
+                hsl(0., 0., 0.),
+                hsl(0., 0., 9.1),
+                hsl(0., 0., 98.),
+                hsl(0., 0., 96.1),
+                hsl(0., 0., 9.1),
+                hsl(0., 0., 89.8),
+            ]
+        );
+        assert_eq!(
+            sidebar_tokens(Theme::dark()),
+            [
+                hsl(0., 0., 9.1),
+                hsl(0., 0., 98.),
+                hsl(225.3, 84.1, 49.),
+                hsl(0., 0., 98.),
+                hsl(0., 0., 14.9),
+                hsl(0., 0., 98.),
+                hsla(0., 0., 1., 0.1),
+            ]
+        );
     }
 
     #[test]

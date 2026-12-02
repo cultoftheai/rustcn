@@ -137,6 +137,14 @@ pub use components::select::{
 };
 pub use components::separator::{Separator, SeparatorOrientation};
 pub use components::sheet::{Sheet, SheetFooter, SheetSide};
+pub use components::sidebar::{
+    Sidebar, SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction,
+    SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu,
+    SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize,
+    SidebarMenuButtonVariant, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub,
+    SidebarMenuSubButton, SidebarMenuSubButtonSize, SidebarMenuSubItem, SidebarProvider,
+    SidebarRail, SidebarSeparator, SidebarSide, SidebarTrigger, SidebarVariant,
+};
 pub use components::skeleton::Skeleton;
 pub use components::slider::{Slider, SliderOrientation};
 pub use components::spinner::Spinner;
@@ -214,11 +222,17 @@ pub mod prelude {
         RadioGroup, RadioGroupItem, ResizableChild, ResizableHandle, ResizableOrientation,
         ResizablePanel, ResizablePanelGroup, ScrollArea, Select, SelectContent, SelectEntry,
         SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectSize, SelectTrigger,
-        Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide, Skeleton, Slider,
-        SliderOrientation, Spinner, Switch, SwitchSize, Table, TableBody, TableCell, TableFooter,
-        TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList, TabsListVariant,
-        TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState, Theme, ThemeMode,
-        Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
+        Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide, Sidebar,
+        SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction,
+        SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset,
+        SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize,
+        SidebarMenuButtonVariant, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub,
+        SidebarMenuSubButton, SidebarMenuSubButtonSize, SidebarMenuSubItem, SidebarProvider,
+        SidebarRail, SidebarSeparator, SidebarSide, SidebarTrigger, SidebarVariant, Skeleton,
+        Slider, SliderOrientation, Spinner, Switch, SwitchSize, Table, TableBody, TableCell,
+        TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList,
+        TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState,
+        Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
         ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
         Typography, TypographyVariant, XAxis, cover_image,
     };
@@ -227,8 +241,8 @@ pub mod prelude {
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`Carousel`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`],
-/// [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`] and
-/// [`Textarea`].
+/// [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`],
+/// [`Sidebar`] and [`Textarea`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -243,5 +257,6 @@ pub fn init(cx: &mut App) {
     components::popover::bind_keys(cx);
     components::select::bind_keys(cx);
     components::sheet::bind_keys(cx);
+    components::sidebar::bind_keys(cx);
     components::textarea::bind_keys(cx);
 }

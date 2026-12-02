@@ -293,6 +293,7 @@ mod separator_vertical;
 mod sheet_demo;
 mod sheet_no_close_button;
 mod sheet_side;
+mod sidebar_demo;
 mod skeleton_avatar;
 mod skeleton_card;
 mod skeleton_demo;
@@ -702,6 +703,7 @@ pub fn all() -> Vec<Example> {
         view_example!(sheet_demo, SheetDemo),
         view_example!(sheet_no_close_button, SheetNoCloseButton),
         view_example!(sheet_side, SheetSides),
+        view_example!(sidebar_demo, SidebarDemo),
         element_example!(skeleton_avatar),
         element_example!(skeleton_card),
         element_example!(skeleton_demo),
