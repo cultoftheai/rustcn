@@ -1,5 +1,5 @@
-//! The text, selection and marked text of an input, edited by grapheme. Offsets are UTF-8
-//! byte offsets of the text.
+//! The text, selection and marked text of an input or a textarea, edited by grapheme.
+//! Offsets are UTF-8 byte offsets of the text.
 
 use std::ops::Range;
 
@@ -8,7 +8,7 @@ use unicode_segmentation::UnicodeSegmentation;
 /// The editing state of one line of text: the text, the selected range with the side of its
 /// caret, and the range of marked (IME composition) text.
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
-pub(super) struct Buffer {
+pub(crate) struct Buffer {
     text: String,
     selected: Range<usize>,
     reversed: bool,
@@ -16,28 +16,28 @@ pub(super) struct Buffer {
 }
 
 impl Buffer {
-    pub(super) fn text(&self) -> &str {
+    pub(crate) fn text(&self) -> &str {
         &self.text
     }
 
-    pub(super) fn selected(&self) -> Range<usize> {
+    pub(crate) fn selected(&self) -> Range<usize> {
         self.selected.clone()
     }
 
-    pub(super) fn reversed(&self) -> bool {
+    pub(crate) fn reversed(&self) -> bool {
         self.reversed
     }
 
-    pub(super) fn marked(&self) -> Option<Range<usize>> {
+    pub(crate) fn marked(&self) -> Option<Range<usize>> {
         self.marked.clone()
     }
 
-    pub(super) fn selected_text(&self) -> &str {
+    pub(crate) fn selected_text(&self) -> &str {
         &self.text[self.selected.clone()]
     }
 
     /// The caret: the end of the selection the user moves.
-    pub(super) fn cursor(&self) -> usize {
+    pub(crate) fn cursor(&self) -> usize {
         if self.reversed {
             self.selected.start
         } else {
@@ -46,20 +46,20 @@ impl Buffer {
     }
 
     /// Replaces the text and puts the caret at its end, without selection or marked text.
-    pub(super) fn set_text(&mut self, text: &str) {
+    pub(crate) fn set_text(&mut self, text: &str) {
         self.text = text.to_owned();
         self.move_to(self.text.len());
         self.marked = None;
     }
 
     /// Puts the caret at `offset` and clears the selection.
-    pub(super) fn move_to(&mut self, offset: usize) {
+    pub(crate) fn move_to(&mut self, offset: usize) {
         self.selected = offset..offset;
         self.reversed = false;
     }
 
     /// Moves the caret to `offset` and keeps the other end of the selection.
-    pub(super) fn select_to(&mut self, offset: usize) {
+    pub(crate) fn select_to(&mut self, offset: usize) {
         if self.reversed {
             self.selected.start = offset;
         } else {
@@ -71,7 +71,7 @@ impl Buffer {
         }
     }
 
-    pub(super) fn left(&mut self) {
+    pub(crate) fn left(&mut self) {
         if self.selected.is_empty() {
             self.move_to(self.previous_boundary(self.cursor()));
         } else {
@@ -79,7 +79,7 @@ impl Buffer {
         }
     }
 
-    pub(super) fn right(&mut self) {
+    pub(crate) fn right(&mut self) {
         if self.selected.is_empty() {
             self.move_to(self.next_boundary(self.cursor()));
         } else {
@@ -87,11 +87,11 @@ impl Buffer {
         }
     }
 
-    pub(super) fn select_left(&mut self) {
+    pub(crate) fn select_left(&mut self) {
         self.select_to(self.previous_boundary(self.cursor()));
     }
 
-    pub(super) fn select_right(&mut self) {
+    pub(crate) fn select_right(&mut self) {
         self.select_to(self.next_boundary(self.cursor()));
     }
 
@@ -111,14 +111,14 @@ impl Buffer {
         self.select_to(self.text.len());
     }
 
-    pub(super) fn select_all(&mut self) {
+    pub(crate) fn select_all(&mut self) {
         self.move_to(0);
         self.select_to(self.text.len());
     }
 
     /// Removes the selection, or else the grapheme before the caret. Returns whether the text
     /// changed.
-    pub(super) fn backspace(&mut self) -> bool {
+    pub(crate) fn backspace(&mut self) -> bool {
         if self.selected.is_empty() {
             self.select_to(self.previous_boundary(self.cursor()));
         }
@@ -127,7 +127,7 @@ impl Buffer {
 
     /// Removes the selection, or else the grapheme after the caret. Returns whether the text
     /// changed.
-    pub(super) fn delete(&mut self) -> bool {
+    pub(crate) fn delete(&mut self) -> bool {
         if self.selected.is_empty() {
             self.select_to(self.next_boundary(self.cursor()));
         }
@@ -136,7 +136,7 @@ impl Buffer {
 
     /// Replaces `range` (or else the marked text, or else the selection) with `text`, puts the
     /// caret after it and ends the composition. Returns whether the text changed.
-    pub(super) fn replace(&mut self, range: Option<Range<usize>>, text: &str) -> bool {
+    pub(crate) fn replace(&mut self, range: Option<Range<usize>>, text: &str) -> bool {
         let range = self.target(range);
         let changed = self.splice(range.clone(), text);
         self.move_to(range.start + text.len());
@@ -147,7 +147,7 @@ impl Buffer {
     /// Replaces `range` (or else the marked text, or else the selection) with `text` and marks
     /// it as composed text. `selected` is a range inside `text`; without it the caret goes
     /// after `text`. Returns whether the text changed.
-    pub(super) fn replace_and_mark(
+    pub(crate) fn replace_and_mark(
         &mut self,
         range: Option<Range<usize>>,
         text: &str,
@@ -163,12 +163,12 @@ impl Buffer {
     }
 
     /// Ends the composition and keeps its text.
-    pub(super) fn unmark(&mut self) {
+    pub(crate) fn unmark(&mut self) {
         self.marked = None;
     }
 
     /// The UTF-16 offset of the byte offset `offset`.
-    pub(super) fn offset_to_utf16(&self, offset: usize) -> usize {
+    pub(crate) fn offset_to_utf16(&self, offset: usize) -> usize {
         utf8_to_utf16(&self.text, offset)
     }
 
@@ -177,11 +177,11 @@ impl Buffer {
         utf16_to_utf8(&self.text, offset)
     }
 
-    pub(super) fn range_to_utf16(&self, range: &Range<usize>) -> Range<usize> {
+    pub(crate) fn range_to_utf16(&self, range: &Range<usize>) -> Range<usize> {
         self.offset_to_utf16(range.start)..self.offset_to_utf16(range.end)
     }
 
-    pub(super) fn range_from_utf16(&self, range: &Range<usize>) -> Range<usize> {
+    pub(crate) fn range_from_utf16(&self, range: &Range<usize>) -> Range<usize> {
         self.offset_from_utf16(range.start)..self.offset_from_utf16(range.end)
     }
 
@@ -222,7 +222,7 @@ fn utf8_to_utf16(text: &str, offset: usize) -> usize {
 }
 
 /// The byte offset of the UTF-16 offset `offset` of `text`.
-pub(super) fn utf16_to_utf8(text: &str, offset: usize) -> usize {
+pub(crate) fn utf16_to_utf8(text: &str, offset: usize) -> usize {
     let mut utf16 = 0;
     for (ix, ch) in text.char_indices() {
         if utf16 >= offset {

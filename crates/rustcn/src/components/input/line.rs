@@ -278,7 +278,7 @@ pub(super) fn scroll_x(
 
 /// The runs of the shown string: `base`, with the selected range in `selection_color` and the
 /// marked range underlined.
-fn runs(
+pub(crate) fn runs(
     base: &TextRun,
     selection: Option<Range<usize>>,
     selection_color: Hsla,

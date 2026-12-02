@@ -100,6 +100,7 @@ pub use components::table::{
 pub use components::tabs::{
     Tabs, TabsChild, TabsContent, TabsList, TabsListVariant, TabsOrientation, TabsTrigger,
 };
+pub use components::textarea::{Textarea, TextareaEvent, TextareaState};
 pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
 pub use components::tooltip::{Tooltip, TooltipAlign, TooltipSide};
@@ -147,16 +148,16 @@ pub mod prelude {
         SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
         SheetFooter, SheetSide, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell,
         TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList,
-        TabsListVariant, TabsOrientation, TabsTrigger, Theme, ThemeMode, Toast, ToastId, ToastKind,
-        Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
-        TypographyVariant, cover_image,
+        TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState,
+        Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant,
+        Tooltip, TooltipAlign, TooltipSide, Typography, TypographyVariant, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`],
-/// [`Popover`], [`Select`] and [`Sheet`].
+/// [`Popover`], [`Select`], [`Sheet`] and [`Textarea`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -168,4 +169,5 @@ pub fn init(cx: &mut App) {
     components::popover::bind_keys(cx);
     components::select::bind_keys(cx);
     components::sheet::bind_keys(cx);
+    components::textarea::bind_keys(cx);
 }

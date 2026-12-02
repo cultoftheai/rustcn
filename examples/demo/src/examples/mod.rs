@@ -206,6 +206,11 @@ mod tabs_disabled;
 mod tabs_icons;
 mod tabs_line;
 mod tabs_vertical;
+mod textarea_button;
+mod textarea_demo;
+mod textarea_disabled;
+mod textarea_field;
+mod textarea_invalid;
 mod toast_demo;
 mod toast_promise;
 mod toast_types;
@@ -475,6 +480,11 @@ pub fn all() -> Vec<Example> {
         view_example!(tabs_icons, TabsIcons),
         view_example!(tabs_line, TabsLine),
         view_example!(tabs_vertical, TabsVertical),
+        element_example!(textarea_button),
+        element_example!(textarea_demo),
+        element_example!(textarea_disabled, cx),
+        element_example!(textarea_field, cx),
+        element_example!(textarea_invalid, cx),
         element_example!(toast_demo),
         element_example!(toast_promise),
         element_example!(toast_types),

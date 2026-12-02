@@ -14,8 +14,8 @@ use crate::{
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
-mod buffer;
-mod line;
+pub(crate) mod buffer;
+pub(crate) mod line;
 
 use buffer::{Buffer, utf16_to_utf8};
 use line::{Line, from_display, to_display};
@@ -504,15 +504,15 @@ impl EntityInputHandler for InputState {
 
 /// Colors of the box.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct InputColors {
-    background: Hsla,
-    border: Hsla,
-    ring: Option<Hsla>,
+pub(crate) struct InputColors {
+    pub(crate) background: Hsla,
+    pub(crate) border: Hsla,
+    pub(crate) ring: Option<Hsla>,
 }
 
 /// The box colors: the background follows `disabled` and the mode; the border and the ring
 /// follow `invalid`, which wins over `focused`, which counts only when enabled.
-fn colors(focused: bool, invalid: bool, disabled: bool, theme: &Theme) -> InputColors {
+pub(crate) fn colors(focused: bool, invalid: bool, disabled: bool, theme: &Theme) -> InputColors {
     let dark = theme.mode() == ThemeMode::Dark;
     let background = match (disabled, dark) {
         (false, false) => transparent_black(),

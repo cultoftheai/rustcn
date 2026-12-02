@@ -35,6 +35,7 @@ pub(crate) mod slider;
 pub(crate) mod spinner;
 pub(crate) mod table;
 pub(crate) mod tabs;
+pub(crate) mod textarea;
 pub(crate) mod toast;
 pub(crate) mod toggle;
 pub(crate) mod tooltip;
