@@ -18,7 +18,7 @@ use crate::{
 };
 
 pub(crate) mod placement;
-mod popup;
+pub(crate) mod popup;
 
 use placement::{Placement, placement};
 use popup::{Activation, PopupEvent, PopupState, Rows, send};

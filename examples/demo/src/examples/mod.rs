@@ -135,6 +135,17 @@ mod collapsible_basic;
 mod collapsible_demo;
 mod collapsible_file_tree;
 mod collapsible_settings;
+mod combobox_auto_highlight;
+mod combobox_basic;
+mod combobox_clear;
+mod combobox_custom;
+mod combobox_demo;
+mod combobox_disabled;
+mod combobox_groups;
+mod combobox_input_group;
+mod combobox_invalid;
+mod combobox_multiple;
+mod combobox_popup;
 mod command_basic;
 mod command_demo;
 mod command_groups;
@@ -588,6 +599,17 @@ pub fn all() -> Vec<Example> {
         view_example!(collapsible_demo, CollapsibleDemo),
         view_example!(collapsible_file_tree, CollapsibleFileTree),
         view_example!(collapsible_settings, CollapsibleSettings),
+        view_example!(combobox_auto_highlight, ComboboxAutoHighlight),
+        view_example!(combobox_basic, ComboboxBasic),
+        view_example!(combobox_clear, ComboboxClear),
+        view_example!(combobox_custom, ComboboxCustom),
+        view_example!(combobox_demo, ComboboxDemo),
+        element_example!(combobox_disabled),
+        view_example!(combobox_groups, ComboboxGroups),
+        view_example!(combobox_input_group, ComboboxInputGroup),
+        view_example!(combobox_invalid, ComboboxInvalid),
+        view_example!(combobox_multiple, ComboboxMultiple),
+        view_example!(combobox_popup, ComboboxPopup),
         view_example!(command_basic, CommandBasic),
         element_example!(command_demo, cx),
         view_example!(command_groups, CommandGroups),

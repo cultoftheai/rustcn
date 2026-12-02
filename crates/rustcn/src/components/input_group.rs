@@ -59,6 +59,7 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 pub struct InputGroup {
     style: StyleRefinement,
     children: Vec<InputGroupChild>,
+    in_combobox_content: bool,
 }
 
 /// The one-line control of an [`InputGroup`]: an [`Input`] without its own border.
@@ -157,6 +158,13 @@ impl InputGroup {
         children: impl IntoIterator<Item = impl Into<InputGroupChild>>,
     ) -> Self {
         self.children.extend(children.into_iter().map(Into::into));
+        self
+    }
+
+    /// Keeps the unfocused border and drops the focus ring, for the search field inside the
+    /// list of a combobox.
+    pub(crate) fn in_combobox_content(mut self, inside: bool) -> Self {
+        self.in_combobox_content = inside;
         self
     }
 }
@@ -368,7 +376,12 @@ impl RenderOnce for InputGroup {
         let focused = handle
             .as_ref()
             .is_some_and(|handle| handle.is_focused(window));
-        let colors = colors(focused, invalid, disabled, &theme);
+        let colors = colors(
+            shows_focus(focused, self.in_combobox_content),
+            invalid,
+            disabled,
+            &theme,
+        );
         let mut root = base(&layout, colors, disabled, &theme)
             .when_some(joint, |root, joint| joint.apply(root));
         root.style().refine(&self.style);
@@ -491,6 +504,11 @@ fn rank(child: &InputGroupChild) -> u8 {
 fn ordered(mut children: Vec<InputGroupChild>) -> Vec<InputGroupChild> {
     children.sort_by_key(rank);
     children
+}
+
+/// Whether the box shows the focus of its control: not inside the list of a combobox.
+fn shows_focus(focused: bool, in_combobox_content: bool) -> bool {
+    focused && !in_combobox_content
 }
 
 /// The box colors: those of an `Input`, except that an invalid border is always
@@ -797,6 +815,20 @@ mod tests {
             );
         }
         assert_eq!(dark.mode(), ThemeMode::Dark);
+    }
+
+    #[test]
+    fn in_combobox_content_is_stored_and_ignores_focus() {
+        assert!(!InputGroup::new().in_combobox_content);
+        assert!(
+            InputGroup::new()
+                .in_combobox_content(true)
+                .in_combobox_content
+        );
+        assert!(shows_focus(true, false));
+        assert!(!shows_focus(true, true));
+        assert!(!shows_focus(false, false));
+        assert!(!shows_focus(false, true));
     }
 
     #[test]

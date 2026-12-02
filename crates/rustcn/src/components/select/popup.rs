@@ -30,7 +30,7 @@ fn next_open(open: bool, event: PopupEvent) -> bool {
 
 /// The enabled item after (or before) `current`, wrapping around. Without `current`, the
 /// first (or last) enabled item.
-pub(super) fn step(enabled: &[bool], current: Option<usize>, forward: bool) -> Option<usize> {
+pub(crate) fn step(enabled: &[bool], current: Option<usize>, forward: bool) -> Option<usize> {
     let len = enabled.len();
     (1..=len)
         .map(|offset| match (current, forward) {

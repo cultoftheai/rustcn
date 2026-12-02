@@ -61,6 +61,10 @@ pub use components::code_block::{
     CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant,
 };
 pub use components::collapsible::{Collapsible, CollapsibleContent, CollapsibleTrigger};
+pub use components::combobox::{
+    Combobox, ComboboxChips, ComboboxContent, ComboboxEntry, ComboboxGroup, ComboboxInput,
+    ComboboxItem, ComboboxLabel, ComboboxSeparator, ComboboxTrigger,
+};
 pub use components::command::{
     Command, CommandChild, CommandDialog, CommandEmpty, CommandEntry, CommandGroup, CommandInput,
     CommandItem, CommandItemChild, CommandList, CommandSeparator,
@@ -202,7 +206,9 @@ pub mod prelude {
         CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
         CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
         CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, Collapsible,
-        CollapsibleContent, CollapsibleTrigger, Command, CommandChild, CommandDialog, CommandEmpty,
+        CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxChips, ComboboxContent,
+        ComboboxEntry, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel,
+        ComboboxSeparator, ComboboxTrigger, Command, CommandChild, CommandDialog, CommandEmpty,
         CommandEntry, CommandGroup, CommandInput, CommandItem, CommandItemChild, CommandList,
         CommandSeparator, ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem,
         ContextMenuContent, ContextMenuEntry, ContextMenuGroup, ContextMenuItem,
@@ -261,14 +267,15 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`Carousel`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`],
-/// [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`],
-/// [`Sidebar`] and [`Textarea`].
+/// [`Carousel`], [`Combobox`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`],
+/// [`DropdownMenu`], [`Input`], [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`],
+/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
     components::carousel::bind_keys(cx);
+    components::combobox::bind_keys(cx);
     components::command::bind_keys(cx);
     components::dialog::bind_keys(cx);
     components::drawer::bind_keys(cx);
