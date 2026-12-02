@@ -304,6 +304,8 @@ mod navigation_menu_demo;
 mod pagination_demo;
 mod pagination_icons_only;
 mod pagination_simple;
+mod plan_demo;
+mod plan_description;
 mod popover_alignments;
 mod popover_basic;
 mod popover_demo;
@@ -797,6 +799,8 @@ pub fn all() -> Vec<Example> {
         element_example!(pagination_demo),
         view_example!(pagination_icons_only, PaginationIconsOnly),
         element_example!(pagination_simple),
+        view_example!(plan_demo, PlanDemo),
+        view_example!(plan_description, PlanDescription),
         view_example!(popover_alignments, PopoverAlignments),
         view_example!(popover_basic, PopoverBasic),
         view_example!(popover_demo, PopoverDemo),
