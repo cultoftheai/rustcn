@@ -89,6 +89,13 @@ mod card_edge_to_edge;
 mod card_image;
 mod card_small;
 mod card_spacing;
+mod chart_demo;
+mod chart_example;
+mod chart_example_axis;
+mod chart_example_grid;
+mod chart_example_legend;
+mod chart_example_tooltip;
+mod chart_tooltip;
 mod code_block_actions;
 mod code_block_basic;
 mod code_block_chat;
@@ -399,6 +406,13 @@ pub fn all() -> Vec<Example> {
         element_example!(card_image, cx),
         element_example!(card_small, cx),
         view_example!(card_spacing, CardSpacing),
+        view_example!(chart_demo, ChartDemo),
+        element_example!(chart_example),
+        element_example!(chart_example_axis),
+        element_example!(chart_example_grid),
+        element_example!(chart_example_legend),
+        element_example!(chart_example_tooltip),
+        element_example!(chart_tooltip, cx),
         view_example!(code_block_actions, CodeBlockActionsExample),
         element_example!(code_block_basic),
         element_example!(code_block_chat, cx),

@@ -50,6 +50,16 @@ pub struct Theme {
     pub selection: Hsla,
     /// The color of selected text.
     pub selection_foreground: Hsla,
+    /// The first chart color (`--chart-1`), the same in both themes.
+    pub chart_1: Hsla,
+    /// The second chart color (`--chart-2`), the same in both themes.
+    pub chart_2: Hsla,
+    /// The third chart color (`--chart-3`), the same in both themes.
+    pub chart_3: Hsla,
+    /// The fourth chart color (`--chart-4`), the same in both themes.
+    pub chart_4: Hsla,
+    /// The fifth chart color (`--chart-5`), the same in both themes.
+    pub chart_5: Hsla,
     pub radius_sm: Pixels,
     pub radius_md: Pixels,
     pub radius_lg: Pixels,
@@ -98,6 +108,11 @@ impl Theme {
             ring: hsl(0., 0., 63.),
             selection: hsl(0., 0., 0.),
             selection_foreground: hsl(0., 0., 100.),
+            chart_1: hsl(210.7, 100., 77.8),
+            chart_2: hsl(216.3, 100., 58.5),
+            chart_3: hsl(221.3, 97.1, 53.5),
+            chart_4: hsl(225.3, 84.1, 49.),
+            chart_5: hsl(227.1, 75.7, 41.1),
             radius_sm: px(6.),
             radius_md: px(8.),
             radius_lg: px(10.),
@@ -238,6 +253,30 @@ mod tests {
         assert_eq!(theme.input, hsla(0., 0., 1., 0.15));
         assert_eq!(theme.selection, hsl(0., 0., 89.8));
         assert_eq!(theme.selection_foreground, hsl(0., 0., 9.1));
+    }
+
+    #[test]
+    fn chart_tokens_match_shadcn_v4() {
+        for theme in [Theme::light(), Theme::dark()] {
+            assert_eq!(
+                (
+                    theme.chart_1,
+                    theme.chart_2,
+                    theme.chart_3,
+                    theme.chart_4,
+                    theme.chart_5
+                ),
+                (
+                    hsl(210.7, 100., 77.8),
+                    hsl(216.3, 100., 58.5),
+                    hsl(221.3, 97.1, 53.5),
+                    hsl(225.3, 84.1, 49.),
+                    hsl(227.1, 75.7, 41.1)
+                ),
+                "{:?}",
+                theme.mode()
+            );
+        }
     }
 
     #[test]

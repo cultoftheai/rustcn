@@ -13,6 +13,7 @@ pub(crate) mod button;
 pub(crate) mod button_group;
 pub(crate) mod calendar;
 pub(crate) mod card;
+pub(crate) mod chart;
 pub(crate) mod code_block;
 pub(crate) mod collapsible;
 pub(crate) mod context_menu;

@@ -15,6 +15,7 @@ mod button;
 mod button_group;
 mod calendar;
 mod card;
+mod chart;
 mod code_block;
 mod collapsible;
 mod context_menu;
