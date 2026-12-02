@@ -368,6 +368,7 @@ mod slider_disabled;
 mod slider_multiple;
 mod slider_range;
 mod slider_vertical;
+mod sources_demo;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -867,6 +868,7 @@ pub fn all() -> Vec<Example> {
         view_example!(slider_multiple, SliderMultiple),
         view_example!(slider_range, SliderRange),
         view_example!(slider_vertical, SliderVertical),
+        view_example!(sources_demo, SourcesDemo),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),
