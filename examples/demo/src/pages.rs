@@ -16,7 +16,7 @@ macro_rules! pages {
     };
 }
 
-/// The sections first, then the components in alphabetical order.
+/// The sections first, then the components and then the AI elements, each in alphabetical order.
 const SOURCES: [(&str, &str); 67] = pages![
     "introduction",
     "components",

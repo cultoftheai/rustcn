@@ -37,13 +37,15 @@ function mergeLib(ours, theirs) {
   return merged.replace(/pub use crate::\{[^}]*\};/, `pub use crate::{${names.join(", ")}};`);
 }
 
+const byGroup = (a, b) => Number(a.startsWith("ai-")) - Number(b.startsWith("ai-")) || a.localeCompare(b);
+
 function rebuildSources(ours, theirs) {
   const names = (text) => {
     const start = text.indexOf("const SOURCES");
     return [...text.slice(start, text.indexOf("\n];", start)).matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
   };
   const sections = ["introduction", "components"];
-  const pages = [...sections, ...unique([...names(ours), ...names(theirs)]).filter((n) => !sections.includes(n)).sort()];
+  const pages = [...sections, ...unique([...names(ours), ...names(theirs)]).filter((n) => !sections.includes(n)).sort(byGroup)];
   const start = ours.indexOf("const SOURCES");
   const end = ours.indexOf("\n];", start) + 3;
   const list = pages.map((name) => `    "${name}"`).join(",\n");

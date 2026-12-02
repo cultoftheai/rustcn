@@ -119,7 +119,8 @@ with existing components; their page is `docs/ai-<element>.md`.
 
 5. **Register the page** in `SOURCES` in `examples/demo/src/pages.rs`, and update the array
    length. Keep the component pages in alphabetical order after `introduction` and
-   `components`. Do not move those two pages: `INTRODUCTION` and `COMPONENTS` are their
+   `components`, and the AI element pages (`ai-*`) in alphabetical order after the components, so
+   the previous / next links do not jump between the groups. Do not move those two pages: `INTRODUCTION` and `COMPONENTS` are their
    indexes. The sidebar, the "Components" index page, the previous / next links and "On This
    Page" are built from the pages automatically.
 
