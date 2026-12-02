@@ -28,7 +28,7 @@ impl Render for ButtonGroupSelect {
                         })}
                         trigger=<SelectTrigger font_family={cx.theme().font_mono.clone()} />
                     >
-                        <SelectContent>
+                        <SelectContent align_item_with_trigger={false}>
                             <SelectGroup>
                                 <SelectItem value="$">"$"</SelectItem>
                                 <SelectItem value="€">"€"</SelectItem>
