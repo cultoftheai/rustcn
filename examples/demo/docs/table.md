@@ -58,6 +58,12 @@ A table showing actions for each row using a `DropdownMenu` component.
 
 <ComponentPreview name="table_actions" />
 
+## Data Table
+
+You can use the `Table` component to build more complex data tables. Combine it with plain Rust code that sorts, filters and pages the rows to create tables with sorting, filtering and pagination.
+
+See the Data Table page for more information.
+
 ## API Reference
 
 Cells without a width share the width of their row equally. A cell with a `w` keeps that width: set the same width on every cell of its column. Cells are flex rows: use `justify_end` to align their content to the right.

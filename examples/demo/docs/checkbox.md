@@ -81,6 +81,7 @@ Use multiple fields to create a checkbox list.
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `checked` | `bool` | `false` |
+| `indeterminate` | `bool` | `false` |
 | `on_change` | `impl Fn(bool, &mut Window, &mut App) + 'static` | - |
 | `disabled` | `bool` | `false` |
 | `invalid` | `bool` | `false` |

@@ -145,6 +145,7 @@ mod context_menu_radio;
 mod context_menu_shortcuts;
 mod context_menu_sides;
 mod context_menu_submenu;
+mod data_table_demo;
 mod date_picker_basic;
 mod date_picker_demo;
 mod date_picker_input;
@@ -592,6 +593,7 @@ pub fn all() -> Vec<Example> {
         view_example!(context_menu_shortcuts, ContextMenuShortcuts),
         view_example!(context_menu_sides, ContextMenuSides),
         view_example!(context_menu_submenu, ContextMenuSubmenu),
+        view_example!(data_table_demo, DataTableDemo),
         view_example!(date_picker_basic, DatePickerBasic),
         view_example!(date_picker_demo, DatePickerDemo),
         view_example!(date_picker_input, DatePickerInput),

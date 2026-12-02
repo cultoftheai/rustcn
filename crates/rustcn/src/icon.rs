@@ -44,6 +44,7 @@ icons! {
     ArrowLeft => "arrow-left",
     ArrowRight => "arrow-right",
     ArrowUp => "arrow-up",
+    ArrowUpDown => "arrow-up-down",
     ArrowUpRight => "arrow-up-right",
     AudioLines => "audio-lines",
     AudioWaveform => "audio-waveform",

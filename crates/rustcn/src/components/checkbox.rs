@@ -23,6 +23,7 @@ type ChangeHandler = Box<dyn Fn(bool, &mut Window, &mut App)>;
 pub struct Checkbox {
     id: ElementId,
     checked: bool,
+    indeterminate: bool,
     disabled: bool,
     invalid: bool,
     on_change: Option<ChangeHandler>,
@@ -45,6 +46,7 @@ impl Checkbox {
         Self {
             id: ElementId::CodeLocation(*Location::caller()),
             checked: false,
+            indeterminate: false,
             disabled: false,
             invalid: false,
             on_change: None,
@@ -61,6 +63,13 @@ impl Checkbox {
     /// Shows the checkbox as checked: a `primary` box with a check icon.
     pub fn checked(mut self, checked: bool) -> Self {
         self.checked = checked;
+        self
+    }
+
+    /// Shows the check in the inherited text color on the unchecked background and
+    /// border while [`Checkbox::checked`] is false. `checked` wins.
+    pub fn indeterminate(mut self, indeterminate: bool) -> Self {
+        self.indeterminate = indeterminate;
         self
     }
 
@@ -97,7 +106,9 @@ impl RenderOnce for Checkbox {
         root.when_some(colors.ring, |root, ring| {
             root.child(invalid_ring(ring, px(4.)))
         })
-        .when_some(colors.indicator, |root, color| root.child(indicator(color)))
+        .when(shows_check(self.checked, self.indeterminate), |root| {
+            root.child(indicator(colors.indicator))
+        })
     }
 }
 
@@ -108,7 +119,7 @@ struct CheckboxColors {
     border: Hsla,
     /// ring-3 of an invalid checkbox.
     ring: Option<Hsla>,
-    /// The check icon of a checked checkbox.
+    /// The check icon color of a checked checkbox.
     indicator: Option<Hsla>,
 }
 
@@ -163,9 +174,18 @@ fn interactive(
     })
 }
 
-/// The 14px check icon of a checked checkbox.
-fn indicator(color: Hsla) -> Icon {
-    Icon::new(IconName::Check).size(px(14.)).text_color(color)
+/// Whether the check icon shows: when checked, or when indeterminate.
+fn shows_check(checked: bool, indeterminate: bool) -> bool {
+    checked || indeterminate
+}
+
+/// The 14px check icon, in `color` or else in the inherited text color.
+fn indicator(color: Option<Hsla>) -> Icon {
+    let icon = Icon::new(IconName::Check).size(px(14.));
+    match color {
+        Some(color) => icon.text_color(color),
+        None => icon,
+    }
 }
 
 #[cfg(test)]
@@ -195,6 +215,25 @@ mod tests {
         assert!(checkbox.disabled);
         assert!(checkbox.invalid);
         assert!(checkbox.on_change.is_some());
+    }
+
+    #[test]
+    fn indeterminate_shows_the_check() {
+        let cases = [
+            (false, false, false),
+            (false, true, true),
+            (true, false, true),
+            (true, true, true),
+        ];
+        for (checked, indeterminate, shows) in cases {
+            assert_eq!(
+                shows_check(checked, indeterminate),
+                shows,
+                "checked={checked} indeterminate={indeterminate}"
+            );
+        }
+        assert!(Checkbox::new().indeterminate(true).indeterminate);
+        assert!(!Checkbox::new().indeterminate);
     }
 
     #[test]
