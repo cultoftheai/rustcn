@@ -246,6 +246,19 @@ mod popover_form;
 mod progress_controlled;
 mod progress_demo;
 mod progress_label;
+mod questionnaire_card;
+mod questionnaire_conditional;
+mod questionnaire_controlled;
+mod questionnaire_demo;
+mod questionnaire_dialog;
+mod questionnaire_freeform;
+mod questionnaire_multiple;
+mod questionnaire_navigation_state;
+mod questionnaire_progress;
+mod questionnaire_resume;
+mod questionnaire_shortcuts;
+mod questionnaire_skip;
+mod questionnaire_validation;
 mod radio_group_choice_card;
 mod radio_group_demo;
 mod radio_group_description;
@@ -632,6 +645,19 @@ pub fn all() -> Vec<Example> {
         view_example!(progress_controlled, ProgressControlled),
         view_example!(progress_demo, ProgressDemo),
         element_example!(progress_label),
+        element_example!(questionnaire_card, cx),
+        view_example!(questionnaire_conditional, QuestionnaireConditional),
+        view_example!(questionnaire_controlled, QuestionnaireControlled),
+        element_example!(questionnaire_demo),
+        view_example!(questionnaire_dialog, QuestionnaireDialog),
+        element_example!(questionnaire_freeform),
+        element_example!(questionnaire_multiple),
+        view_example!(questionnaire_navigation_state, QuestionnaireNavigationState),
+        element_example!(questionnaire_progress, cx),
+        view_example!(questionnaire_resume, QuestionnaireResume),
+        view_example!(questionnaire_shortcuts, QuestionnaireShortcutsExample),
+        element_example!(questionnaire_skip),
+        view_example!(questionnaire_validation, QuestionnaireValidation),
         view_example!(radio_group_choice_card, RadioGroupChoiceCard),
         view_example!(radio_group_demo, RadioGroupDemo),
         view_example!(radio_group_description, RadioGroupDescription),

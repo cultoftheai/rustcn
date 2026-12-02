@@ -37,6 +37,7 @@ pub(crate) mod navigation_menu;
 pub(crate) mod pagination;
 pub(crate) mod popover;
 pub(crate) mod progress;
+pub(crate) mod questionnaire;
 pub(crate) mod radio_group;
 pub(crate) mod resizable;
 pub(crate) mod scroll_area;
