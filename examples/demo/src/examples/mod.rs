@@ -127,6 +127,7 @@ mod code_block_show_more_scroll;
 mod code_block_size;
 mod code_block_start_line;
 mod code_block_tabs;
+mod code_block_trace;
 mod code_block_wrap;
 mod collapsible_basic;
 mod collapsible_demo;
@@ -360,6 +361,22 @@ mod tooltip_demo;
 mod tooltip_disabled;
 mod tooltip_keyboard;
 mod tooltip_sides;
+mod trace_collapsible;
+mod trace_commit;
+mod trace_demo;
+mod trace_description;
+mod trace_dialog;
+mod trace_group;
+mod trace_link;
+mod trace_open;
+mod trace_sheet;
+mod trace_sources;
+mod trace_static;
+mod trace_status;
+mod trace_steps;
+mod trace_thinking;
+mod trace_tool_calls;
+mod trace_turn;
 mod typography_blockquote;
 mod typography_demo;
 mod typography_h1;
@@ -538,6 +555,7 @@ pub fn all() -> Vec<Example> {
         element_example!(code_block_size),
         element_example!(code_block_start_line),
         view_example!(code_block_tabs, CodeBlockTabs),
+        view_example!(code_block_trace, CodeBlockTrace),
         element_example!(code_block_wrap),
         view_example!(collapsible_basic, CollapsibleBasic),
         view_example!(collapsible_demo, CollapsibleDemo),
@@ -783,6 +801,22 @@ pub fn all() -> Vec<Example> {
         element_example!(tooltip_disabled),
         element_example!(tooltip_keyboard),
         element_example!(tooltip_sides),
+        view_example!(trace_collapsible, TraceCollapsibleDemo),
+        view_example!(trace_commit, TraceCommit),
+        view_example!(trace_demo, TraceDemo),
+        element_example!(trace_description, cx),
+        view_example!(trace_dialog, TraceDialog),
+        element_example!(trace_group),
+        element_example!(trace_link),
+        view_example!(trace_open, TraceOpen),
+        view_example!(trace_sheet, TraceSheet),
+        view_example!(trace_sources, TraceSources),
+        element_example!(trace_static),
+        element_example!(trace_status),
+        view_example!(trace_steps, TraceSteps),
+        view_example!(trace_thinking, TraceThinking),
+        view_example!(trace_tool_calls, TraceToolCalls),
+        view_example!(trace_turn, TraceTurn),
         element_example!(typography_blockquote),
         element_example!(typography_demo, cx),
         element_example!(typography_h1),

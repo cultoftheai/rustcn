@@ -175,6 +175,12 @@ Use `variant={CodeBlockVariant::Destructive}` for errors and failed output.
 
 <ComponentPreview name="code_block_destructive" />
 
+## Trace
+
+Put a `CodeBlock` with `size={CodeBlockSize::Small}` in `TraceCollapsibleContent` for tool and terminal output. Add `wrap=true` and `max_h={px(256.)}` to `CodeBlockContent` so long output wraps and scrolls inside the trace. The block sets its own text color, so `TraceCollapsibleContent` does not mute it.
+
+<ComponentPreview name="code_block_trace" />
+
 ## Tabs
 
 Show several files with Tabs, one `CodeBlock` in each `TabsContent`.

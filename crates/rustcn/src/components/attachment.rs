@@ -15,13 +15,12 @@ use crate::{
     },
     cover::cover_image,
     icon::{Icon, IconName},
+    one_line::one_line,
     theme::{ActiveTheme, Theme},
 };
 
-mod line;
 mod scroll_latch;
 
-use line::one_line;
 use scroll_latch::{Axis, ScrollLatch};
 
 /// Upload state of an [`Attachment`].

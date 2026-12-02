@@ -62,4 +62,5 @@ mod toast;
 mod toggle;
 mod toggle_group;
 mod tooltip;
+mod trace;
 mod typography;

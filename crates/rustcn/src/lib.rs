@@ -12,6 +12,7 @@ mod components;
 mod cover;
 mod fonts;
 mod icon;
+mod one_line;
 mod theme;
 
 pub use assets::Assets;
@@ -161,6 +162,11 @@ pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
 pub use components::toggle_group::{ToggleGroup, ToggleGroupItem, ToggleGroupOrientation};
 pub use components::tooltip::{Tooltip, TooltipAlign, TooltipSide};
+pub use components::trace::{
+    Trace, TraceCollapsible, TraceCollapsibleChild, TraceCollapsibleContent,
+    TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceLineChild, TraceStatus,
+    TraceTitle,
+};
 pub use components::typography::{Typography, TypographyVariant};
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
@@ -236,7 +242,9 @@ pub mod prelude {
         TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState,
         Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
         ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
-        Typography, TypographyVariant, XAxis, cover_image,
+        Trace, TraceCollapsible, TraceCollapsibleChild, TraceCollapsibleContent,
+        TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceLineChild,
+        TraceStatus, TraceTitle, Typography, TypographyVariant, XAxis, cover_image,
     };
 }
 
