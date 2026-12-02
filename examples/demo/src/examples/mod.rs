@@ -141,6 +141,13 @@ mod dialog_demo;
 mod dialog_no_close_button;
 mod dialog_scrollable_content;
 mod dialog_sticky_footer;
+mod drawer_demo;
+mod drawer_dialog;
+mod drawer_nested;
+mod drawer_non_modal;
+mod drawer_sides;
+mod drawer_snap_points;
+mod drawer_swipe_handle;
 mod dropdown_menu_avatar;
 mod dropdown_menu_basic;
 mod dropdown_menu_checkboxes;
@@ -502,6 +509,13 @@ pub fn all() -> Vec<Example> {
         view_example!(dialog_no_close_button, DialogNoCloseButton),
         view_example!(dialog_scrollable_content, DialogScrollableContent),
         view_example!(dialog_sticky_footer, DialogStickyFooter),
+        view_example!(drawer_demo, DrawerDemo),
+        view_example!(drawer_dialog, DrawerDialog),
+        view_example!(drawer_nested, DrawerNested),
+        view_example!(drawer_non_modal, DrawerNonModal),
+        view_example!(drawer_sides, DrawerSides),
+        view_example!(drawer_snap_points, DrawerSnapPoints),
+        view_example!(drawer_swipe_handle, DrawerSwipeHandleDemo),
         view_example!(dropdown_menu_avatar, DropdownMenuAvatar),
         view_example!(dropdown_menu_basic, DropdownMenuBasic),
         view_example!(dropdown_menu_checkboxes, DropdownMenuCheckboxes),

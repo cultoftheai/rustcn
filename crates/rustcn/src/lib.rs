@@ -66,6 +66,7 @@ pub use components::context_menu::{
     ContextMenuSub, ContextMenuSubTrigger,
 };
 pub use components::dialog::{Dialog, DialogFooter};
+pub use components::drawer::{Drawer, DrawerFooter, DrawerSnapPoint, DrawerSwipeDirection};
 pub use components::dropdown_menu::{
     DropdownMenu, DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent,
     DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant,
@@ -167,7 +168,8 @@ pub mod prelude {
         ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry, ContextMenuGroup,
         ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel, ContextMenuRadioGroup,
         ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide, ContextMenuSub,
-        ContextMenuSubTrigger, DateRange, Dialog, DialogFooter, DropdownMenu, DropdownMenuAlign,
+        ContextMenuSubTrigger, DateRange, Dialog, DialogFooter, Drawer, DrawerFooter,
+        DrawerSnapPoint, DrawerSwipeDirection, DropdownMenu, DropdownMenuAlign,
         DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
         DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
         DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
@@ -201,14 +203,15 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`Carousel`], [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`],
-/// [`Popover`], [`Select`], [`Sheet`] and [`Textarea`].
+/// [`Carousel`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`], [`Menubar`],
+/// [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`] and [`Textarea`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
     components::carousel::bind_keys(cx);
     components::dialog::bind_keys(cx);
+    components::drawer::bind_keys(cx);
     components::dropdown_menu::bind_keys(cx);
     components::input::bind_keys(cx);
     components::native_select::bind_keys(cx);

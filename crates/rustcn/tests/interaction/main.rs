@@ -22,6 +22,7 @@ mod collapsible;
 mod context_menu;
 mod date_picker;
 mod dialog;
+mod drawer;
 mod dropdown_menu;
 mod empty;
 mod hover_card;
