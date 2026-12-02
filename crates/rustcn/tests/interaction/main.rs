@@ -33,6 +33,7 @@ mod resizable;
 mod scroll_area;
 mod select;
 mod separator;
+mod sheet;
 mod spinner;
 mod table;
 mod toast;

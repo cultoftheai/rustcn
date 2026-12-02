@@ -182,6 +182,9 @@ mod separator_demo;
 mod separator_list;
 mod separator_menu;
 mod separator_vertical;
+mod sheet_demo;
+mod sheet_no_close_button;
+mod sheet_side;
 mod spinner_badge;
 mod spinner_button;
 mod spinner_custom;
@@ -436,6 +439,9 @@ pub fn all() -> Vec<Example> {
         element_example!(separator_list, cx),
         element_example!(separator_menu, cx),
         element_example!(separator_vertical, cx),
+        view_example!(sheet_demo, SheetDemo),
+        view_example!(sheet_no_close_button, SheetNoCloseButton),
+        view_example!(sheet_side, SheetSides),
         element_example!(spinner_badge),
         element_example!(spinner_button),
         element_example!(spinner_custom),

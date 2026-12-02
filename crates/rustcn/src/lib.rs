@@ -91,6 +91,7 @@ pub use components::select::{
     SelectSize, SelectTrigger,
 };
 pub use components::separator::{Separator, SeparatorOrientation};
+pub use components::sheet::{Sheet, SheetFooter, SheetSide};
 pub use components::spinner::Spinner;
 pub use components::table::{
     Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
@@ -139,17 +140,18 @@ pub mod prelude {
         PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide, PopoverTitle,
         ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
         ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
-        SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Spinner,
-        Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Theme,
-        ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip,
-        TooltipAlign, TooltipSide, Typography, TypographyVariant, cover_image,
+        SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
+        SheetFooter, SheetSide, Spinner, Table, TableBody, TableCell, TableFooter, TableHead,
+        TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle,
+        ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
+        TypographyVariant, cover_image,
     };
 }
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`ContextMenu`], [`Dialog`], [`DropdownMenu`], [`Input`], [`Menubar`], [`NativeSelect`],
-/// [`Popover`] and [`Select`].
+/// [`Popover`], [`Select`] and [`Sheet`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -160,4 +162,5 @@ pub fn init(cx: &mut App) {
     components::native_select::bind_keys(cx);
     components::popover::bind_keys(cx);
     components::select::bind_keys(cx);
+    components::sheet::bind_keys(cx);
 }

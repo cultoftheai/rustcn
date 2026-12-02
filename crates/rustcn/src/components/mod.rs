@@ -30,6 +30,7 @@ pub(crate) mod resizable;
 pub(crate) mod scroll_area;
 pub(crate) mod select;
 pub(crate) mod separator;
+pub(crate) mod sheet;
 pub(crate) mod spinner;
 pub(crate) mod table;
 pub(crate) mod toast;
