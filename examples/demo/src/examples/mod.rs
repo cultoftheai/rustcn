@@ -335,6 +335,8 @@ mod radio_group_description;
 mod radio_group_disabled;
 mod radio_group_fieldset;
 mod radio_group_invalid;
+mod reasoning_demo;
+mod reasoning_duration;
 mod resizable_demo;
 mod resizable_handle;
 mod resizable_vertical;
@@ -832,6 +834,8 @@ pub fn all() -> Vec<Example> {
         view_example!(radio_group_disabled, RadioGroupDisabled),
         view_example!(radio_group_fieldset, RadioGroupFieldset),
         view_example!(radio_group_invalid, RadioGroupInvalid),
+        view_example!(reasoning_demo, ReasoningDemo),
+        view_example!(reasoning_duration, ReasoningDuration),
         element_example!(resizable_demo, cx),
         element_example!(resizable_handle, cx),
         element_example!(resizable_vertical, cx),
