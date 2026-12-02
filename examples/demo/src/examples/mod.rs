@@ -99,6 +99,7 @@ mod carousel_orientation;
 mod carousel_plugin;
 mod carousel_size;
 mod carousel_spacing;
+mod chain_of_thought_demo;
 mod chart_demo;
 mod chart_example;
 mod chart_example_axis;
@@ -570,6 +571,7 @@ pub fn all() -> Vec<Example> {
         view_example!(carousel_plugin, CarouselPlugin),
         view_example!(carousel_size, CarouselSize),
         view_example!(carousel_spacing, CarouselSpacing),
+        view_example!(chain_of_thought_demo, ChainOfThoughtDemo),
         view_example!(chart_demo, ChartDemo),
         element_example!(chart_example),
         element_example!(chart_example_axis),

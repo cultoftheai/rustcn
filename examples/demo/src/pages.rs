@@ -17,7 +17,7 @@ macro_rules! pages {
 }
 
 /// The sections first, then the components and then the AI elements, each in alphabetical order.
-const SOURCES: [(&str, &str); 74] = pages![
+const SOURCES: [(&str, &str); 75] = pages![
     "introduction",
     "components",
     "accordion",
@@ -85,6 +85,7 @@ const SOURCES: [(&str, &str); 74] = pages![
     "tooltip",
     "trace",
     "typography",
+    "ai-chain-of-thought",
     "ai-checkpoint",
     "ai-confirmation",
     "ai-context",
