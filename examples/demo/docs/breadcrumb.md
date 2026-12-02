@@ -54,6 +54,12 @@ Use a custom element as a child of `BreadcrumbSeparator` to create a custom sepa
 
 <ComponentPreview name="breadcrumb_separator" />
 
+## Dropdown
+
+You can compose `BreadcrumbItem` with a `DropdownMenu` to create a dropdown in the breadcrumb.
+
+<ComponentPreview name="breadcrumb_dropdown" />
+
 ## Collapsed
 
 We provide a `BreadcrumbEllipsis` component to show a collapsed state when the breadcrumb is too long.

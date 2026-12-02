@@ -45,6 +45,7 @@ mod badge_spinner;
 mod badge_variants;
 mod breadcrumb_basic;
 mod breadcrumb_demo;
+mod breadcrumb_dropdown;
 mod breadcrumb_ellipsis;
 mod breadcrumb_separator;
 mod bubble_alignment;
@@ -435,7 +436,8 @@ pub fn all() -> Vec<Example> {
         element_example!(badge_spinner),
         element_example!(badge_variants),
         element_example!(breadcrumb_basic),
-        element_example!(breadcrumb_demo),
+        view_example!(breadcrumb_demo, BreadcrumbDemo),
+        view_example!(breadcrumb_dropdown, BreadcrumbDropdown),
         element_example!(breadcrumb_ellipsis),
         element_example!(breadcrumb_separator),
         element_example!(bubble_alignment),
