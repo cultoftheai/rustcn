@@ -47,6 +47,7 @@ mod breadcrumb_demo;
 mod breadcrumb_ellipsis;
 mod breadcrumb_separator;
 mod bubble_alignment;
+mod bubble_collapsible;
 mod bubble_demo;
 mod bubble_group_demo;
 mod bubble_link_button;
@@ -88,6 +89,10 @@ mod code_block_size;
 mod code_block_start_line;
 mod code_block_tabs;
 mod code_block_wrap;
+mod collapsible_basic;
+mod collapsible_demo;
+mod collapsible_file_tree;
+mod collapsible_settings;
 mod context_menu_basic;
 mod context_menu_checkboxes;
 mod context_menu_demo;
@@ -329,6 +334,7 @@ pub fn all() -> Vec<Example> {
         element_example!(breadcrumb_ellipsis),
         element_example!(breadcrumb_separator),
         element_example!(bubble_alignment),
+        view_example!(bubble_collapsible, BubbleCollapsible),
         element_example!(bubble_demo),
         element_example!(bubble_group_demo),
         element_example!(bubble_link_button),
@@ -370,6 +376,10 @@ pub fn all() -> Vec<Example> {
         element_example!(code_block_start_line),
         view_example!(code_block_tabs, CodeBlockTabs),
         element_example!(code_block_wrap),
+        view_example!(collapsible_basic, CollapsibleBasic),
+        view_example!(collapsible_demo, CollapsibleDemo),
+        view_example!(collapsible_file_tree, CollapsibleFileTree),
+        view_example!(collapsible_settings, CollapsibleSettings),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
         view_example!(context_menu_demo, ContextMenuDemo),

@@ -14,6 +14,7 @@ mod bubble;
 mod button;
 mod card;
 mod code_block;
+mod collapsible;
 mod context_menu;
 mod dialog;
 mod dropdown_menu;

@@ -12,6 +12,7 @@ pub(crate) mod bubble;
 pub(crate) mod button;
 pub(crate) mod card;
 pub(crate) mod code_block;
+pub(crate) mod collapsible;
 pub(crate) mod context_menu;
 pub(crate) mod dialog;
 pub(crate) mod dropdown_menu;

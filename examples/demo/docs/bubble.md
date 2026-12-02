@@ -103,6 +103,12 @@ Use `BubbleReactions` for bubble reactions. You can use it to display reactions 
 
 <ComponentPreview name="bubble_reactions" />
 
+## Show More / Collapsible
+
+Long bubble content can be composed with `Collapsible` to allow for a show more or show less interaction. Use the `CollapsibleTrigger` component to trigger the collapsible content.
+
+<ComponentPreview name="bubble_collapsible" />
+
 ## Tooltip
 
 Wrap a bubble in a `Tooltip` to reveal metadata on hover, such as when a message was read.
