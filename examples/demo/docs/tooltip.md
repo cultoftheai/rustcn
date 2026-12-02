@@ -33,6 +33,10 @@ Use the `side` attribute to change the position of the tooltip.
 
 <ComponentPreview name="tooltip_sides" />
 
+## With Keyboard Shortcut
+
+<ComponentPreview name="tooltip_keyboard" />
+
 ## Disabled Button
 
 Show a tooltip on a disabled button by passing it as the trigger.
@@ -50,5 +54,6 @@ Show a tooltip on a disabled button by passing it as the trigger.
 | `align` | `TooltipAlign::Start \| Center \| End` | `Center` |
 | `side_offset` | `Pixels` | `px(4.)` |
 | `align_offset` | `Pixels` | `px(0.)` |
+| `has_kbd` | `bool` | `false` |
 
 The children are the content of the tooltip, and the style attributes style the tooltip.

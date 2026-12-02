@@ -135,6 +135,10 @@ mod item_image;
 mod item_link;
 mod item_size;
 mod item_variant;
+mod kbd_button;
+mod kbd_demo;
+mod kbd_group;
+mod kbd_tooltip;
 mod label_demo;
 mod marker_border;
 mod marker_demo;
@@ -192,6 +196,7 @@ mod toggle_sizes;
 mod toggle_text;
 mod tooltip_demo;
 mod tooltip_disabled;
+mod tooltip_keyboard;
 mod tooltip_sides;
 mod typography_blockquote;
 mod typography_demo;
@@ -379,6 +384,10 @@ pub fn all() -> Vec<Example> {
         element_example!(item_link),
         element_example!(item_size),
         element_example!(item_variant),
+        element_example!(kbd_button),
+        element_example!(kbd_demo),
+        element_example!(kbd_group, cx),
+        element_example!(kbd_tooltip),
         element_example!(label_demo),
         element_example!(marker_border),
         element_example!(marker_demo),
@@ -436,6 +445,7 @@ pub fn all() -> Vec<Example> {
         view_example!(toggle_text, ToggleText),
         element_example!(tooltip_demo),
         element_example!(tooltip_disabled),
+        element_example!(tooltip_keyboard),
         element_example!(tooltip_sides),
         element_example!(typography_blockquote),
         element_example!(typography_demo, cx),

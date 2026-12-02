@@ -52,6 +52,7 @@ pub struct Tooltip {
     align: TooltipAlign,
     side_offset: Pixels,
     align_offset: Pixels,
+    has_kbd: bool,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -79,6 +80,7 @@ impl Tooltip {
             align: TooltipAlign::default(),
             side_offset: px(4.),
             align_offset: px(0.),
+            has_kbd: false,
             style: StyleRefinement::default(),
             children: Vec::new(),
         }
@@ -123,6 +125,12 @@ impl Tooltip {
     /// Sets the inset of a tooltip aligned to the start or the end of the trigger.
     pub fn align_offset(mut self, offset: Pixels) -> Self {
         self.align_offset = offset;
+        self
+    }
+
+    /// The content ends with a Kbd: 6px right padding instead of 12px.
+    pub fn has_kbd(mut self, has_kbd: bool) -> Self {
+        self.has_kbd = has_kbd;
         self
     }
 }
@@ -197,6 +205,7 @@ impl Tooltip {
             .when(wraps, |popup| popup.block().w(MAX_WIDTH))
             .rounded(theme.radius_md)
             .px_3()
+            .pr(right_padding(self.has_kbd))
             .py_1p5()
             .text_size(theme.text_xs)
             .line_height(px(16.))
@@ -210,6 +219,12 @@ impl Tooltip {
 /// Whether the measured popup is as wide as `MAX_WIDTH`: its content is wider and wraps.
 fn reaches_max_width(popup: Option<Size<Pixels>>) -> bool {
     popup.is_some_and(|popup| popup.width >= MAX_WIDTH - px(0.5))
+}
+
+/// The right padding of the popup: `pr-1.5` when its content ends with a Kbd, `px-3`
+/// otherwise.
+fn right_padding(has_kbd: bool) -> Pixels {
+    if has_kbd { px(6.) } else { px(12.) }
 }
 
 /// The colors of the popup: `bg-foreground text-background`.
@@ -333,6 +348,7 @@ mod tests {
             .align(TooltipAlign::Start)
             .side_offset(px(8.))
             .align_offset(px(2.))
+            .has_kbd(true)
             .child("Content");
         assert_eq!(tooltip.id, ElementId::Name("save".into()));
         assert!(tooltip.trigger.is_some());
@@ -341,6 +357,7 @@ mod tests {
         assert_eq!(tooltip.align, TooltipAlign::Start);
         assert_eq!(tooltip.side_offset, px(8.));
         assert_eq!(tooltip.align_offset, px(2.));
+        assert!(tooltip.has_kbd);
         assert_eq!(tooltip.children.len(), 1);
     }
 
@@ -352,6 +369,7 @@ mod tests {
         assert_eq!(tooltip.align, TooltipAlign::Center);
         assert_eq!(tooltip.side_offset, px(4.));
         assert_eq!(tooltip.align_offset, px(0.));
+        assert!(!tooltip.has_kbd);
         assert!(tooltip.trigger.is_none());
         assert!(tooltip.children.is_empty());
     }
@@ -368,6 +386,12 @@ mod tests {
         assert!(!reaches_max_width(None));
         assert!(!reaches_max_width(Some(gpui::size(px(120.), px(28.)))));
         assert!(reaches_max_width(Some(gpui::size(px(320.), px(28.)))));
+    }
+
+    #[test]
+    fn kbd_content_has_6px_right_padding() {
+        assert_eq!(right_padding(false), px(12.));
+        assert_eq!(right_padding(true), px(6.));
     }
 
     #[test]
