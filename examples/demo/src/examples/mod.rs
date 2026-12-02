@@ -107,6 +107,7 @@ mod chart_example_grid;
 mod chart_example_legend;
 mod chart_example_tooltip;
 mod chart_tooltip;
+mod chat_demo;
 mod checkbox_basic;
 mod checkbox_demo;
 mod checkbox_description;
@@ -590,6 +591,7 @@ pub fn all() -> Vec<Example> {
         element_example!(chart_example_legend),
         element_example!(chart_example_tooltip),
         element_example!(chart_tooltip, cx),
+        view_example!(chat_demo, ChatDemo),
         view_example!(checkbox_basic, CheckboxBasic),
         view_example!(checkbox_demo, CheckboxDemo),
         view_example!(checkbox_description, CheckboxDescription),
