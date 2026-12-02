@@ -43,6 +43,7 @@ mod scroll_area;
 mod select;
 mod separator;
 mod sheet;
+mod skeleton;
 mod slider;
 mod spinner;
 mod table;
