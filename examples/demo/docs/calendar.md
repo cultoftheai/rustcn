@@ -28,6 +28,10 @@ markup! {
 
 Dates are `chrono::NaiveDate` values. Inside a `Card`, pass `bg={transparent_black()}` to show the card background.
 
+## Date Picker
+
+You can use the `Calendar` component to build a date picker. See the Date Picker page for more information.
+
 ## Basic
 
 A basic calendar component. We used `rounded`, `border_1` and `border_color` to style the calendar.

@@ -133,6 +133,9 @@ mod context_menu_radio;
 mod context_menu_shortcuts;
 mod context_menu_sides;
 mod context_menu_submenu;
+mod date_picker_basic;
+mod date_picker_demo;
+mod date_picker_range;
 mod dialog_close_button;
 mod dialog_demo;
 mod dialog_no_close_button;
@@ -491,6 +494,9 @@ pub fn all() -> Vec<Example> {
         view_example!(context_menu_shortcuts, ContextMenuShortcuts),
         view_example!(context_menu_sides, ContextMenuSides),
         view_example!(context_menu_submenu, ContextMenuSubmenu),
+        view_example!(date_picker_basic, DatePickerBasic),
+        view_example!(date_picker_demo, DatePickerDemo),
+        view_example!(date_picker_range, DatePickerRange),
         view_example!(dialog_close_button, DialogCloseButton),
         view_example!(dialog_demo, DialogDemo),
         view_example!(dialog_no_close_button, DialogNoCloseButton),

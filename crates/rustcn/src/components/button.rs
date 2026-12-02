@@ -176,7 +176,7 @@ impl RenderOnce for Button {
         } else {
             interactive(base, &colors, self.on_click)
         };
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(self.icon_start.map(|icon| sized_icon(icon, &metrics)))
             .children(self.spinner_start)
             .children(self.children)
@@ -399,6 +399,18 @@ fn sized(
         .gap(metrics.gap)
         .rounded(metrics.radius)
         .text_size(metrics.text_size)
+}
+
+/// Applies the user style after the base styles. GPUI replaces the whole text style of an
+/// element on refine, so a user `font_weight` or `text_color` would drop the button text
+/// size: the user text properties are merged into the base ones instead.
+fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
+    let mut text = root.style().text.clone().unwrap_or_default();
+    if let Some(user_text) = &style.text {
+        text.refine(user_text);
+    }
+    root.style().refine(style);
+    root.style().text = Some(text);
 }
 
 fn sized_icon(icon: IconName, metrics: &ButtonMetrics) -> Icon {

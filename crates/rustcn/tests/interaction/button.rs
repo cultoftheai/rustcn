@@ -1,6 +1,6 @@
 //! Window tests of `Button`.
 
-use gpui::{TestAppContext, prelude::*, px, size};
+use gpui::{FontWeight, TestAppContext, prelude::*, px, rgb, size};
 use rustcn::{Button, ButtonSize, Icon, IconName, Spinner};
 
 use crate::support::{Log, click, measure, open_window, target};
@@ -52,6 +52,19 @@ fn small_button_is_28px_high(cx: &mut TestAppContext) {
             .into_any_element()
     });
     assert_eq!(size.height, px(28.));
+}
+
+#[gpui::test]
+fn button_with_custom_text_style_keeps_its_text_size(cx: &mut TestAppContext) {
+    let plain = measure(cx, || Button::new().child("Pick a date").into_any_element());
+    let restyled = measure(cx, || {
+        Button::new()
+            .font_weight(FontWeight::NORMAL)
+            .text_color(rgb(0x737373))
+            .child("Pick a date")
+            .into_any_element()
+    });
+    assert_eq!(restyled, plain);
 }
 
 #[gpui::test]

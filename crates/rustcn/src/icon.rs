@@ -53,6 +53,7 @@ icons! {
     Bookmark => "bookmark",
     Bot => "bot",
     Building2 => "building-2",
+    Calendar => "calendar",
     CalendarPlus => "calendar-plus",
     Check => "check",
     ChevronLeft => "chevron-left",
