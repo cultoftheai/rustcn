@@ -3,9 +3,9 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, BoxShadow, Div, ElementId, Entity, FocusHandle, Hsla, MouseButton, Pixels,
-    SharedString, Size, Stateful, StyleRefinement, Window, anchored, black, deferred, div, point,
-    prelude::*, px, transparent_black,
+    AnyElement, App, BoxShadow, Div, ElementId, Entity, FocusHandle, FontWeight, Hsla, MouseButton,
+    Pixels, SharedString, Size, Stateful, StyleRefinement, Window, anchored, black, deferred, div,
+    point, prelude::*, px, transparent_black,
 };
 
 use crate::{
@@ -64,6 +64,7 @@ pub struct NativeSelect {
     size: NativeSelectSize,
     disabled: bool,
     invalid: bool,
+    calendar_caption: bool,
     on_change: Option<Rc<ChangeHandler>>,
     style: StyleRefinement,
     children: Vec<NativeSelectChild>,
@@ -104,6 +105,7 @@ impl NativeSelect {
             size: NativeSelectSize::default(),
             disabled: false,
             invalid: false,
+            calendar_caption: false,
             on_change: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -137,6 +139,13 @@ impl NativeSelect {
     /// Shows the select as invalid, like shadcn `aria-invalid`.
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
+        self
+    }
+
+    /// Draws the trigger as the caption dropdown of a `Calendar`: a bordered label with a small
+    /// chevron, ringed while the list is open. The list scrolls when it is taller than the window.
+    pub(crate) fn calendar_caption(mut self) -> Self {
+        self.calendar_caption = true;
         self
     }
 
@@ -236,12 +245,19 @@ impl RenderOnce for NativeSelect {
         root.style().refine(&self.style);
         let colors = colors(self.invalid, &theme);
         let metrics = metrics(self.size, &theme);
-        let trigger = self.trigger(&rows, &state, colors, metrics, &theme);
+        let trigger = if self.calendar_caption {
+            self.caption_trigger(&rows, selected, &state, open, &theme)
+        } else {
+            self.trigger(&rows, &state, colors, metrics, &theme)
+        };
         root.child(trigger)
             .when_some(colors.ring, |root, ring| {
                 root.child(invalid_ring(ring, metrics.radius))
             })
-            .child(chevron(&theme))
+            .when(self.calendar_caption && open, |root| {
+                root.child(invalid_ring(theme.ring.opacity(0.5), theme.radius_md))
+            })
+            .when(!self.calendar_caption, |root| root.child(chevron(&theme)))
             .when(open, |root| {
                 let handle = state.read(cx).handle.clone();
                 let list = list(
@@ -253,6 +269,11 @@ impl RenderOnce for NativeSelect {
                     self.on_change,
                     &theme,
                 );
+                let list = if self.calendar_caption {
+                    scrolling(list, &self.id, &state, window.viewport_size(), cx)
+                } else {
+                    list.into_any_element()
+                };
                 root.child(list_placement(list))
                     .child(outside_click_catcher(&state, window.viewport_size()))
             })
@@ -297,6 +318,69 @@ impl NativeSelect {
             })
             .on_click(move |_, window, cx| send(&state, PopupEvent::TriggerClicked, window, cx))
     }
+}
+
+impl NativeSelect {
+    /// The nova calendar caption label: `h-6 pr-1 pl-1.5 gap-1 border border-input
+    /// rounded-(--cell-radius) text-sm font-medium`, with a 14px muted chevron after the label,
+    /// and `border-ring` while the list is open.
+    fn caption_trigger(
+        &self,
+        rows: &[Row],
+        selected: Option<usize>,
+        state: &Entity<PopupState>,
+        open: bool,
+        theme: &Theme,
+    ) -> Stateful<Div> {
+        let trigger = div()
+            .id(self.id.clone())
+            .flex()
+            .items_center()
+            .gap_1()
+            .h(px(24.))
+            .pl_1p5()
+            .pr_1()
+            .border_1()
+            .border_color(if open { theme.ring } else { theme.input })
+            .rounded(theme.radius_md)
+            .text_size(theme.text_sm)
+            .line_height(px(20.))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(theme.foreground)
+            .whitespace_nowrap()
+            .cursor_default()
+            .children(selected_label(rows, &self.value))
+            .child(
+                Icon::new(IconName::ChevronDown)
+                    .size(px(14.))
+                    .text_color(theme.muted_foreground),
+            );
+        if self.disabled {
+            return trigger;
+        }
+        let state = state.clone();
+        trigger.on_click(move |_, window, cx| {
+            send(&state, PopupEvent::TriggerClicked, window, cx);
+            if let Some(ix) = selected.filter(|_| state.read(cx).open) {
+                state.read(cx).scroll.scroll_to_item(ix);
+            }
+        })
+    }
+}
+
+/// The list, at most as high as the window, scrolling its rows.
+fn scrolling(
+    list: Div,
+    id: &ElementId,
+    state: &Entity<PopupState>,
+    viewport: Size<Pixels>,
+    cx: &App,
+) -> AnyElement {
+    list.id(ElementId::NamedChild(Box::new(id.clone()), "list".into()))
+        .max_h(viewport.height - px(10.))
+        .overflow_y_scroll()
+        .track_scroll(&state.read(cx).scroll)
+        .into_any_element()
 }
 
 /// A row of the list: the label of a group, or an option.
@@ -389,7 +473,7 @@ fn chevron(theme: &Theme) -> Div {
 }
 
 /// Places the list below the trigger, kept inside the window.
-fn list_placement(list: Div) -> Div {
+fn list_placement(list: impl IntoElement) -> Div {
     div()
         .absolute()
         .top_full()
@@ -681,6 +765,34 @@ mod tests {
         assert_eq!(group.label, SharedString::from("Fruits"));
         assert!(group.disabled);
         assert_eq!(group.options.len(), 2);
+    }
+
+    #[gpui::test]
+    fn calendar_caption_select_is_24px_high(cx: &mut gpui::TestAppContext) {
+        cx.update(crate::init);
+        let (_, cx) = cx.add_window_view(|_, _| CaptionHarness);
+        cx.run_until_parked();
+        let bounds = cx
+            .debug_bounds("caption")
+            .expect("caption was not rendered");
+        assert_eq!(bounds.size.height, px(24.));
+    }
+
+    /// A window with a calendar caption select of two options.
+    struct CaptionHarness;
+
+    impl gpui::Render for CaptionHarness {
+        fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+            div().flex().items_start().child(
+                div().debug_selector(|| "caption".into()).child(
+                    NativeSelect::new()
+                        .calendar_caption()
+                        .value("1")
+                        .child(option("1", "Jan"))
+                        .child(option("2", "Feb")),
+                ),
+            )
+        }
     }
 
     #[test]

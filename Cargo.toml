@@ -17,3 +17,4 @@ rsmarkup_macros = { path = "crates/rsmarkup_macros", version = "0.1.0" }
 rsmarkup = { path = "crates/rsmarkup", version = "0.1.0" }
 rustcn = { path = "crates/rustcn", version = "0.1.0" }
 trybuild = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

@@ -13,6 +13,7 @@ mod breadcrumb;
 mod bubble;
 mod button;
 mod button_group;
+mod calendar;
 mod card;
 mod code_block;
 mod collapsible;

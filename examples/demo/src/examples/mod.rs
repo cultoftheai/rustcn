@@ -76,6 +76,14 @@ mod button_secondary;
 mod button_size;
 mod button_spinner;
 mod button_with_icon;
+mod calendar_basic;
+mod calendar_booked_dates;
+mod calendar_caption;
+mod calendar_custom_days;
+mod calendar_demo;
+mod calendar_presets;
+mod calendar_range;
+mod calendar_week_numbers;
 mod card_demo;
 mod card_edge_to_edge;
 mod card_image;
@@ -378,6 +386,14 @@ pub fn all() -> Vec<Example> {
         element_example!(button_size),
         element_example!(button_spinner),
         element_example!(button_with_icon),
+        view_example!(calendar_basic, CalendarBasic),
+        view_example!(calendar_booked_dates, CalendarBookedDates),
+        view_example!(calendar_caption, CalendarCaption),
+        view_example!(calendar_custom_days, CalendarCustomDays),
+        view_example!(calendar_demo, CalendarDemo),
+        view_example!(calendar_presets, CalendarPresets),
+        view_example!(calendar_range, CalendarRange),
+        view_example!(calendar_week_numbers, CalendarWeekNumbers),
         element_example!(card_demo),
         element_example!(card_edge_to_edge, cx),
         element_example!(card_image, cx),

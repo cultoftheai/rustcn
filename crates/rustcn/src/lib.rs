@@ -37,6 +37,9 @@ pub use components::button::{Button, ButtonSize, ButtonVariant};
 pub use components::button_group::{
     ButtonGroup, ButtonGroupOrientation, ButtonGroupSeparator, ButtonGroupText,
 };
+pub use components::calendar::{
+    Calendar, CalendarCaptionLayout, CalendarDay, CalendarMode, DateRange,
+};
 pub use components::card::{
     Card, CardAction, CardChild, CardContent, CardDescription, CardFooter, CardHeader,
     CardHeaderChild, CardSize, CardTitle,
@@ -129,16 +132,17 @@ pub mod prelude {
         BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
         Bubble, BubbleAlign, BubbleChild, BubbleContent, BubbleGroup, BubbleReactions, BubbleSide,
         BubbleVariant, Button, ButtonGroup, ButtonGroupOrientation, ButtonGroupSeparator,
-        ButtonGroupText, ButtonSize, ButtonVariant, Card, CardAction, CardChild, CardContent,
-        CardDescription, CardFooter, CardHeader, CardHeaderChild, CardSize, CardTitle, CodeBlock,
-        CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
-        CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
+        ButtonGroupText, ButtonSize, ButtonVariant, Calendar, CalendarCaptionLayout, CalendarDay,
+        CalendarMode, Card, CardAction, CardChild, CardContent, CardDescription, CardFooter,
+        CardHeader, CardHeaderChild, CardSize, CardTitle, CodeBlock, CodeBlockActions,
+        CodeBlockChild, CodeBlockContent, CodeBlockContentChild, CodeBlockCopyButton,
+        CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
         CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, Collapsible,
         CollapsibleContent, CollapsibleTrigger, ContextMenu, ContextMenuAlign,
         ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry, ContextMenuGroup,
         ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel, ContextMenuRadioGroup,
         ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide, ContextMenuSub,
-        ContextMenuSubTrigger, Dialog, DialogFooter, DropdownMenu, DropdownMenuAlign,
+        ContextMenuSubTrigger, DateRange, Dialog, DialogFooter, DropdownMenu, DropdownMenuAlign,
         DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
         DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
         DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,

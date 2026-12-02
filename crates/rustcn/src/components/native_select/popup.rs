@@ -1,7 +1,7 @@
 //! The open and close mechanism of the list of a [`NativeSelect`](super::NativeSelect): the
 //! open flag, and the focus the list takes while it is open.
 
-use gpui::{App, Context, Entity, FocusHandle, Window};
+use gpui::{App, Context, Entity, FocusHandle, ScrollHandle, Window};
 
 /// What happens to the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,6 +25,8 @@ fn next_open(open: bool, event: PopupEvent) -> bool {
 pub(super) struct PopupState {
     pub(super) open: bool,
     pub(super) handle: FocusHandle,
+    /// Scrolls the list of a calendar caption, which can be taller than the window.
+    pub(super) scroll: ScrollHandle,
     restore: Option<FocusHandle>,
 }
 
@@ -33,6 +35,7 @@ impl PopupState {
         Self {
             open: false,
             handle: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
             restore: None,
         }
     }

@@ -5,6 +5,7 @@ version.workspace = true
 publish = false
 
 [dependencies]
+chrono.workspace = true
 gpui.workspace = true
 pulldown-cmark = { version = "0.13.6", default-features = false }
 rsmarkup.workspace = true

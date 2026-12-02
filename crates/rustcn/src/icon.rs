@@ -55,6 +55,7 @@ icons! {
     CalendarPlus => "calendar-plus",
     Check => "check",
     ChevronDown => "chevron-down",
+    ChevronLeft => "chevron-left",
     ChevronRight => "chevron-right",
     ChevronUp => "chevron-up",
     ChevronsUpDown => "chevrons-up-down",
