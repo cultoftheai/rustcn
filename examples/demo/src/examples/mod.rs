@@ -196,6 +196,16 @@ mod message_avatar;
 mod message_demo;
 mod message_group;
 mod message_header_footer;
+mod message_scroller_anchoring;
+mod message_scroller_commands;
+mod message_scroller_demo;
+mod message_scroller_group_chat;
+mod message_scroller_load_history;
+mod message_scroller_opening_position;
+mod message_scroller_previous_context;
+mod message_scroller_scrollable;
+mod message_scroller_streaming;
+mod message_scroller_visibility;
 mod native_select_demo;
 mod native_select_disabled;
 mod native_select_groups;
@@ -513,6 +523,25 @@ pub fn all() -> Vec<Example> {
         element_example!(message_demo),
         element_example!(message_group),
         element_example!(message_header_footer),
+        view_example!(message_scroller_anchoring, MessageScrollerAnchoring),
+        view_example!(message_scroller_commands, MessageScrollerCommands),
+        view_example!(message_scroller_demo, MessageScrollerDemo),
+        view_example!(message_scroller_group_chat, MessageScrollerGroupChat),
+        view_example!(message_scroller_load_history, MessageScrollerLoadHistory),
+        view_example!(
+            message_scroller_opening_position,
+            MessageScrollerOpeningPosition
+        ),
+        view_example!(
+            message_scroller_previous_context,
+            MessageScrollerPreviousContext
+        ),
+        view_example!(
+            message_scroller_scrollable,
+            MessageScrollerScrollableExample
+        ),
+        view_example!(message_scroller_streaming, MessageScrollerStreaming),
+        view_example!(message_scroller_visibility, MessageScrollerVisibility),
         view_example!(native_select_demo, NativeSelectDemo),
         element_example!(native_select_disabled),
         view_example!(native_select_groups, NativeSelectGroups),

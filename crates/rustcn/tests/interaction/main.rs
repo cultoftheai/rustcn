@@ -31,6 +31,7 @@ mod label;
 mod marker;
 mod menubar;
 mod message;
+mod message_scroller;
 mod native_select;
 mod navigation_menu;
 mod popover;

@@ -29,6 +29,8 @@ markup! {
 
 `Message` owns the row layout: the avatar, the alignment, the header and the footer. Render the visible message surface inside it with `Bubble`. A `Message` takes its avatar in the `avatar` attribute, a header in `header`, a footer in `footer`, and the message surface as children. Use `MessageGroup` to stack consecutive messages from the same sender.
 
+For the scroll container around a conversation, use `MessageScroller`.
+
 ```rust
 MessageGroup::new()
     .child(

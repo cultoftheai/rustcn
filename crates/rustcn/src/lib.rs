@@ -87,6 +87,10 @@ pub use components::menubar::{
     MenubarRadioItem, MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger,
 };
 pub use components::message::{Message, MessageAlign, MessageGroup};
+pub use components::message_scroller::{
+    MessageScroller, MessageScrollerButton, MessageScrollerChild, MessageScrollerContent,
+    MessageScrollerItem, MessageScrollerPosition, MessageScrollerScrollable, MessageScrollerState,
+};
 pub use components::native_select::{
     NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
 };
@@ -162,17 +166,19 @@ pub mod prelude {
         MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
         MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
         MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, Message, MessageAlign,
-        MessageGroup, NativeSelect, NativeSelectChild, NativeSelectOptGroup, NativeSelectOption,
-        NativeSelectSize, NavigationMenu, NavigationMenuAlign, NavigationMenuItem,
-        NavigationMenuLink, Popover, PopoverAlign, PopoverContent, PopoverDescription,
-        PopoverHeader, PopoverSide, PopoverTitle, ResizableChild, ResizableHandle,
-        ResizableOrientation, ResizablePanel, ResizablePanelGroup, ScrollArea, Select,
-        SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
-        SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide,
-        Slider, SliderOrientation, Spinner, Table, TableBody, TableCell, TableFooter, TableHead,
-        TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList, TabsListVariant,
-        TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState, Theme, ThemeMode,
-        Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
+        MessageGroup, MessageScroller, MessageScrollerButton, MessageScrollerChild,
+        MessageScrollerContent, MessageScrollerItem, MessageScrollerPosition,
+        MessageScrollerScrollable, MessageScrollerState, NativeSelect, NativeSelectChild,
+        NativeSelectOptGroup, NativeSelectOption, NativeSelectSize, NavigationMenu,
+        NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Popover, PopoverAlign,
+        PopoverContent, PopoverDescription, PopoverHeader, PopoverSide, PopoverTitle,
+        ResizableChild, ResizableHandle, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
+        ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
+        SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
+        SheetFooter, SheetSide, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell,
+        TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList,
+        TabsListVariant, TabsOrientation, TabsTrigger, Textarea, TextareaEvent, TextareaState,
+        Theme, ThemeMode, Toast, ToastId, ToastKind, Toaster, Toggle, ToggleGroup, ToggleGroupItem,
         ToggleGroupOrientation, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide,
         Typography, TypographyVariant, XAxis, cover_image,
     };
