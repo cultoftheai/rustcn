@@ -175,6 +175,12 @@ Use `variant={CodeBlockVariant::Destructive}` for errors and failed output.
 
 <ComponentPreview name="code_block_destructive" />
 
+## Tabs
+
+Show several files with Tabs, one `CodeBlock` in each `TabsContent`.
+
+<ComponentPreview name="code_block_tabs" />
+
 ## Message
 
 Put a `CodeBlock` between paragraphs inside a `Message`.

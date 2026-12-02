@@ -38,6 +38,7 @@ macro_rules! icons {
 }
 
 icons! {
+    AppWindow => "app-window",
     ArrowUp => "arrow-up",
     ArrowUpRight => "arrow-up-right",
     BadgeCheck => "badge-check",
@@ -59,6 +60,7 @@ icons! {
     CircleQuestionMark => "circle-question-mark",
     ClipboardPaste => "clipboard-paste",
     Clock => "clock",
+    Code => "code",
     Copy => "copy",
     CreditCard => "credit-card",
     Dot => "dot",

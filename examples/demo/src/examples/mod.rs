@@ -85,6 +85,7 @@ mod code_block_show_more;
 mod code_block_show_more_scroll;
 mod code_block_size;
 mod code_block_start_line;
+mod code_block_tabs;
 mod code_block_wrap;
 mod context_menu_basic;
 mod context_menu_checkboxes;
@@ -200,6 +201,11 @@ mod spinner_size;
 mod table_actions;
 mod table_demo;
 mod table_footer;
+mod tabs_demo;
+mod tabs_disabled;
+mod tabs_icons;
+mod tabs_line;
+mod tabs_vertical;
 mod toast_demo;
 mod toast_promise;
 mod toast_types;
@@ -348,6 +354,7 @@ pub fn all() -> Vec<Example> {
         view_example!(code_block_show_more_scroll, CodeBlockShowMoreScroll),
         element_example!(code_block_size),
         element_example!(code_block_start_line),
+        view_example!(code_block_tabs, CodeBlockTabs),
         element_example!(code_block_wrap),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
@@ -463,6 +470,11 @@ pub fn all() -> Vec<Example> {
         view_example!(table_actions, TableActions),
         element_example!(table_demo),
         element_example!(table_footer),
+        view_example!(tabs_demo, TabsDemo),
+        view_example!(tabs_disabled, TabsDisabled),
+        view_example!(tabs_icons, TabsIcons),
+        view_example!(tabs_line, TabsLine),
+        view_example!(tabs_vertical, TabsVertical),
         element_example!(toast_demo),
         element_example!(toast_promise),
         element_example!(toast_types),

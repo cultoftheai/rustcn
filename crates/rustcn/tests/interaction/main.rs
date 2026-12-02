@@ -37,6 +37,7 @@ mod sheet;
 mod slider;
 mod spinner;
 mod table;
+mod tabs;
 mod toast;
 mod toggle;
 mod tooltip;

@@ -97,6 +97,9 @@ pub use components::spinner::Spinner;
 pub use components::table::{
     Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
 };
+pub use components::tabs::{
+    Tabs, TabsChild, TabsContent, TabsList, TabsListVariant, TabsOrientation, TabsTrigger,
+};
 pub use components::toast::{Toast, ToastId, ToastKind, Toaster};
 pub use components::toggle::{Toggle, ToggleSize, ToggleVariant};
 pub use components::tooltip::{Tooltip, TooltipAlign, TooltipSide};
@@ -143,7 +146,8 @@ pub mod prelude {
         ScrollArea, Select, SelectContent, SelectEntry, SelectGroup, SelectItem, SelectLabel,
         SelectSeparator, SelectSize, SelectTrigger, Separator, SeparatorOrientation, Sheet,
         SheetFooter, SheetSide, Slider, SliderOrientation, Spinner, Table, TableBody, TableCell,
-        TableFooter, TableHead, TableHeader, TableRow, Theme, ThemeMode, Toast, ToastId, ToastKind,
+        TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsChild, TabsContent, TabsList,
+        TabsListVariant, TabsOrientation, TabsTrigger, Theme, ThemeMode, Toast, ToastId, ToastKind,
         Toaster, Toggle, ToggleSize, ToggleVariant, Tooltip, TooltipAlign, TooltipSide, Typography,
         TypographyVariant, cover_image,
     };
