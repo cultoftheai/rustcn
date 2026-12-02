@@ -32,6 +32,7 @@ mod avatar_badge;
 mod avatar_badge_icon;
 mod avatar_basic;
 mod avatar_demo;
+mod avatar_dropdown;
 mod avatar_group;
 mod avatar_group_count;
 mod avatar_group_count_icon;
@@ -422,6 +423,7 @@ pub fn all() -> Vec<Example> {
         element_example!(avatar_badge_icon),
         element_example!(avatar_basic),
         element_example!(avatar_demo, cx),
+        view_example!(avatar_dropdown, AvatarDropdown),
         element_example!(avatar_group),
         element_example!(avatar_group_count),
         element_example!(avatar_group_count_icon),

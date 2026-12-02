@@ -86,6 +86,12 @@ Use the `size` attribute to change the size of the avatar.
 
 <ComponentPreview name="avatar_size" />
 
+## Dropdown
+
+You can use the `Avatar` component as a trigger for a dropdown menu.
+
+<ComponentPreview name="avatar_dropdown" />
+
 ## API Reference
 
 | Attribute | Type | Default |
