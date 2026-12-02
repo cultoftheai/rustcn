@@ -113,6 +113,7 @@ mod checkbox_disabled;
 mod checkbox_group;
 mod checkbox_invalid;
 mod checkbox_table;
+mod checkpoint_demo;
 mod code_block_actions;
 mod code_block_basic;
 mod code_block_chat;
@@ -577,6 +578,7 @@ pub fn all() -> Vec<Example> {
         view_example!(checkbox_group, CheckboxGroup),
         view_example!(checkbox_invalid, CheckboxInvalid),
         view_example!(checkbox_table, CheckboxTable),
+        view_example!(checkpoint_demo, CheckpointDemo),
         view_example!(code_block_actions, CodeBlockActionsExample),
         element_example!(code_block_basic),
         element_example!(code_block_chat, cx),

@@ -53,7 +53,7 @@ Put a `Spinner` in the `icon` attribute for streaming or in-progress markers.
 
 ## Separator
 
-Use the `Separator` variant for labeled dividers, such as dates or section breaks, in a conversation.
+Use the `Separator` variant for labeled dividers, such as dates or section breaks, in a conversation. A Checkpoint is a separator with a button that restores the thread to that point.
 
 <ComponentPreview name="marker_separator" />
 
