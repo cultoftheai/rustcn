@@ -408,6 +408,10 @@ mod toggle_group_vertical;
 mod toggle_outline;
 mod toggle_sizes;
 mod toggle_text;
+mod tool_approval;
+mod tool_demo;
+mod tool_sheet;
+mod tool_states;
 mod tooltip_demo;
 mod tooltip_disabled;
 mod tooltip_keyboard;
@@ -899,6 +903,10 @@ pub fn all() -> Vec<Example> {
         view_example!(toggle_outline, ToggleOutline),
         view_example!(toggle_sizes, ToggleSizes),
         view_example!(toggle_text, ToggleText),
+        view_example!(tool_approval, ToolApproval),
+        view_example!(tool_demo, ToolDemo),
+        view_example!(tool_sheet, ToolSheet),
+        view_example!(tool_states, ToolStates),
         element_example!(tooltip_demo),
         element_example!(tooltip_disabled),
         element_example!(tooltip_keyboard),
