@@ -378,6 +378,9 @@ mod spinner_input_group;
 mod spinner_size;
 mod stack_trace_demo;
 mod stack_trace_frames;
+mod subagent_demo;
+mod subagent_details;
+mod subagent_running;
 mod suggestion_demo;
 mod switch_choice_card;
 mod switch_demo;
@@ -880,6 +883,9 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_size),
         view_example!(stack_trace_demo, StackTraceDemo),
         view_example!(stack_trace_frames, StackTraceFrames),
+        view_example!(subagent_demo, SubagentDemo),
+        view_example!(subagent_details, SubagentDetails),
+        view_example!(subagent_running, SubagentRunning),
         view_example!(suggestion_demo, SuggestionDemo),
         view_example!(switch_choice_card, SwitchChoiceCard),
         view_example!(switch_demo, SwitchDemo),
