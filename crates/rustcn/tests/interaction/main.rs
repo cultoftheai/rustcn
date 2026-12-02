@@ -20,6 +20,7 @@ mod chart;
 mod checkbox;
 mod code_block;
 mod collapsible;
+mod command;
 mod context_menu;
 mod date_picker;
 mod dialog;

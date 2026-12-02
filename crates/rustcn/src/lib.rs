@@ -61,6 +61,10 @@ pub use components::code_block::{
     CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant,
 };
 pub use components::collapsible::{Collapsible, CollapsibleContent, CollapsibleTrigger};
+pub use components::command::{
+    Command, CommandChild, CommandDialog, CommandEmpty, CommandEntry, CommandGroup, CommandInput,
+    CommandItem, CommandItemChild, CommandList, CommandSeparator,
+};
 pub use components::context_menu::{
     ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry,
     ContextMenuGroup, ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel,
@@ -198,22 +202,24 @@ pub mod prelude {
         CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
         CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
         CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, Collapsible,
-        CollapsibleContent, CollapsibleTrigger, ContextMenu, ContextMenuAlign,
-        ContextMenuCheckboxItem, ContextMenuContent, ContextMenuEntry, ContextMenuGroup,
-        ContextMenuItem, ContextMenuItemVariant, ContextMenuLabel, ContextMenuRadioGroup,
-        ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSide, ContextMenuSub,
-        ContextMenuSubTrigger, DateRange, Dialog, DialogFooter, Drawer, DrawerFooter,
-        DrawerSnapPoint, DrawerSwipeDirection, DropdownMenu, DropdownMenuAlign,
-        DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuEntry, DropdownMenuGroup,
-        DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuLabel, DropdownMenuRadioGroup,
-        DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSide, DropdownMenuSub,
-        DropdownMenuSubTrigger, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia,
-        EmptyMediaVariant, EmptyTitle, Field, FieldContent, FieldDescription, FieldError,
-        FieldGroup, FieldLabel, FieldLegend, FieldLegendVariant, FieldOrientation, FieldSeparator,
-        FieldSet, FieldTitle, HoverCard, HoverCardAlign, HoverCardSide, Icon, IconName, Input,
-        InputEvent, InputGroup, InputGroupAddon, InputGroupAddonAlign, InputGroupButton,
-        InputGroupButtonSize, InputGroupChild, InputGroupInput, InputGroupText, InputGroupTextarea,
-        InputOtp, InputOtpChild, InputOtpEvent, InputOtpGroup, InputOtpPattern, InputOtpSeparator,
+        CollapsibleContent, CollapsibleTrigger, Command, CommandChild, CommandDialog, CommandEmpty,
+        CommandEntry, CommandGroup, CommandInput, CommandItem, CommandItemChild, CommandList,
+        CommandSeparator, ContextMenu, ContextMenuAlign, ContextMenuCheckboxItem,
+        ContextMenuContent, ContextMenuEntry, ContextMenuGroup, ContextMenuItem,
+        ContextMenuItemVariant, ContextMenuLabel, ContextMenuRadioGroup, ContextMenuRadioItem,
+        ContextMenuSeparator, ContextMenuSide, ContextMenuSub, ContextMenuSubTrigger, DateRange,
+        Dialog, DialogFooter, Drawer, DrawerFooter, DrawerSnapPoint, DrawerSwipeDirection,
+        DropdownMenu, DropdownMenuAlign, DropdownMenuCheckboxItem, DropdownMenuContent,
+        DropdownMenuEntry, DropdownMenuGroup, DropdownMenuItem, DropdownMenuItemVariant,
+        DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator,
+        DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger, Empty, EmptyContent,
+        EmptyDescription, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle, Field,
+        FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend,
+        FieldLegendVariant, FieldOrientation, FieldSeparator, FieldSet, FieldTitle, HoverCard,
+        HoverCardAlign, HoverCardSide, Icon, IconName, Input, InputEvent, InputGroup,
+        InputGroupAddon, InputGroupAddonAlign, InputGroupButton, InputGroupButtonSize,
+        InputGroupChild, InputGroupInput, InputGroupText, InputGroupTextarea, InputOtp,
+        InputOtpChild, InputOtpEvent, InputOtpGroup, InputOtpPattern, InputOtpSeparator,
         InputOtpSlot, InputOtpState, InputState, InputType, Item, ItemActions, ItemChild,
         ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild,
         ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant,
@@ -255,7 +261,7 @@ pub mod prelude {
 
 /// Installs the light theme, registers the Geist fonts of [`Theme::font_sans`] and
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
-/// [`Carousel`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`],
+/// [`Carousel`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`], [`DropdownMenu`], [`Input`],
 /// [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`], [`Select`], [`Sheet`],
 /// [`Sidebar`] and [`Textarea`].
 pub fn init(cx: &mut App) {
@@ -263,6 +269,7 @@ pub fn init(cx: &mut App) {
     fonts::register(cx).ok();
     components::alert_dialog::bind_keys(cx);
     components::carousel::bind_keys(cx);
+    components::command::bind_keys(cx);
     components::dialog::bind_keys(cx);
     components::drawer::bind_keys(cx);
     components::dropdown_menu::bind_keys(cx);

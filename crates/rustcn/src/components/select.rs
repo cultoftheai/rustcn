@@ -17,7 +17,7 @@ use crate::{
     theme::{ActiveTheme, Theme},
 };
 
-mod placement;
+pub(crate) mod placement;
 mod popup;
 
 use placement::{Placement, placement};

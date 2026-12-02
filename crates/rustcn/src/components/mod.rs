@@ -18,6 +18,7 @@ pub(crate) mod chart;
 pub(crate) mod checkbox;
 pub(crate) mod code_block;
 pub(crate) mod collapsible;
+pub(crate) mod command;
 pub(crate) mod context_menu;
 pub(crate) mod dialog;
 pub(crate) mod drawer;

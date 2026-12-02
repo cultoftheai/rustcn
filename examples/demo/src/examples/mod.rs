@@ -135,6 +135,11 @@ mod collapsible_basic;
 mod collapsible_demo;
 mod collapsible_file_tree;
 mod collapsible_settings;
+mod command_basic;
+mod command_demo;
+mod command_groups;
+mod command_scrollable;
+mod command_shortcuts;
 mod context_menu_basic;
 mod context_menu_checkboxes;
 mod context_menu_demo;
@@ -583,6 +588,11 @@ pub fn all() -> Vec<Example> {
         view_example!(collapsible_demo, CollapsibleDemo),
         view_example!(collapsible_file_tree, CollapsibleFileTree),
         view_example!(collapsible_settings, CollapsibleSettings),
+        view_example!(command_basic, CommandBasic),
+        element_example!(command_demo, cx),
+        view_example!(command_groups, CommandGroups),
+        view_example!(command_scrollable, CommandScrollable),
+        view_example!(command_shortcuts, CommandShortcuts),
         view_example!(context_menu_basic, ContextMenuBasic),
         view_example!(context_menu_checkboxes, ContextMenuCheckboxes),
         view_example!(context_menu_demo, ContextMenuDemo),

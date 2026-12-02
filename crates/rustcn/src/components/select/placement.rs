@@ -77,7 +77,7 @@ fn below(trigger: Bounds<Pixels>, viewport: Size<Pixels>, width: Pixels) -> Plac
 /// The scroll offset that shows the row at `row_top` of `row_height` in a view of
 /// `view_height` scrolled by `scroll`: the row at the top of the view when it starts above
 /// it, at its bottom when it ends below it, and `scroll` unchanged when it is visible.
-pub(super) fn reveal(
+pub(crate) fn reveal(
     scroll: Pixels,
     view_height: Pixels,
     row_top: Pixels,

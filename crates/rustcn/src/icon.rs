@@ -58,6 +58,7 @@ icons! {
     Bot => "bot",
     Brain => "brain",
     Building2 => "building-2",
+    Calculator => "calculator",
     Calendar => "calendar",
     CalendarPlus => "calendar-plus",
     ChartPie => "chart-pie",
@@ -98,6 +99,7 @@ icons! {
     Folder => "folder",
     FolderCode => "folder-code",
     FolderOpen => "folder-open",
+    FolderPlus => "folder-plus",
     FolderSearch => "folder-search",
     Forward => "forward",
     Frame => "frame",
@@ -113,6 +115,8 @@ icons! {
     Italic => "italic",
     Keyboard => "keyboard",
     Languages => "languages",
+    LayoutGrid => "layout-grid",
+    List => "list",
     ListFilter => "list-filter",
     Loader => "loader",
     LoaderCircle => "loader-circle",
@@ -146,6 +150,7 @@ icons! {
     Share => "share",
     Shield => "shield",
     ShieldAlert => "shield-alert",
+    Smile => "smile",
     Sparkles => "sparkles",
     SquareTerminal => "square-terminal",
     Star => "star",
@@ -166,6 +171,8 @@ icons! {
     Wallet => "wallet",
     WrapText => "wrap-text",
     X => "x",
+    ZoomIn => "zoom-in",
+    ZoomOut => "zoom-out",
 }
 
 /// A 16px icon in the text color of its parent, like lucide's `currentColor`.
