@@ -52,6 +52,8 @@ function rebuildSources(ours, theirs) {
   return `${ours.slice(0, start)}const SOURCES: [(&str, &str); ${pages.length}] = pages![\n${list}\n];${ours.slice(end)}`;
 }
 
+const oneLine = (text) =>
+  text.replace(/^        ((?:element|view)_example!)\(\n\s+([^\n]+),\n\s+([^\n]+?),?\n        \),$/gm, "        $1($2, $3),");
 const exampleKey = (line) => line.trim().replace(/^(element_example!|view_example!)\(/, "");
 const handlers = {
   "crates/rustcn/src/lib.rs": mergeLib,
@@ -59,7 +61,7 @@ const handlers = {
   "crates/rustcn/tests/interaction/main.rs": (o, t) => mergeLines(o, t, /^mod (?!support;)\w+;$/),
   "crates/rustcn/src/icon.rs": (o, t) => mergeLines(o, t, /^    \w+ => "[^"]+",$/),
   "examples/demo/src/examples/mod.rs": (o, t) =>
-    mergeLines(mergeLines(o, t, /^mod \w+;$/), t, /^        (element|view)_example!\(.*\),$/, exampleKey),
+    mergeLines(mergeLines(oneLine(o), t, /^mod \w+;$/), oneLine(t), /^        (element|view)_example!\(.*\),$/, exampleKey),
   "examples/demo/src/pages.rs": rebuildSources,
 };
 
