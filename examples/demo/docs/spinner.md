@@ -41,6 +41,10 @@ Add a spinner to a badge to indicate a loading state. Use the `spinner_start` at
 
 <ComponentPreview name="spinner_badge" />
 
+## Input Group
+
+<ComponentPreview name="spinner_input_group" />
+
 ## Empty
 
 <ComponentPreview name="spinner_empty" />

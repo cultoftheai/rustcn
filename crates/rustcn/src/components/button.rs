@@ -404,7 +404,7 @@ fn sized(
 /// Applies the user style after the base styles. GPUI replaces the whole text style of an
 /// element on refine, so a user `font_weight` or `text_color` would drop the button text
 /// size: the user text properties are merged into the base ones instead.
-fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
+pub(crate) fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
     let mut text = root.style().text.clone().unwrap_or_default();
     if let Some(user_text) = &style.text {
         text.refine(user_text);

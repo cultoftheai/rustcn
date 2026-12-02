@@ -1,8 +1,13 @@
 //! shadcn `<Kbd>` and `<KbdGroup>`.
 
-use gpui::{AnyElement, App, Div, FontWeight, Hsla, StyleRefinement, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Div, FontWeight, Hsla, Pixels, StyleRefinement, Window, div, prelude::*, px,
+};
 
-use crate::theme::{ActiveTheme, Theme, ThemeMode};
+use crate::{
+    components::input_group::{AddonChild, report},
+    theme::{ActiveTheme, Theme, ThemeMode},
+};
 
 /// A keyboard key: a small muted box with the label of the key. The children are the content
 /// of the key, and the style attributes style the key.
@@ -31,8 +36,9 @@ impl Kbd {
 
 impl RenderOnce for Kbd {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let in_addon = report(cx, AddonChild::Kbd);
         let theme = cx.theme();
-        let mut root = key(colors(self.in_tooltip, theme), theme);
+        let mut root = key(colors(self.in_tooltip, theme), theme).rounded(radius(in_addon, theme));
         root.style().refine(&self.style);
         root.children(self.children)
     }
@@ -95,6 +101,15 @@ fn colors(in_tooltip: bool, theme: &Theme) -> KbdColors {
     }
 }
 
+/// The corner radius of a key: 5px inside an `InputGroupAddon`, else `theme.radius_sm`.
+fn radius(in_addon: bool, theme: &Theme) -> Pixels {
+    if in_addon {
+        theme.radius_lg - px(5.)
+    } else {
+        theme.radius_sm
+    }
+}
+
 /// The key box: at least a 20px square, with 12px medium sans text and 4px side padding.
 fn key(colors: KbdColors, theme: &Theme) -> Div {
     div()
@@ -107,7 +122,6 @@ fn key(colors: KbdColors, theme: &Theme) -> Div {
         .min_w(px(20.))
         .gap_1()
         .px_1()
-        .rounded(theme.radius_sm)
         .font_family(theme.font_sans.clone())
         .text_size(theme.text_xs)
         .line_height(px(16.))
@@ -135,6 +149,13 @@ mod tests {
         assert_eq!(kbd.children.len(), 1);
         let group = KbdGroup::new().child(Kbd::new()).child("+");
         assert_eq!(group.children.len(), 2);
+    }
+
+    #[test]
+    fn key_radius_is_5px_inside_an_addon() {
+        let theme = Theme::light();
+        assert_eq!(radius(true, &theme), px(5.));
+        assert_eq!(radius(false, &theme), theme.radius_sm);
     }
 
     #[test]

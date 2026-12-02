@@ -70,6 +70,12 @@ Use the `EmptyMedia` component to display an avatar group in the empty state.
 
 <ComponentPreview name="empty_avatar_group" />
 
+## InputGroup
+
+You can add an `InputGroup` component to the `EmptyContent` component.
+
+<ComponentPreview name="empty_input_group" />
+
 ## API Reference
 
 Every part takes the style attributes, such as `border_1`, `bg` and `max_w`.

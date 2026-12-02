@@ -45,6 +45,12 @@ You can use the `Kbd` component inside a `Tooltip` component to display a toolti
 
 <ComponentPreview name="kbd_tooltip" />
 
+## Input Group
+
+You can use the `Kbd` component inside a `InputGroupAddon` component to display a keyboard key inside an input group.
+
+<ComponentPreview name="kbd_input_group" />
+
 ## API Reference
 
 Use the `Kbd` component to display a keyboard key.

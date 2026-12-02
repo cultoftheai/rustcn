@@ -11,11 +11,12 @@ use gpui::{
 
 use crate::{
     components::{
+        button::refine_style,
         input::{
             Backspace, Copy, Cut, Delete, End, FocusNext, FocusPrevious, Home, InputColors, Left,
             Paste, Right, SelectAll, SelectLeft, SelectRight, SelectToEnd, SelectToStart,
             buffer::{Buffer, utf16_to_utf8},
-            colors,
+            colors, strip,
         },
         native_select::invalid_ring,
     },
@@ -85,6 +86,7 @@ pub struct Textarea {
     placeholder: SharedString,
     disabled: bool,
     invalid: bool,
+    bare: bool,
     style: StyleRefinement,
 }
 
@@ -107,6 +109,7 @@ impl Textarea {
             placeholder: SharedString::default(),
             disabled: false,
             invalid: false,
+            bare: false,
             style: StyleRefinement::default(),
         }
     }
@@ -140,6 +143,12 @@ impl Textarea {
         self.invalid = invalid;
         self
     }
+
+    /// Drops the border, background, radius and ring, for a textarea inside an `InputGroup`.
+    pub(crate) fn bare(mut self, bare: bool) -> Self {
+        self.bare = bare;
+        self
+    }
 }
 
 impl RenderOnce for Textarea {
@@ -148,11 +157,11 @@ impl RenderOnce for Textarea {
         let state = self.resolve_state(window, cx);
         let focused = state.read(cx).focus_handle.is_focused(window);
         let colors = colors(focused, self.invalid, self.disabled, &theme);
-        let mut root = self.base(colors, &theme);
-        root.style().refine(&self.style);
+        let mut root = self.base(colors, &theme).when(self.bare, strip);
+        refine_style(&mut root, &self.style);
         let root = root
             .child(Lines::new(state.clone(), self.placeholder))
-            .when_some(colors.ring, |root, ring| {
+            .when_some(colors.ring.filter(|_| !self.bare), |root, ring| {
                 root.child(invalid_ring(ring, theme.radius_lg))
             });
         if self.disabled {
@@ -581,5 +590,11 @@ mod tests {
         assert_eq!(textarea.placeholder, SharedString::default());
         assert!(!textarea.disabled);
         assert!(!textarea.invalid);
+        assert!(!textarea.bare);
+    }
+
+    #[test]
+    fn bare_setter_is_stored() {
+        assert!(Textarea::new().bare(true).bare);
     }
 }

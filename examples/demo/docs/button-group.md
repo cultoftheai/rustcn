@@ -40,6 +40,12 @@ Control the size of buttons using the `size` attribute on individual buttons.
 
 <ComponentPreview name="button_group_size" />
 
+## Nested
+
+Nest `ButtonGroup` components to create button groups with spacing.
+
+<ComponentPreview name="button_group_nested" />
+
 ## Separator
 
 The `ButtonGroupSeparator` component visually divides buttons within a group.
@@ -59,6 +65,12 @@ Create a split button group by adding two buttons separated by a `ButtonGroupSep
 Wrap an `Input` component with buttons.
 
 <ComponentPreview name="button_group_input" />
+
+## Input Group
+
+Wrap an `InputGroup` component to create complex input layouts.
+
+<ComponentPreview name="button_group_input_group" />
 
 ## Dropdown Menu
 

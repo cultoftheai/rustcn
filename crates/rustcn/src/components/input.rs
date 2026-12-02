@@ -10,7 +10,7 @@ use gpui::{
 };
 
 use crate::{
-    components::{button_group::take_joint, native_select::invalid_ring},
+    components::{button::refine_style, button_group::take_joint, native_select::invalid_ring},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -104,6 +104,7 @@ pub struct Input {
     input_type: InputType,
     disabled: bool,
     invalid: bool,
+    bare: bool,
     style: StyleRefinement,
 }
 
@@ -127,6 +128,7 @@ impl Input {
             input_type: InputType::default(),
             disabled: false,
             invalid: false,
+            bare: false,
             style: StyleRefinement::default(),
         }
     }
@@ -166,6 +168,12 @@ impl Input {
         self.invalid = invalid;
         self
     }
+
+    /// Drops the border, background, radius and ring, for an input inside an `InputGroup`.
+    pub(crate) fn bare(mut self, bare: bool) -> Self {
+        self.bare = bare;
+        self
+    }
 }
 
 impl RenderOnce for Input {
@@ -176,11 +184,12 @@ impl RenderOnce for Input {
         let colors = colors(focused, self.invalid, self.disabled, &theme);
         let mut root = self
             .base(colors, &theme)
+            .when(self.bare, strip)
             .when_some(take_joint(cx), |root, joint| joint.apply(root));
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         let root = root
             .child(Line::new(state.clone(), self.placeholder))
-            .when_some(colors.ring, |root, ring| {
+            .when_some(colors.ring.filter(|_| !self.bare), |root, ring| {
                 root.child(invalid_ring(ring, theme.radius_lg))
             });
         if self.disabled {
@@ -226,6 +235,12 @@ impl Input {
             .text_color(theme.foreground)
             .when(self.disabled, |root| root.opacity(0.5).cursor_default())
     }
+}
+
+/// The box of a bare input or textarea: no border, a transparent background and square
+/// corners.
+pub(crate) fn strip(root: Stateful<Div>) -> Stateful<Div> {
+    root.border_0().bg(transparent_black()).rounded(px(0.))
 }
 
 /// Focus, mouse and keyboard handling of an enabled input.
@@ -569,6 +584,12 @@ mod tests {
         assert_eq!(input.input_type, InputType::Text);
         assert!(!input.disabled);
         assert!(!input.invalid);
+        assert!(!input.bare);
+    }
+
+    #[test]
+    fn bare_setter_is_stored() {
+        assert!(Input::new().bare(true).bare);
     }
 
     #[test]

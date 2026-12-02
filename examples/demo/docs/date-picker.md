@@ -57,6 +57,12 @@ A date picker component for selecting a range of dates.
 
 <ComponentPreview name="date_picker_range" />
 
+## Input
+
+A date picker component with an input field for selecting a date.
+
+<ComponentPreview name="date_picker_input" />
+
 ## API Reference
 
 The date picker has no attributes of its own. These are the attributes of `Popover`, `PopoverContent`, `Calendar` and `Button` that the examples use. See their pages for the others.

@@ -30,6 +30,7 @@ mod field;
 mod hover_card;
 mod icon;
 mod input;
+mod input_group;
 mod input_otp;
 mod item;
 mod kbd;

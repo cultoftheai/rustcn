@@ -64,6 +64,8 @@ mod button_ghost;
 mod button_group_demo;
 mod button_group_dropdown;
 mod button_group_input;
+mod button_group_input_group;
+mod button_group_nested;
 mod button_group_orientation;
 mod button_group_popover;
 mod button_group_select;
@@ -145,6 +147,7 @@ mod context_menu_sides;
 mod context_menu_submenu;
 mod date_picker_basic;
 mod date_picker_demo;
+mod date_picker_input;
 mod date_picker_range;
 mod dialog_close_button;
 mod dialog_demo;
@@ -174,6 +177,7 @@ mod empty_avatar;
 mod empty_avatar_group;
 mod empty_background;
 mod empty_demo;
+mod empty_input_group;
 mod empty_outline;
 mod field_checkbox;
 mod field_choice_card;
@@ -197,7 +201,20 @@ mod input_field;
 mod input_fieldgroup;
 mod input_form;
 mod input_grid;
+mod input_group_block_end;
+mod input_group_block_start;
+mod input_group_button;
+mod input_group_demo;
+mod input_group_dropdown;
+mod input_group_icon;
+mod input_group_inline_end;
+mod input_group_inline_start;
+mod input_group_kbd;
+mod input_group_spinner;
+mod input_group_text;
+mod input_group_textarea;
 mod input_inline;
+mod input_input_group;
 mod input_invalid;
 mod input_otp_alphanumeric;
 mod input_otp_controlled;
@@ -222,6 +239,7 @@ mod item_variant;
 mod kbd_button;
 mod kbd_demo;
 mod kbd_group;
+mod kbd_input_group;
 mod kbd_tooltip;
 mod label_demo;
 mod marker_border;
@@ -322,6 +340,7 @@ mod spinner_button;
 mod spinner_custom;
 mod spinner_demo;
 mod spinner_empty;
+mod spinner_input_group;
 mod spinner_size;
 mod switch_choice_card;
 mod switch_demo;
@@ -492,6 +511,8 @@ pub fn all() -> Vec<Example> {
         view_example!(button_group_demo, ButtonGroupDemo),
         view_example!(button_group_dropdown, ButtonGroupDropdown),
         element_example!(button_group_input),
+        view_example!(button_group_input_group, ButtonGroupInputGroup),
+        element_example!(button_group_nested),
         element_example!(button_group_orientation),
         view_example!(button_group_popover, ButtonGroupPopover),
         view_example!(button_group_select, ButtonGroupSelect),
@@ -573,6 +594,7 @@ pub fn all() -> Vec<Example> {
         view_example!(context_menu_submenu, ContextMenuSubmenu),
         view_example!(date_picker_basic, DatePickerBasic),
         view_example!(date_picker_demo, DatePickerDemo),
+        view_example!(date_picker_input, DatePickerInput),
         view_example!(date_picker_range, DatePickerRange),
         view_example!(dialog_close_button, DialogCloseButton),
         view_example!(dialog_demo, DialogDemo),
@@ -602,6 +624,7 @@ pub fn all() -> Vec<Example> {
         element_example!(empty_avatar_group, cx),
         element_example!(empty_background, cx),
         element_example!(empty_demo, cx),
+        element_example!(empty_input_group),
         element_example!(empty_outline),
         view_example!(field_checkbox, FieldCheckbox),
         view_example!(field_choice_card, FieldChoiceCard),
@@ -625,7 +648,20 @@ pub fn all() -> Vec<Example> {
         element_example!(input_fieldgroup, cx),
         view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
+        element_example!(input_group_block_end),
+        element_example!(input_group_block_start, cx),
+        view_example!(input_group_button, InputGroupButtonExample),
+        element_example!(input_group_demo),
+        view_example!(input_group_dropdown, InputGroupDropdown),
+        element_example!(input_group_icon),
+        element_example!(input_group_inline_end),
+        element_example!(input_group_inline_start),
+        element_example!(input_group_kbd),
+        element_example!(input_group_spinner),
+        element_example!(input_group_text, cx),
+        element_example!(input_group_textarea, cx),
         element_example!(input_inline),
+        element_example!(input_input_group),
         element_example!(input_invalid, cx),
         element_example!(input_otp_alphanumeric),
         view_example!(input_otp_controlled, InputOtpControlled),
@@ -650,6 +686,7 @@ pub fn all() -> Vec<Example> {
         element_example!(kbd_button),
         element_example!(kbd_demo),
         element_example!(kbd_group, cx),
+        element_example!(kbd_input_group),
         element_example!(kbd_tooltip),
         view_example!(label_demo, LabelDemo),
         element_example!(marker_border),
@@ -759,6 +796,7 @@ pub fn all() -> Vec<Example> {
         element_example!(spinner_custom),
         element_example!(spinner_demo, cx),
         element_example!(spinner_empty),
+        element_example!(spinner_input_group),
         element_example!(spinner_size),
         view_example!(switch_choice_card, SwitchChoiceCard),
         view_example!(switch_demo, SwitchDemo),
