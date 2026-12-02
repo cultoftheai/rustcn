@@ -32,19 +32,19 @@ RadioGroup::new()
 
 ## Description
 
-Radio group items with a description in their children.
+Radio group items with a description using the `FieldContent`, `FieldLabel` and `FieldDescription` components.
 
 <ComponentPreview name="radio_group_description" />
 
 ## Choice Card
 
-Use `flex_row_reverse`, a border and padding on each `RadioGroupItem` for a clickable card-style selection.
+Use `FieldLabel` to wrap the entire `Field` for a clickable card-style selection. Set `checked` on the `FieldLabel` of the selected card.
 
 <ComponentPreview name="radio_group_choice_card" />
 
 ## Fieldset
 
-Put a legend and a description above the `RadioGroup` to group radio items with a label and description.
+Use `FieldSet` and `FieldLegend` to group radio items with a label and description.
 
 <ComponentPreview name="radio_group_fieldset" />
 

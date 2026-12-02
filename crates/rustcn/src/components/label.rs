@@ -82,7 +82,7 @@ impl RenderOnce for Label {
 }
 
 /// A row of children 8px apart, in 14px medium text whose line is as high as the font.
-fn base(id: ElementId, theme: &Theme) -> Stateful<Div> {
+pub(crate) fn base(id: ElementId, theme: &Theme) -> Stateful<Div> {
     div()
         .id(id)
         .flex()

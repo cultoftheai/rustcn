@@ -1,6 +1,4 @@
-use gpui::{
-    Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*, px, relative,
-};
+use gpui::{Context, IntoElement, Render, SharedString, Window, prelude::*};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
@@ -19,7 +17,6 @@ impl RadioGroupDescription {
 impl Render for RadioGroupDescription {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let entity = cx.entity();
-        let theme = cx.theme();
         markup! {
             <RadioGroup
                 w_auto
@@ -29,62 +26,23 @@ impl Render for RadioGroupDescription {
                     cx.notify();
                 })}
             >
-                <RadioGroupItem value="default" gap_2 items_start>
-                    <div flex flex_col flex_1 gap_0p5>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::MEDIUM}
-                            line_height={relative(1.375)}
-                        >
-                            "Default"
-                        </div>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::NORMAL}
-                            line_height={px(21.)}
-                            text_color={theme.muted_foreground}
-                        >
-                            "Standard spacing for most use cases."
-                        </div>
-                    </div>
+                <RadioGroupItem value="default" gap_2>
+                    <FieldContent>
+                        <FieldLabel>"Default"</FieldLabel>
+                        <FieldDescription>"Standard spacing for most use cases."</FieldDescription>
+                    </FieldContent>
                 </RadioGroupItem>
-                <RadioGroupItem value="comfortable" gap_2 items_start>
-                    <div flex flex_col flex_1 gap_0p5>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::MEDIUM}
-                            line_height={relative(1.375)}
-                        >
-                            "Comfortable"
-                        </div>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::NORMAL}
-                            line_height={px(21.)}
-                            text_color={theme.muted_foreground}
-                        >
-                            "More space between elements."
-                        </div>
-                    </div>
+                <RadioGroupItem value="comfortable" gap_2>
+                    <FieldContent>
+                        <FieldLabel>"Comfortable"</FieldLabel>
+                        <FieldDescription>"More space between elements."</FieldDescription>
+                    </FieldContent>
                 </RadioGroupItem>
-                <RadioGroupItem value="compact" gap_2 items_start>
-                    <div flex flex_col flex_1 gap_0p5>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::MEDIUM}
-                            line_height={relative(1.375)}
-                        >
-                            "Compact"
-                        </div>
-                        <div
-                            text_size={theme.text_sm}
-                            font_weight={FontWeight::NORMAL}
-                            line_height={px(21.)}
-                            text_color={theme.muted_foreground}
-                        >
-                            "Minimal spacing for dense layouts."
-                        </div>
-                    </div>
+                <RadioGroupItem value="compact" gap_2>
+                    <FieldContent>
+                        <FieldLabel>"Compact"</FieldLabel>
+                        <FieldDescription>"Minimal spacing for dense layouts."</FieldDescription>
+                    </FieldContent>
                 </RadioGroupItem>
             </RadioGroup>
         }

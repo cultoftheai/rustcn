@@ -54,7 +54,7 @@ Add the `disabled` attribute to the `NativeSelect` component to disable the sele
 
 ## Invalid
 
-Use the `invalid` attribute to show validation errors.
+Use the `invalid` attribute to show validation errors and the `invalid` attribute on the `Field` component for styling.
 
 <ComponentPreview name="native_select_invalid" />
 

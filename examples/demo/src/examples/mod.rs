@@ -167,6 +167,14 @@ mod empty_avatar_group;
 mod empty_background;
 mod empty_demo;
 mod empty_outline;
+mod field_choice_card;
+mod field_fieldset;
+mod field_input;
+mod field_radio;
+mod field_select;
+mod field_slider;
+mod field_switch;
+mod field_textarea;
 mod hover_card_demo;
 mod hover_card_sides;
 mod input_badge;
@@ -559,6 +567,14 @@ pub fn all() -> Vec<Example> {
         element_example!(empty_background, cx),
         element_example!(empty_demo, cx),
         element_example!(empty_outline),
+        view_example!(field_choice_card, FieldChoiceCard),
+        view_example!(field_fieldset, FieldFieldset),
+        view_example!(field_input, FieldInput),
+        view_example!(field_radio, FieldRadio),
+        view_example!(field_select, FieldSelect),
+        view_example!(field_slider, FieldSlider),
+        view_example!(field_switch, FieldSwitch),
+        view_example!(field_textarea, FieldTextarea),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
         element_example!(input_badge, cx),
@@ -720,9 +736,9 @@ pub fn all() -> Vec<Example> {
         view_example!(tabs_vertical, TabsVertical),
         element_example!(textarea_button),
         element_example!(textarea_demo),
-        element_example!(textarea_disabled, cx),
-        element_example!(textarea_field, cx),
-        element_example!(textarea_invalid, cx),
+        element_example!(textarea_disabled),
+        view_example!(textarea_field, TextareaField),
+        view_example!(textarea_invalid, TextareaInvalid),
         element_example!(toast_demo),
         element_example!(toast_promise),
         element_example!(toast_types),

@@ -78,7 +78,18 @@ A select with many items that scrolls.
 
 ## Invalid
 
-Use the `invalid` attribute on `SelectTrigger` to show an error state. Show the label and the error message in the `destructive` color of the theme.
+Add the `invalid` attribute to the `Field` component and the `invalid` attribute to the `SelectTrigger` component to show an error state.
+
+```rust
+markup! {
+    <Field invalid=true>
+        <FieldLabel>"Fruit"</FieldLabel>
+        <Select value={self.value.clone()} on_change={...} trigger=<SelectTrigger invalid=true />>
+            ...
+        </Select>
+    </Field>
+}
+```
 
 <ComponentPreview name="select_invalid" />
 

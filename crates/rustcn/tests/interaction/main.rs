@@ -25,6 +25,7 @@ mod dialog;
 mod drawer;
 mod dropdown_menu;
 mod empty;
+mod field;
 mod hover_card;
 mod icon;
 mod input;

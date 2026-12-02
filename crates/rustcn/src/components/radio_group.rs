@@ -3,12 +3,12 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, Hsla, SharedString, Stateful, StyleRefinement,
-    Window, div, prelude::*, px, relative, transparent_black,
+    AnyElement, App, Component, Div, ElementId, FontWeight, Hsla, SharedString, Stateful,
+    StyleRefinement, Window, div, prelude::*, px, relative, transparent_black,
 };
 
 use crate::{
-    components::native_select::invalid_ring,
+    components::{field::FieldContent, native_select::invalid_ring},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -102,9 +102,10 @@ impl RadioGroup {
         self
     }
 
-    fn render_item(&self, item: RadioGroupItem, theme: &Theme) -> Stateful<Div> {
+    fn render_item(&self, mut item: RadioGroupItem, theme: &Theme) -> Stateful<Div> {
         let checked = !item.value.is_empty() && item.value == self.value;
-        let base = row(item.value.clone());
+        let content = has_field_content(&mut item.children);
+        let base = row(item.value.clone()).when(content, |row| row.items_start());
         let mut row = if self.disabled || item.disabled {
             disabled(base)
         } else {
@@ -113,8 +114,10 @@ impl RadioGroup {
             })
         };
         row.style().refine(&item.style);
-        row.child(radio(&colors(checked, item.invalid, theme)))
-            .children(item.children)
+        row.child(
+            radio(&colors(checked, item.invalid, theme)).when(content, |radio| radio.mt(px(1.))),
+        )
+        .children(item.children)
     }
 
     fn change_handler(
@@ -185,6 +188,14 @@ fn row(value: SharedString) -> Stateful<Div> {
         .flex()
         .items_center()
         .gap_3()
+}
+
+/// Whether one of the children of an item is a `FieldContent`: the row aligns to the top and
+/// the radio moves down to the first line of the label.
+fn has_field_content(children: &mut [AnyElement]) -> bool {
+    children
+        .iter_mut()
+        .any(|child| child.downcast_mut::<Component<FieldContent>>().is_some())
 }
 
 /// The look of a disabled item: half transparent with the not-allowed cursor.
@@ -296,6 +307,16 @@ mod tests {
         let first = RadioGroup::new();
         let second = RadioGroup::new();
         assert_ne!(first.id, second.id);
+    }
+
+    #[gpui::test]
+    fn field_content_child_moves_radio_to_first_line(cx: &mut gpui::TestAppContext) {
+        cx.update(|_| {
+            assert!(has_field_content(&mut [
+                FieldContent::new().into_any_element()
+            ]));
+            assert!(!has_field_content(&mut ["Email".into_any_element()]));
+        });
     }
 
     #[test]

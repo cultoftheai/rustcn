@@ -19,19 +19,19 @@ markup! {
 
 ## Field
 
-Place a label and a description above the textarea.
+Use `Field`, `FieldLabel`, and `FieldDescription` to create a textarea with a label and description.
 
 <ComponentPreview name="textarea_field" />
 
 ## Disabled
 
-Use the `disabled` attribute to disable the textarea. To dim the label of a disabled field, give it `opacity={0.5}`.
+Use the `disabled` attribute to disable the textarea. To style the disabled state, add the `disabled` attribute to the `Field` component.
 
 <ComponentPreview name="textarea_disabled" />
 
 ## Invalid
 
-Use the `invalid` attribute to mark the textarea as invalid. To show the label of an invalid field in red, give it `text_color={cx.theme().destructive}`.
+Use the `invalid` attribute to mark the textarea as invalid. To style the invalid state, add the `invalid` attribute to the `Field` component.
 
 <ComponentPreview name="textarea_invalid" />
 

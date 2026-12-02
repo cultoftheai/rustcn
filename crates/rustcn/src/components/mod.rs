@@ -22,6 +22,7 @@ pub(crate) mod dialog;
 pub(crate) mod drawer;
 pub(crate) mod dropdown_menu;
 pub(crate) mod empty;
+pub(crate) mod field;
 pub(crate) mod hover_card;
 pub(crate) mod input;
 pub(crate) mod input_otp;

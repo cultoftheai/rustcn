@@ -1,30 +1,30 @@
-use gpui::{App, FontWeight, IntoElement, div, prelude::*, px, relative};
+use gpui::{Context, Entity, Focusable, IntoElement, Render, Window, prelude::*, px};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
-pub fn textarea_field(cx: &App) -> impl IntoElement {
-    markup! {
-        <div flex flex_col gap_2 w_full max_w={px(320.)}>
-            <div
-                flex
-                items_center
-                gap_2
-                w_full
-                text_size={cx.theme().text_sm}
-                line_height={relative(1.375)}
-                font_weight={FontWeight::MEDIUM}
-            >
-                "Message"
-            </div>
-            <div
-                mt={px(-4.)}
-                text_size={cx.theme().text_sm}
-                line_height={px(21.)}
-                text_color={cx.theme().muted_foreground}
-            >
-                "Enter your message below."
-            </div>
-            <Textarea placeholder="Type your message here." />
-        </div>
+pub struct TextareaField {
+    message: Entity<TextareaState>,
+}
+
+impl TextareaField {
+    pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            message: cx.new(TextareaState::new),
+        }
+    }
+}
+
+impl Render for TextareaField {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let message = self.message.clone();
+        markup! {
+            <Field max_w={px(320.)}>
+                <FieldLabel on_click={move |_, window, cx| window.focus(&message.focus_handle(cx))}>
+                    "Message"
+                </FieldLabel>
+                <FieldDescription>"Enter your message below."</FieldDescription>
+                <Textarea state={&self.message} placeholder="Type your message here." />
+            </Field>
+        }
     }
 }

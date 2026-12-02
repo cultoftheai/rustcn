@@ -5,6 +5,8 @@ description: Renders an accessible label associated with controls.
 
 <ComponentPreview name="label_demo" />
 
+For form fields, use the `Field` component which includes built-in label, description, and error handling.
+
 ## Usage
 
 ```rust
@@ -13,6 +15,19 @@ use rustcn::Label;
 
 ```rust
 markup! { <Label>"Your email address"</Label> }
+```
+
+## Label in Field
+
+For form fields, use the `Field` component which includes built-in `FieldLabel`, `FieldDescription`, and `FieldError` components.
+
+```rust
+markup! {
+    <Field>
+        <FieldLabel>"Your email address"</FieldLabel>
+        <Input />
+    </Field>
+}
 ```
 
 ## API Reference
