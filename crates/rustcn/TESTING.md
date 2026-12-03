@@ -12,7 +12,7 @@ cargo test -p rustcn
 ```
 
 All three must pass without warnings. If you changed a demo page or example, also run
-`cargo test -p rsmarkup_demo`.
+`cargo test -p rustcn_demo`.
 
 ## Where the tests are
 
@@ -191,7 +191,7 @@ text measuring problem, so also check the demo page in the real app.
 
 ## Demo tests
 
-`cargo test -p rsmarkup_demo` tests the demo app and, through it, every example:
+`cargo test -p rustcn_demo` tests the demo app and, through it, every example:
 
 - `renders_every_page_in_both_themes` opens every page in light and dark mode, expands
   the code of every example and scrolls to the last heading.
@@ -199,7 +199,7 @@ text measuring problem, so also check the demo page in the real app.
   one page.
 
 These tests find examples that panic or are not shown. They do not check how an example
-looks. Run `cargo run -p rsmarkup_demo` and compare the page with the shadcn page.
+looks. Run `cargo run -p rustcn_demo` and compare the page with the shadcn page.
 
 ## Names
 

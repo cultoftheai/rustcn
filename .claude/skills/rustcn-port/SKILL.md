@@ -84,8 +84,8 @@ order.
 
 ```sh
 cargo fmt
-cargo clippy -p rustcn -p rsmarkup_demo --all-targets
-cargo test -p rustcn -p rsmarkup_demo
+cargo clippy -p rustcn -p rustcn_demo --all-targets
+cargo test -p rustcn -p rustcn_demo
 ```
 
 All must pass without warnings. The future-incompat notice about the dependencies `block`
@@ -102,7 +102,7 @@ Give the user:
 - A table: case, status (done, or not done with the reason), test name.
 - The files you changed.
 - The result of the verify commands.
-- What to compare by eye: run `cargo run -p rsmarkup_demo`, open the page and compare it
+- What to compare by eye: run `cargo run -p rustcn_demo`, open the page and compare it
   with the shadcn page in light and dark mode (cmd-shift-t switches the theme).
 
 Do not commit, push or edit the issue unless the user asks.

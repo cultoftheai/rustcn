@@ -1,5 +1,5 @@
 [package]
-name = "rsmarkup_demo"
+name = "rustcn_demo"
 edition.workspace = true
 version.workspace = true
 publish = false

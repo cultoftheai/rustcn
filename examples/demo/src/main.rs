@@ -1,6 +1,6 @@
 //! A GPUI app documenting the `rustcn` components, modelled on the shadcn/ui docs.
 //!
-//! `cargo run -p rsmarkup_demo -- [page] [light|dark] [section]` opens the page
+//! `cargo run -p rustcn_demo -- [page] [light|dark] [section]` opens the page
 //! `docs/<page>.md` first, in the given theme, scrolled to its `## <section>` heading.
 
 mod assets;
@@ -19,7 +19,7 @@ use gpui::{
 use docs::Docs;
 use rustcn::Theme;
 
-gpui::actions!(rsmarkup_demo, [ToggleTheme, Quit]);
+gpui::actions!(rustcn_demo, [ToggleTheme, Quit]);
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

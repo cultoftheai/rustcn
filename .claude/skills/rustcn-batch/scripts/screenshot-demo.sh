@@ -12,9 +12,9 @@ out="${3:?output png}"
 section="${4:-}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
-cargo build -q -p rsmarkup_demo
+cargo build -q -p rustcn_demo
 target_dir="$(cargo metadata --format-version 1 --no-deps | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')"
-"$target_dir/debug/rsmarkup_demo" "$page" "$mode" ${section:+"$section"} &
+"$target_dir/debug/rustcn_demo" "$page" "$mode" ${section:+"$section"} &
 app=$!
 trap 'kill $app 2>/dev/null || true' EXIT
 

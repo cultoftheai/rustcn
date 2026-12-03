@@ -1,22 +1,17 @@
 [workspace]
 resolver = "3"
-members = ["crates/rsmarkup_macros", "crates/rsmarkup", "crates/rustcn", "examples/demo"]
+members = ["crates/rustcn", "examples/demo"]
 
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
-repository = "https://github.com/cultoftheai/rsmarkup"
+repository = "https://github.com/cultoftheai/rustcn"
 
 [workspace.dependencies]
 gpui = { version = "0.2.2", features = ["runtime_shaders"] }
-proc-macro2 = "1"
-quote = "1"
-syn = { version = "2", features = ["full"] }
-rsmarkup_macros = { path = "crates/rsmarkup_macros", version = "0.1.0" }
-rsmarkup = { path = "crates/rsmarkup", version = "0.1.0" }
+rsmarkup = "0.1.0"
 rustcn = { path = "crates/rustcn", version = "0.1.0" }
-trybuild = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
 # Dependencies (GPUI, taffy) are built with optimizations in dev builds: unoptimized, the

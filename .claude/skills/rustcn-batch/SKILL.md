@@ -59,7 +59,7 @@ Files of this skill:
    download it to `examples/demo/assets/images/` with `curl -sSL`, check its real type
    with `file` and give it the matching extension, shrink avatars to 128px
    (`sips -Z 128`), and add it to `IMAGES` (and the array length). Keep the URL to local
-   path table: the prompts need it. Run `cargo test -p rsmarkup_demo assets` and commit:
+   path table: the prompts need it. Run `cargo test -p rustcn_demo assets` and commit:
    "Add the images of the <components> examples to the demo".
 5. Theme. Compare the colors of `crates/rustcn/src/theme.rs` with `:root` and `.dark` in
    `apps/v4/app/globals.css` (`gh api repos/shadcn-ui/ui/contents/apps/v4/app/globals.css
@@ -160,8 +160,8 @@ On the batch branch, for each component of the wave in alphabetical order:
 
    ```sh
    cargo fmt --check
-   cargo clippy -p rustcn -p rsmarkup_demo --all-targets
-   cargo test -p rustcn -p rsmarkup_demo
+   cargo clippy -p rustcn -p rustcn_demo --all-targets
+   cargo test -p rustcn -p rustcn_demo
    ```
 
    Fix a failure in a separate commit ("Fix ... after merging <component>"), or amend the

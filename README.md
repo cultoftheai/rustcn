@@ -1,38 +1,16 @@
-# rsmarkup
+# rustcn
 
-`rsmarkup` brings JSX-like markup to [GPUI](https://www.gpui.rs/), the UI framework behind Zed.
-The `markup!` macro is a thin proc macro: it turns markup into the same GPUI builder chains you
-would write by hand, so there is no runtime and no virtual DOM. `rustcn` is a port of
-[shadcn/ui](https://ui.shadcn.com/) components to GPUI. It does not depend on `rsmarkup`, but
-works well with it.
+`rustcn` is a port of [shadcn/ui](https://ui.shadcn.com/) components to
+[GPUI](https://www.gpui.rs/), the UI framework behind Zed, with a light/dark theme. It does
+not depend on [rsmarkup](https://github.com/cultoftheai/rsmarkup), the JSX-like markup macro
+for GPUI, but works well with it. The examples below and the demo app use `rsmarkup`.
 
 ## Workspace
 
 | Path | Package | What it is |
 |---|---|---|
-| `crates/rsmarkup_macros` | `rsmarkup_macros` | The `markup!` proc macro (parser + codegen). Use `rsmarkup` instead. |
-| `crates/rsmarkup` | `rsmarkup` | Re-exports `markup!` and provides `Fragment`. Depend on this one. |
-| `crates/rustcn` | `rustcn` | shadcn components: Accordion, Alert, Alert Dialog, Button, and the theme. |
-| `examples/demo` | `rsmarkup_demo` | A docs app modelled on the shadcn/ui docs: live examples, usage and API reference per component. See [AGENTS.md](AGENTS.md) to document a component. |
-
-## Syntax
-
-| Markup | Expansion |
-|---|---|
-| `<Button>` / `<div>` | `Button::new()` / `div()` |
-| `size={ButtonSize::Large}` | `.size(ButtonSize::Large)` |
-| `label="Save"` | `.label("Save")` |
-| `flex gap_2` | `.flex().gap_2()` |
-| `{disabled}` | `.disabled(disabled)` |
-| `on_mouse_down={MouseButton::Left, handler}` | `.on_mouse_down(MouseButton::Left, handler)` |
-| `on:click={handler}` | `.on_click(handler)` |
-| `footer=<Button>"Ok"</Button>` / `footer=<>..</>` | `.footer(Button::new().child("Ok"))` / `.footer(Fragment)` |
-| `"text"` / `{expr}` / `{..iter}` | `.child("text")` / `.child(expr)` / `.children(iter)` |
-| `if` / `if let` / `for` / `match` | conditional and repeated children |
-
-Attributes are applied first, then children, both in source order. The macro does not know
-any component: `rustc` checks every method, and errors point at your tokens.
-See [docs/markup-syntax.md](docs/markup-syntax.md) for the full contract.
+| `crates/rustcn` | `rustcn` | shadcn components and the theme. |
+| `examples/demo` | `rustcn_demo` | A docs app modelled on the shadcn/ui docs: live examples, usage and API reference per component. See [AGENTS.md](AGENTS.md) to document a component. |
 
 ## Example
 
@@ -82,7 +60,7 @@ for page colors, as the demo does for its background and text.
 
 ```sh
 cargo test --workspace      # all tests
-cargo run -p rsmarkup_demo  # the demo app
+cargo run -p rustcn_demo    # the demo app
 ```
 
 ## Note on `runtime_shaders`

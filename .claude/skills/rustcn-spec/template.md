@@ -59,5 +59,5 @@ impl <Component> {
 ## Done when
 
 - [ ] Every case above is checked.
-- [ ] `cargo fmt`, `cargo clippy -p rustcn -p rsmarkup_demo --all-targets` and `cargo test -p rustcn -p rsmarkup_demo` pass without warnings.
+- [ ] `cargo fmt`, `cargo clippy -p rustcn -p rustcn_demo --all-targets` and `cargo test -p rustcn -p rustcn_demo` pass without warnings.
 - [ ] The demo page matches the shadcn page side by side, in light and dark mode.
