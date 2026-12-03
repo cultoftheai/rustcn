@@ -6,12 +6,10 @@ How to publish the crates in this workspace to [crates.io](https://crates.io).
 
 | Package | Path | Published | Internal dependencies |
 |---|---|---|---|
-| `rsmarkup_macros` | `crates/rsmarkup_macros` | yes | none |
-| `rsmarkup` | `crates/rsmarkup` | yes | `rsmarkup_macros` |
 | `rustcn` | `crates/rustcn` | yes | none |
-| `rsmarkup_demo` | `examples/demo` | no (`publish = false`) | `rsmarkup`, `rustcn` |
+| `rustcn_demo` | `examples/demo` | no (`publish = false`) | `rustcn` (`rsmarkup` comes from crates.io) |
 
-All crates share one version, set in `[workspace.package]` in the root `Cargo.toml`.
+The crates share one version, set in `[workspace.package]` in the root `Cargo.toml`.
 
 ## Optional metadata
 
@@ -55,7 +53,7 @@ Follow [semver](https://semver.org). Before 1.0, a breaking change bumps the min
 version (`0.1.x` to `0.2.0`). Other changes bump the patch version.
 
 1. Change `version` in `[workspace.package]`.
-2. Change the `version` of each internal entry in `[workspace.dependencies]` to match.
+2. Change the `version` of the `rustcn` entry in `[workspace.dependencies]` to match.
 3. Run `cargo build --workspace` to update `Cargo.lock`.
 4. Commit: `git commit -am "Release vX.Y.Z"`.
 
@@ -64,49 +62,27 @@ version (`0.1.x` to `0.2.0`). Other changes bump the patch version.
 Check what goes into each package, then do a full dry run:
 
 ```sh
-cargo package --list -p rsmarkup_macros
-cargo package --list -p rsmarkup
 cargo package --list -p rustcn
-cargo publish --workspace --dry-run
+cargo publish -p rustcn --dry-run
 ```
-
-`cargo publish --workspace --dry-run` builds each package in dependency order and resolves
-`rsmarkup_macros` locally. A dry run of `rsmarkup` alone (`-p rsmarkup`) fails until the
-matching `rsmarkup_macros` version is on crates.io.
 
 ## 4. Publish
 
-**Option A: whole workspace (Cargo 1.90 or later).** Cargo publishes in dependency order,
-waits for each crate to appear in the index, and skips `rsmarkup_demo`:
-
 ```sh
-cargo publish --workspace
-```
-
-**Option B: one crate at a time.** Use this order:
-
-```sh
-cargo publish -p rsmarkup_macros
-cargo publish -p rsmarkup
 cargo publish -p rustcn
 ```
 
-`rsmarkup` must come after `rsmarkup_macros`. `rustcn` has no internal dependencies and can
-go at any point. A published version cannot be overwritten. If a step fails after some crates are out,
-fix the problem and publish only the remaining crates.
+A published version cannot be overwritten.
 
 ## 5. Tag and push
 
-All crates share one version, so one tag covers the release:
+Tag the release:
 
 ```sh
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin main
 git push origin vX.Y.Z
 ```
-
-If the crate versions ever diverge, tag each crate instead, for example
-`rustcn-vX.Y.Z`.
 
 ## 6. GitHub release
 

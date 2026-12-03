@@ -1,5 +1,0 @@
-error: mismatched closing tag, expected `</div>`
- --> tests/ui/mismatched_closing_tag.rs:2:43
-  |
-2 |     let _ = rsmarkup::markup! { <div>"x"</span> };
-  |                                           ^^^^

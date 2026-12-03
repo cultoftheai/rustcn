@@ -15,7 +15,7 @@ page: the section below.
 
 ## Documenting a component in the demo
 
-`examples/demo` (`rsmarkup_demo`) is a GPUI app that recreates the
+`examples/demo` (`rustcn_demo`) is a GPUI app that recreates the
 [shadcn/ui docs](https://ui.shadcn.com/docs) for the `rustcn` components: a sidebar with the
 component pages, and on each page live examples with their code, usage and an API reference.
 Pages are markdown files. `Alert` is the reference page: copy its structure for every new
@@ -127,16 +127,16 @@ with existing components; their page is `docs/ai-<element>.md`.
 6. **Verify.** All of these must pass without warnings:
 
    ```sh
-   cargo fmt -p rsmarkup_demo
-   cargo clippy -p rsmarkup_demo --all-targets
-   cargo test -p rsmarkup_demo
+   cargo fmt -p rustcn_demo
+   cargo clippy -p rustcn_demo --all-targets
+   cargo test -p rustcn_demo
    ```
 
    The tests parse every page, render it in light and dark mode, expand the code of every
    example, and check that every registered example is shown exactly once. A page that does
-   not parse fails with its file name and the reason. Then run `cargo run -p rsmarkup_demo`
+   not parse fails with its file name and the reason. Then run `cargo run -p rustcn_demo`
    and compare the page with the shadcn page side by side.
-   `cargo run -p rsmarkup_demo -- <page> [light|dark] [section]` opens the page
+   `cargo run -p rustcn_demo -- <page> [light|dark] [section]` opens the page
    `docs/<page>.md` directly, in the given theme, scrolled to its `## <section>` heading.
 
 ### Porting tips
