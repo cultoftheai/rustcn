@@ -350,6 +350,7 @@ fn dialog_traps_focus_while_open(cx: &mut TestAppContext) {
             Dialog::new()
                 .open(open)
                 .title("Title")
+                .show_close_button(false)
                 .child(first)
                 .child(second)
                 .on_close(|_, _| {})
