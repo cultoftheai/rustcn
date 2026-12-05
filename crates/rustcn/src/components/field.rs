@@ -393,7 +393,7 @@ impl RenderOnce for FieldDescription {
             .line_height(px(21.))
             .font_weight(FontWeight::NORMAL)
             .text_color(theme.muted_foreground);
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(self.children)
     }
 }
@@ -561,10 +561,11 @@ fn legend(variant: FieldLegendVariant, theme: &Theme) -> Div {
         .line_height(line)
 }
 
-/// Applies the user style after the base styles of a [`FieldLabel`]. GPUI replaces the whole
-/// text style of an element on refine, so a user `font_weight` would drop the label text size
-/// and line height: the user text properties are merged into the base ones instead.
-fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
+/// Applies the user style after the base styles of a [`FieldLabel`] or a [`FieldDescription`].
+/// GPUI replaces the whole text style of an element on refine, so a user `font_weight` or
+/// `text_center` would drop the base text size, line height and color: the user text
+/// properties are merged into the base ones instead.
+fn refine_style(root: &mut impl Styled, style: &StyleRefinement) {
     let mut text = root.style().text.clone().unwrap_or_default();
     if let Some(user_text) = &style.text {
         text.refine(user_text);

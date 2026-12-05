@@ -213,6 +213,17 @@ fn description_line_is_21px_high(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn description_keeps_its_line_when_centered(cx: &mut TestAppContext) {
+    let size = measure(cx, || {
+        FieldDescription::new()
+            .text_center()
+            .child("Help")
+            .into_any_element()
+    });
+    assert_eq!(size.height, px(21.));
+}
+
+#[gpui::test]
 fn error_line_is_20px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         FieldError::new()
