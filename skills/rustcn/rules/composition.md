@@ -7,6 +7,7 @@
 - Card structure
 - Choosing between overlay components
 - Overlays always get a title
+- No popups inside a Dialog, Sheet or Drawer
 - Loading buttons
 - TabsTrigger inside TabsList
 - Avatar always gets a fallback
@@ -159,6 +160,44 @@ is the children.
 
 `AlertDialog` has `cancel="Cancel"` and `action=<Button variant={ButtonVariant::Destructive}>...`
 slots instead of a footer.
+
+---
+
+## No popups inside a Dialog, Sheet or Drawer
+
+`Dialog`, `AlertDialog`, `Sheet` and `Drawer` paint their panel in GPUI's deferred pass.
+A popup that opens inside the panel (`Select`, `NativeSelect`, `Combobox`, `DropdownMenu`,
+`Popover`, `HoverCard`, `Tooltip`) asks for another deferred pass, and GPUI panics:
+`cannot call defer_draw during deferred drawing`. In an overlay, use controls that do not
+pop up: `RadioGroup`, `ToggleGroup`, `Checkbox`, `Switch`, `Input`. Or move the choice out
+of the overlay.
+
+**Incorrect:**
+
+```rust
+<Drawer open={self.open} title="Edit section" on_close={...}>
+    <Field>
+        <FieldLabel>"Status"</FieldLabel>
+        <Select value={Some(self.status.clone())} on_change={...} trigger=<SelectTrigger w_full />>
+            <SelectContent>...</SelectContent>
+        </Select>
+    </Field>
+</Drawer>
+```
+
+**Correct:**
+
+```rust
+<Drawer open={self.open} title="Edit section" on_close={...}>
+    <Field>
+        <FieldLabel>"Status"</FieldLabel>
+        <ToggleGroup variant={ToggleVariant::Outline} value={vec![self.status.clone()]} on_change={...}>
+            <ToggleGroupItem value="in-process">"In Process"</ToggleGroupItem>
+            <ToggleGroupItem value="done">"Done"</ToggleGroupItem>
+        </ToggleGroup>
+    </Field>
+</Drawer>
+```
 
 ---
 

@@ -3,6 +3,7 @@
 ## Contents
 
 - Forms use FieldGroup + Field
+- FieldSeparator inside a card
 - Choosing form controls
 - Labels focus their control
 - Validation and disabled states
@@ -53,8 +54,46 @@ fields with the right gaps. Never lay a form out with a `div`, a `Label` and mar
   rows, checkboxes, switches, button rows.
 - A horizontal field with a label and a description wraps them in `FieldContent`.
 - `FieldSeparator` divides sections of one form; `<FieldSeparator>"Or continue with"</FieldSeparator>`
-  adds a centered label.
+  adds a centered label. Inside a card, add `content_background={theme.card}`.
 - Fields side by side: `<div flex gap_4>` with `flex_1 min_w_0` on each `Field`.
+
+---
+
+## FieldSeparator inside a card
+
+The label of a `FieldSeparator` sits on the page background, which hides the line behind it.
+Inside a `Card` the two colors differ (in dark mode), so the label shows on a box of the
+wrong color. Give it the card color.
+
+**Incorrect:**
+
+```rust
+<Card>
+    <CardContent>
+        <FieldGroup>
+            <Field>
+                <Button variant={ButtonVariant::Outline}>"Login with Google"</Button>
+            </Field>
+            <FieldSeparator>"Or continue with"</FieldSeparator>
+        </FieldGroup>
+    </CardContent>
+</Card>
+```
+
+**Correct:**
+
+```rust
+<Card>
+    <CardContent>
+        <FieldGroup>
+            <Field>
+                <Button variant={ButtonVariant::Outline}>"Login with Google"</Button>
+            </Field>
+            <FieldSeparator content_background={theme.card}>"Or continue with"</FieldSeparator>
+        </FieldGroup>
+    </CardContent>
+</Card>
+```
 
 ---
 

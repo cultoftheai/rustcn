@@ -6,11 +6,14 @@
 - No raw colors for status
 - Built-in variants first
 - Style attributes are for layout
+- Text styles on a component replace its own
 - Tailwind to GPUI
 - Spacing with gap
 - size_* when width and height are equal
 - truncate
 - Wrapping text needs a known width
+- Links in centered text
+- Translucent gradient stops
 - Dark mode
 - Conditional styles
 - Overlays position themselves
@@ -125,6 +128,35 @@ Text that is not a component uses `Typography` (`H1`–`H4`, `P`, `Lead`, `Large
 
 ---
 
+## Text styles on a component replace its own
+
+GPUI keeps one text style per element, and a style attribute replaces it whole. A
+`text_center`, `font_weight` or `text_color` on most components drops the text color, size
+and line height that the component set: a `CardDescription` with `text_center` loses its
+muted color. Put the text style on an inner `div`; it inherits the rest.
+
+**Incorrect:**
+
+```rust
+<CardDescription text_center>"Login with your Apple or Google account"</CardDescription>
+```
+
+**Correct:**
+
+```rust
+<CardDescription>
+    <div text_center>"Login with your Apple or Google account"</div>
+</CardDescription>
+```
+
+These components merge a text style into their own, so an attribute on them is fine:
+`Button`, `Badge`, `Typography`, `FieldLabel`, `FieldDescription`, `Input`, `Textarea`,
+`SidebarMenuButton` and `SidebarMenuSubButton`. To restyle the text of another component
+on purpose (a larger `CardTitle`), set every text property it had: `text_size`,
+`line_height` and `font_weight`.
+
+---
+
 ## Tailwind to GPUI
 
 One spacing unit is 4px, as in Tailwind.
@@ -228,6 +260,91 @@ must get its width from its parent, or it lays out as one long line and overflow
 - A text column beside an icon, avatar or button: `flex_1 min_w_0`.
 - A text column in a centered flex column: `w_full`.
 - A floating panel with wrapping text: a pixel width, not `w_full max_w`.
+
+A column of wrapping text sized with `w_full max_w` can be measured one line short when its
+parent centers it: the card in it is squeezed and its content painted past the bottom. Give
+the column a pixel width, computed from the window.
+
+**Incorrect:**
+
+```rust
+<div size_full flex flex_col items_center justify_center p={padding}>
+    <div w_full max_w={px(384.)} flex flex_col gap_6>
+        <Card>...</Card>
+        <FieldDescription>{terms}</FieldDescription>
+    </div>
+</div>
+```
+
+**Correct:**
+
+```rust
+let width = (window.viewport_size().width - padding * 2.).min(px(384.));
+markup! {
+    <div size_full flex flex_col items_center justify_center p={padding}>
+        <div w={width} flex flex_col gap_6>
+            <Card>...</Card>
+            <FieldDescription>{terms}</FieldDescription>
+        </div>
+    </div>
+}
+```
+
+---
+
+## Links in centered text
+
+When an underlined link wraps in centered text, GPUI draws its second line of underline from
+the left edge of the box, not under the text. Underline each word of the link, not the whole
+range. See `linked_text.rs` in login-04: a `StyledText` with one `HighlightStyle` per word,
+inside an `InteractiveText` for the hover color.
+
+**Incorrect:**
+
+```rust
+let text = StyledText::new(TERMS).with_highlights(vec![(39..55, underline), (60..74, underline)]);
+```
+
+**Correct:**
+
+```rust
+let words = [39..44, 45..47, 48..55, 60..67, 68..74];
+let text = StyledText::new(TERMS).with_highlights(words.map(|word| (word, underline)));
+```
+
+---
+
+## Translucent gradient stops
+
+GPUI does not interpolate a translucent color stop like CSS. Blend the translucent color over
+the surface first, and use opaque stops.
+
+**Incorrect:**
+
+```rust
+<Card bg={linear_gradient(
+    0.,
+    linear_color_stop(theme.primary.opacity(0.05), 0.),
+    linear_color_stop(theme.card, 1.),
+)}>
+    ...
+</Card>
+```
+
+**Correct:**
+
+```rust
+<Card bg={linear_gradient(
+    0.,
+    linear_color_stop(theme.card.blend(theme.primary.opacity(0.05)), 0.),
+    linear_color_stop(theme.card, 1.),
+)}>
+    ...
+</Card>
+```
+
+`bg-linear-to-t from-primary/5 to-card` is the bottom-to-top gradient above. See
+`card_background` in dashboard-01's `section_cards.rs`.
 
 ---
 

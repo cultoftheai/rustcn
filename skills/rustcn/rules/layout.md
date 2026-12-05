@@ -2,16 +2,119 @@
 
 ## Contents
 
+- Start from a block: sidebar-07, dashboard-01 and its data table, settings, login and sign up, chat, list and detail
 - App bootstrap
 - Window root
 - App shell with a sidebar
 - Page header
 - Scrolling regions
-- Page recipes: dashboard, settings, auth, list and detail
 - Split panes
 - Grids
 - Responsive layouts
 - Centered and constrained content
+
+---
+
+## Start from a block
+
+The blocks are shadcn pages rebuilt with rustcn and checked against shadcn on screenshots. They
+are in the rustcn repository, in `examples/blocks/src/blocks/<block>/` (on GitHub:
+`cultoftheai/rustcn`), not in the published crate. Open one with
+`cargo run -p rustcn_blocks -- <block> [light|dark] [width height]`.
+
+Copy the module of the closest block, rename its view and keep its shell, sizes and paddings.
+Replace only the content that differs. The summaries below give each block's regions; the
+module has the exact values.
+
+### sidebar-07: app shell with a sidebar that collapses to icons
+
+`examples/blocks/src/blocks/sidebar_07/`
+
+- `Sidebar collapsible={SidebarCollapsible::Icon}`, 256px open, 48px as icons, with a
+  `SidebarRail`. Header: a team switcher (`DropdownMenu` on a large `SidebarMenuButton`).
+  Content: "Platform" (`Collapsible` items with `SidebarMenuSub`) and "Projects" (per-item
+  `DropdownMenu` in `action=`, hidden while collapsed). Footer: the user menu.
+- `SidebarInset` > `ScrollArea flex_1 min_h_0` > a `flex_none` column at least the window
+  high: the header, 64px high (48px collapsed), `px_4`: `SidebarTrigger`, a vertical
+  `Separator` (`mr_2 h_4`, centered), a `Breadcrumb flex_nowrap` whose first item shows from 768px.
+- Body `p_4 pt_0 gap_4`: three 16:9 boxes in a grid (one column below 768px) above a box
+  that fills the rest. Replace the boxes with your content.
+
+### dashboard-01: dashboard in an inset sidebar
+
+`examples/blocks/src/blocks/dashboard_01/`
+
+- `app_sidebar.rs`: `Sidebar variant={SidebarVariant::Inset}`,
+  `collapsible={SidebarCollapsible::Offcanvas}`, 288px. Header: the brand button. Content:
+  "Quick Create" (a primary `SidebarMenuButton`) with an outline icon button, the main links,
+  "Documents" with per-item menus shown on hover, and Settings / Get Help / Search pinned down
+  with `mt_auto`. Footer: the user `DropdownMenu`.
+- `site_header` in `mod.rs`: 48px, `border_b_1`, `px` 16px (24px from 1024px):
+  trigger, vertical `Separator` (`mx_2 h_4`), the page title in `text_base` medium.
+- `page_body`: `ScrollArea flex_1 min_h_0` > `flex_none` column, `gap` and `py` 16px
+  (24px from 768px). Each section has `px` 16px (24px from 1024px).
+- `section_cards.rs`: four stat cards (`CardDescription`, the value in `text_2xl` /
+  `text_3xl` semibold, an outline `Badge` in `CardAction`, two lines in `CardFooter`), one,
+  two or four columns from the width of the main column (576px, 1024px).
+- `chart_area_interactive.rs`: an `AreaChart` card with a time range `ToggleGroup`
+  (a `Select` on narrow cards) in `CardAction`.
+- `layout.rs`: `Layout` turns the window width and the sidebar state into the breakpoints
+  and the width of the main column. See [Responsive layouts](#responsive-layouts).
+
+### dashboard-01 data table: table with views, columns, selection and paging
+
+`examples/blocks/src/blocks/dashboard_01/data_table/`
+
+A toolbar (view `Tabs`, or a `Select` below a measured 896px; a "Columns" `DropdownMenu` of
+`DropdownMenuCheckboxItem`s; an "Add Section" button), the `Table` in a rounded bordered box
+inside `ScrollArea horizontal_scrollbar=true`, row checkboxes, inline `Input`s, a row
+`DropdownMenu`, a footer with the selection count, a page size `Select` and page buttons, and
+a `Drawer` with a chart and a form for the clicked row.
+
+### Settings and other pages in an app shell
+
+shadcn has no settings block. Start from dashboard-01:
+
+1. Copy `mod.rs`, `app_sidebar.rs` and `layout.rs`. Rename the view, and keep the state the
+   sidebar reads (`sidebar_open`, `document_menu`, `user_menu_open`).
+2. Keep the breakpoints of `layout.rs` (`medium`, `large`, `padding`) and delete the card
+   math you do not use; clippy reports it as dead code.
+3. Set the title in `site_header`, and `is_active` on the page's `SidebarMenuButton`.
+4. Replace what `page_body` returns. Keep its `flex_none` column inside the `ScrollArea`, with
+   `gap` and `py` 16px (24px from 768px) and `px={layout.padding()}`.
+
+A settings body: a heading (`Typography` `H3` and `Muted`), then `Tabs max_w={px(672.)}` with
+one `Card` per tab: `CardHeader`, a `FieldGroup` in `CardContent`, the save button in
+`CardFooter`. Boolean settings are horizontal `Field`s with a `FieldContent` (label and
+description) and a `Switch`.
+
+### login-01 … login-05, signup-01: authentication
+
+| Block | Module | Layout |
+|---|---|---|
+| `login-01` | `login_01/` | A `Card` `w_full max_w={px(384.)}` centered in the window, `p` 24px (40px from 768px). Email, password with a "Forgot your password?" link pushed right, Login, Login with Google, a sign up line. |
+| `login-02` | `login_02/` | Two columns from 1024px: the logo top left and the form (`max_w={px(320.)}`, centered heading in `text_2xl` bold) in the middle; a cover image on the right, gray and dimmed in dark mode. |
+| `login-03` | `login_03/` | A muted page; a column of `min(window - padding, 384px)` with the logo, a card (Apple and Google buttons, a `FieldSeparator`, email, password) and the terms with underlined links. |
+| `login-04` | `login_04/` | A card `p_0`, 896px wide from 768px, split into the form (`p` 32px) and a cover image measured to keep the card's rounded corners; three icon-only social buttons; the terms below. |
+| `login-05` | `login_05/` | Email only, no card: the logo, "Welcome to Acme Inc." and a sign up link, email, Login, an "Or" `FieldSeparator`, two provider buttons side by side from 640px, the terms. |
+| `signup-01` | `signup_01/` | A centered card like login-01: name, email, password and confirmation, each with a `FieldDescription`, then Create Account, Sign up with Google and a sign in line. |
+
+The modules are in `examples/blocks/src/blocks/`. login-04, login-05 and signup-01 have a
+`linked_text.rs` view for text with links.
+
+### Chat
+
+`examples/demo/src/examples/chat_demo.rs` (the demo's `ai-chat` page): a header with a reset
+button, a `MessageScroller` thread of user bubbles and assistant answers (`Trace` with reasoning
+and tool lines, then the reply), an `Empty` state, and the prompt `InputGroup`. See
+[chat.md](./chat.md).
+
+### List and detail (mail, files, issues)
+
+There is no block yet. A `ResizablePanelGroup`: a list panel of `Item`s with a search
+`InputGroup` on top, a handle, and a detail panel. Each panel is a flex column whose list
+region is a `ScrollArea flex_1 min_h_0`. Selection lives in the view; the selected row gets
+`variant={ItemVariant::Muted}`.
 
 ---
 
@@ -77,7 +180,8 @@ markup! {
 
 ## App shell with a sidebar
 
-Any app with navigation on the side uses `SidebarProvider`. It is a full-size row: the
+Any app with navigation on the side uses `SidebarProvider`. Start from the sidebar-07 or
+dashboard-01 block ([Start from a block](#start-from-a-block)). It is a full-size row: the
 `Sidebar` passed in `sidebar=` and the children (a `SidebarInset`) beside it. The view owns
 `open`; cmd-b / ctrl-b and `SidebarTrigger` toggle it.
 
@@ -153,19 +257,48 @@ Any app with navigation on the side uses `SidebarProvider`. It is a full-size ro
 ## Page header
 
 The header of the inset is a fixed-height row: the trigger, a vertical `Separator`, a
-`Breadcrumb`, and actions pushed right with `ml_auto`.
+`Breadcrumb` or a title, and actions pushed right with `ml_auto`. Copy it from sidebar-07
+(breadcrumb) or dashboard-01 (title). Two GPUI pitfalls:
+
+- GPUI measures a row that can wrap at its narrowest width. `Breadcrumb` wraps (`flex-wrap`,
+  like shadcn's), so inside a header it breaks onto two lines. Give it `flex_nowrap`.
+- A vertical `Separator` stretches to the height of its row. With `h_4` in a taller row it
+  sits at the top instead of in the middle. Put it in a `flex h_4` box, which the row
+  centers.
+
+**Incorrect:**
 
 ```rust
-<div flex flex_none items_center gap_2 h={px(64.)} px_4 border_b_1 border_color={theme.border}>
-    <SidebarTrigger ml={px(-4.)} />
-    <Separator orientation={SeparatorOrientation::Vertical} h_4 mr_2 />
-    <Breadcrumb>
-        <BreadcrumbItem><BreadcrumbLink>"Building Your Application"</BreadcrumbLink></BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem><BreadcrumbPage>"Data Fetching"</BreadcrumbPage></BreadcrumbItem>
-    </Breadcrumb>
-    <div ml_auto flex items_center gap_2>
-        <Button variant={ButtonVariant::Outline} size={ButtonSize::Small}>"Share"</Button>
+<div flex flex_none items_center h={px(64.)} border_b_1 border_color={theme.border}>
+    <div flex items_center gap_2 px_4>
+        <SidebarTrigger ml={px(-4.)} />
+        <Separator orientation={SeparatorOrientation::Vertical} h_4 mr_2 />
+        <Breadcrumb>
+            <BreadcrumbItem><BreadcrumbLink>"Building Your Application"</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbPage>"Data Fetching"</BreadcrumbPage></BreadcrumbItem>
+        </Breadcrumb>
+    </div>
+</div>
+```
+
+**Correct:**
+
+```rust
+<div flex flex_none items_center h={px(64.)} border_b_1 border_color={theme.border}>
+    <div flex flex_1 items_center gap_2 px_4>
+        <SidebarTrigger ml={px(-4.)} />
+        <div flex h_4 mr_2>
+            <Separator orientation={SeparatorOrientation::Vertical} />
+        </div>
+        <Breadcrumb flex_nowrap>
+            <BreadcrumbItem><BreadcrumbLink>"Building Your Application"</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbPage>"Data Fetching"</BreadcrumbPage></BreadcrumbItem>
+        </Breadcrumb>
+        <div ml_auto flex items_center gap_2>
+            <Button variant={ButtonVariant::Outline} size={ButtonSize::Small}>"Share"</Button>
+        </div>
     </div>
 </div>
 ```
@@ -224,127 +357,6 @@ parent and it scrolls its overflow. Two rules make it work:
 
 ---
 
-## Page recipes
-
-### Dashboard
-
-`SidebarProvider` shell, a header, then a `ScrollArea flex_1 min_h_0` around a
-`flex_none flex flex_col gap_4 p_6` column: a grid of stat cards, a chart card and a table card.
-
-```rust
-fn stats() -> impl IntoElement {
-    markup! {
-        <div grid grid_cols={4} gap_4>
-            for (label, value, delta) in STATS {
-                <Card>
-                    <CardHeader>
-                        <CardDescription>{label}</CardDescription>
-                        <CardTitle text_2xl>{value}</CardTitle>
-                        <CardAction>
-                            <Badge variant={BadgeVariant::Outline}>{delta}</Badge>
-                        </CardAction>
-                    </CardHeader>
-                </Card>
-            }
-        </div>
-    }
-}
-```
-
-A chart goes in `CardContent` of its own card, with `CardTitle` and `CardDescription` above it.
-A table goes in a card the same way, or alone with a toolbar row above it (`Input` filter +
-`DropdownMenu` of columns, `ml_auto`) and `Pagination` below it.
-
-### Settings
-
-A page title, then `Tabs` with one `Card` per tab. Each card holds a `FieldGroup`; boolean
-settings are horizontal fields with a `Switch`. Save buttons go in `CardFooter`.
-
-```rust
-<div flex flex_col gap_6 w_full max_w={px(672.)} mx_auto p_6>
-    <div flex flex_col gap_1>
-        <Typography variant={TypographyVariant::H3}>"Settings"</Typography>
-        <Typography variant={TypographyVariant::Muted}>"Manage your account settings."</Typography>
-    </div>
-    <Tabs value={self.tab.clone()} on_change={move |tab, _, cx| view.update(cx, |this, cx| {
-        this.tab = tab;
-        cx.notify();
-    })}>
-        <TabsList>
-            <TabsTrigger value="account">"Account"</TabsTrigger>
-            <TabsTrigger value="notifications">"Notifications"</TabsTrigger>
-        </TabsList>
-        <TabsContent value="account">{self.account_card(cx)}</TabsContent>
-        <TabsContent value="notifications">{self.notifications_card(cx)}</TabsContent>
-    </Tabs>
-</div>
-```
-
-```rust
-<Card>
-    <CardHeader>
-        <CardTitle>"Notifications"</CardTitle>
-        <CardDescription>"Choose what you want to be notified about."</CardDescription>
-    </CardHeader>
-    <CardContent>
-        <FieldGroup>
-            <Field orientation={FieldOrientation::Horizontal}>
-                <FieldContent>
-                    <FieldLabel>"Marketing emails"</FieldLabel>
-                    <FieldDescription>"Receive emails about new products."</FieldDescription>
-                </FieldContent>
-                <Switch checked={self.marketing} on_change={...} />
-            </Field>
-        </FieldGroup>
-    </CardContent>
-    <CardFooter>
-        <Button>"Save preferences"</Button>
-    </CardFooter>
-</Card>
-```
-
-For a long settings page without tabs, stack `FieldSet`s separated by `FieldSeparator` in one
-`FieldGroup`.
-
-### Auth (login, sign up)
-
-One `Card` centered in the window. The root centers it; the card gets a fixed width.
-
-```rust
-<div size_full flex items_center justify_center p_6 bg={theme.muted}>
-    <Card w={px(384.)}>
-        <CardHeader>
-            <CardTitle>"Login to your account"</CardTitle>
-            <CardDescription>"Enter your email below to login to your account"</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <FieldGroup>
-                <Field>
-                    <FieldLabel>"Email"</FieldLabel>
-                    <Input state={&self.email} placeholder="m@example.com" />
-                </Field>
-                <Field>
-                    <FieldLabel>"Password"</FieldLabel>
-                    <Input state={&self.password} input_type={InputType::Password} />
-                </Field>
-            </FieldGroup>
-        </CardContent>
-        <CardFooter flex_col gap_2>
-            <Button w_full>"Login"</Button>
-            <Button variant={ButtonVariant::Outline} w_full>"Login with Google"</Button>
-        </CardFooter>
-    </Card>
-</div>
-```
-
-### List and detail (mail, files, issues)
-
-A `ResizablePanelGroup`: a list panel of `Item`s with a search `InputGroup` on top, a handle,
-and a detail panel. Each panel is a flex column whose list region is a `ScrollArea flex_1 min_h_0`.
-Selection lives in the view; the selected row gets `variant={ItemVariant::Muted}`.
-
----
-
 ## Split panes
 
 Panes the user can resize are `ResizablePanelGroup` + `ResizablePanel` + `ResizableHandle`.
@@ -390,6 +402,53 @@ fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoEl
 
 The same applies to showing a `Sidebar` or a `Sheet` for navigation, or a `Dialog` or a
 `Drawer` for a form: decide from the width.
+
+A shadcn container query (`@container`, `@xl/main:`, `@[540px]/card:`) depends on the width
+of a box, not of the window. Get that width one of two ways:
+
+- **Compute it** when the widths around the box are known. dashboard-01's `layout.rs`
+  subtracts the sidebar and the inset margin from the window width, and derives the card
+  columns and the card width from the result.
+- **Measure it** when they are not. Keep the width in the view, read it from the bounds of
+  the children after layout, and draw again when it changes. The first frame uses the window
+  width. The data table of dashboard-01 and login-04 do this.
+
+```rust
+pub struct Toolbar {
+    width: Option<Pixels>,
+}
+
+impl Toolbar {
+    fn measure(&mut self, children: &[Bounds<Pixels>], cx: &mut Context<Self>) {
+        let width = children.first().map(|bounds| bounds.size.width);
+        if width != self.width {
+            self.width = width;
+            cx.notify();
+        }
+    }
+}
+
+impl Render for Toolbar {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+        let wide = self.width.unwrap_or(window.viewport_size().width) >= px(896.);
+        markup! {
+            <div
+                w_full
+                on_children_prepainted={move |bounds, _, cx| view.update(cx, |this, cx| this.measure(&bounds, cx))}
+            >
+                <div flex items_center justify_between>
+                    if wide {
+                        "Tabs"
+                    } else {
+                        "Select"
+                    }
+                </div>
+            </div>
+        }
+    }
+}
+```
 
 ---
 

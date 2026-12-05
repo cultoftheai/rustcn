@@ -34,16 +34,19 @@ theme, the Geist fonts and the key bindings of the overlays and inputs. See
 
 ## Principles
 
-1. **Use existing components first.** Check the component list below before you write a styled
+1. **Start from a block.** A new screen starts as a copy of the closest ported block (see
+   [Start from a Block](#start-from-a-block)), not from an empty view. The blocks have
+   shadcn's proportions, data and hierarchy; screens built from scratch look plain.
+2. **Use existing components first.** Check the component list below before you write a styled
    `div`. The API of a component is in its source, `rustcn/src/components/<component>.rs`.
-2. **Compose, don't reinvent.** Settings page = `Tabs` + `Card` + `Field`. Dashboard =
+3. **Compose, don't reinvent.** Settings page = `Tabs` + `Card` + `Field`. Dashboard =
    `SidebarProvider` + `Card` + `BarChart` + `Table`. Chat = `MessageScroller` + `Message` +
    `Bubble`.
-3. **Use built-in variants and sizes before custom styles.**
+4. **Use built-in variants and sizes before custom styles.**
    `variant={ButtonVariant::Outline}`, `size={ButtonSize::Small}`.
-4. **Use theme tokens.** `cx.theme().muted_foreground`, never `rgb(0x71717a)` or
+5. **Use theme tokens.** `cx.theme().muted_foreground`, never `rgb(0x71717a)` or
    `gpui::blue()`.
-5. **The view owns the state.** Components are controlled: they show `value`, `checked` or
+6. **The view owns the state.** Components are controlled: they show `value`, `checked` or
    `open` and report changes with a callback. Store the state in your view and call
    `cx.notify()`.
 
@@ -79,6 +82,10 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
 - **Use `flex`/`grid` with `gap_*`** for spacing between siblings, not margins on each child.
 - **Wrapping text needs a known width.** A text column in a row gets `flex_1 min_w_0`.
 - **Breakpoints come from the window.** Read `window.viewport_size().width`; there is no `md:`.
+  A container query (`@container`) uses the width of the box: computed or measured.
+- **A row that must stay on one line gets `flex_nowrap`.** GPUI measures a wrapping row at its
+  narrowest: a `Breadcrumb` in a header breaks onto two lines without it.
+- **A vertical `Separator` in a header goes in a `flex h_4` box**, or it sits at the top of the row.
 - **Use `ResizablePanelGroup`** for split panes the user can drag.
 
 ### Styling → [styling.md](./rules/styling.md)
@@ -90,6 +97,10 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
   a color that is not a token.
 - **`size_*` when width and height are equal.** `size_8`, not `w_8 h_8`.
 - **`truncate` for one-line text** that may overflow.
+- **A text style on a component replaces its own.** `text_center` on a `CardDescription`
+  drops its muted color; put it on an inner `div`.
+- **A centered column of wrapping text gets a pixel width**, not `w_full max_w`.
+- **Blend translucent gradient stops** over the surface: `theme.card.blend(theme.primary.opacity(0.05))`.
 - **Conditional styles use `.when()`** from `gpui::prelude::*`, not duplicated markup.
 - **Overlays position and stack themselves.** Don't wrap `Dialog`, `Popover`, `DropdownMenu`
   or `Tooltip` in `deferred`, `anchored` or `absolute`.
@@ -104,6 +115,7 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
   raw `Input` or `Button` inside it, and never an absolutely positioned button over an input.
 - **Option sets (2–7 choices) use `ToggleGroup`.** Don't loop `Button`s with an active variant.
 - **`FieldLabel on_click` focuses its control**, like `htmlFor`.
+- **`FieldSeparator` inside a card gets `content_background={theme.card}`.**
 
 ### Composition → [composition.md](./rules/composition.md)
 
@@ -112,6 +124,8 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
 - **Full card composition.** `CardHeader` / `CardTitle` / `CardDescription` / `CardAction` /
   `CardContent` / `CardFooter`.
 - **`Dialog`, `Sheet`, `Drawer` and `AlertDialog` always get a `title`.**
+- **No popups inside a `Dialog`, `Sheet` or `Drawer`.** A `Select` or `DropdownMenu` that opens
+  inside one panics GPUI. Use `RadioGroup`, `ToggleGroup` or `Switch` there.
 - **Loading button = `disabled=true` + `spinner_start=<Spinner />`.** There is no `loading` setter.
 - **`Avatar` always gets a `fallback`.**
 - **Callouts use `Alert`, empty states use `Empty`, dividers use `Separator`, loading
@@ -180,6 +194,30 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
 </Dialog>
 ```
 
+## Start from a Block
+
+The blocks are complete shadcn pages rebuilt with rustcn in the rustcn repository
+(`examples/blocks/src/blocks/`, on GitHub `cultoftheai/rustcn`). They are not in the
+published crate. Run one with `cargo run -p rustcn_blocks -- <block> [light|dark]`.
+[layout.md](./rules/layout.md#start-from-a-block) summarizes the regions and sizes of each.
+
+| Need | Start from | Files |
+|---|---|---|
+| App shell with a sidebar that collapses to icons, header with a breadcrumb | `sidebar-07` | `examples/blocks/src/blocks/sidebar_07/` |
+| Dashboard: inset sidebar, header, stat cards, area chart, data table | `dashboard-01` | `examples/blocks/src/blocks/dashboard_01/` |
+| Data table: view tabs, column menu, selection, inline edits, paging, row drawer | `dashboard-01` data table | `examples/blocks/src/blocks/dashboard_01/data_table/` |
+| Settings or any other page in an app shell | `dashboard-01` shell (`app_sidebar.rs`, `site_header`, `layout.rs`); replace `page_body` | `examples/blocks/src/blocks/dashboard_01/` |
+| Login: card centered in the window | `login-01` | `examples/blocks/src/blocks/login_01/` |
+| Login beside a cover image | `login-02` | `examples/blocks/src/blocks/login_02/` |
+| Login with social buttons and terms, on a muted page | `login-03` | `examples/blocks/src/blocks/login_03/` |
+| Login card split with an image | `login-04` | `examples/blocks/src/blocks/login_04/` |
+| Email-only login | `login-05` | `examples/blocks/src/blocks/login_05/` |
+| Sign up | `signup-01` | `examples/blocks/src/blocks/signup_01/` |
+| Chat with an assistant | the demo `ai-chat` page | `examples/demo/src/examples/chat_demo.rs` |
+
+Copy the whole module (the view, its helpers and its data), rename the view, and keep the
+shell, sizes and paddings. Replace only the content that differs.
+
 ## Component Selection
 
 | Need | Use |
@@ -207,27 +245,35 @@ component) that rustcn does not have.
 
 ## Workflow
 
-1. **Plan the regions.** Name the screen's regions (shell, header, content, panels, overlays)
-   and pick a recipe from [layout.md](./rules/layout.md).
-2. **Pick the components** from the table above. Map shadcn markup you know to rustcn: a
+1. **Start from a block.** Pick the closest block in [Start from a Block](#start-from-a-block),
+   run it, and copy its module into your app. Keep what matches the screen.
+2. **Plan the regions.** Name the screen's regions (shell, header, content, panels, overlays)
+   and decide which ones replace the block's content. Without a matching block, follow
+   [layout.md](./rules/layout.md).
+3. **Pick the components** from the table above. Map shadcn markup you know to rustcn: a
    `className` becomes style attributes, `variant="outline"` becomes
    `variant={ButtonVariant::Outline}`, a part with a fixed place (`DialogTitle`, `AlertTitle`,
    `SelectTrigger`) becomes a slot setter (`title=`, `trigger=`).
-3. **Read the API before you use a component.** Open
+4. **Read the API before you use a component.** Open
    `rustcn/src/components/<component>.rs` (in this repository: `crates/rustcn/src/components/`)
    and read the public setters and their doc comments. Working examples of every component are
    in the demo app, `examples/demo/src/examples/<component>_<example>.rs`. Don't guess
    method names.
-4. **Write the view.** One `Render` struct per screen that owns the state; helpers per region.
-5. **Verify.** `cargo fmt` and `cargo clippy --all-targets` must pass without warnings. Then run
+5. **Write the view.** One `Render` struct per screen that owns the state; helpers per region.
+6. **Verify.** `cargo fmt` and `cargo clippy --all-targets` must pass without warnings. Then run
    the app and take a screenshot of every screen you changed. Compiling proves nothing about
    layout. Look for cards cut short, sections drawn over each other, buttons stretched to full
    width and text past its box. Check light and dark (`Theme::toggle(cx)`) and a narrow window.
+   In the rustcn repository, register the screen in `examples/blocks/src/blocks/mod.rs` and run
+   `examples/blocks/scripts/screenshot-block.sh <block> <light|dark> <out.png> [width height]`.
+   To compare with a shadcn block, also run
+   `node examples/blocks/scripts/screenshot-shadcn-block.mjs <block> <light|dark> <out.png>`
+   and read both pictures side by side.
 
 ## Detailed References
 
 - [rules/markup.md](./rules/markup.md): `markup!` syntax, slots, control flow, ids, views and controlled state
-- [rules/layout.md](./rules/layout.md): app bootstrap, window root, app shell, page recipes (dashboard, settings, auth, list and detail, split panes), scrolling, responsive layouts
+- [rules/layout.md](./rules/layout.md): the blocks to start from (app shell, dashboard, data table, settings, auth, chat), app bootstrap, window root, app shell, page header, scrolling, split panes, responsive layouts and container widths
 - [rules/styling.md](./rules/styling.md): theme tokens, Tailwind to GPUI, spacing, text wrapping, dark mode
 - [rules/forms.md](./rules/forms.md): Field, FieldSet, inputs, InputGroup, ToggleGroup, validation
 - [rules/composition.md](./rules/composition.md): groups, slots, Card, overlays, Tabs, Avatar, Alert, Empty, toast, Skeleton, Badge

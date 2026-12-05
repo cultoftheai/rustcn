@@ -100,7 +100,7 @@ A slot takes an element. Pass a fragment `<>...</>` for several elements in a ro
 When rows are built by a helper, collect them and spread them:
 
 ```rust
-let rows: Vec<AnyElement> = self.rows.iter().enumerate().map(|(ix, row)| row_view(ix, row)).collect();
+let rows: Vec<TableRow> = self.rows.iter().enumerate().map(|(ix, row)| row_view(ix, row)).collect();
 markup! { <TableBody>{..rows}</TableBody> }
 ```
 
