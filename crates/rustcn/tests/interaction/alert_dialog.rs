@@ -6,11 +6,11 @@ use std::{
     time::Duration,
 };
 
-use gpui::{FocusHandle, StyledText, TestAppContext, canvas, div, prelude::*, px, size};
-use rustcn::{AlertDialog, AlertDialogMedia, AlertDialogSize, Button};
+use gpui::{FocusHandle, Focusable, StyledText, TestAppContext, canvas, div, prelude::*, px, size};
+use rustcn::{AlertDialog, AlertDialogMedia, AlertDialogSize, Button, Input, InputState};
 
 use crate::modal_focus::assert_modal_traps_focus;
-use crate::support::{Log, click, open_window, target};
+use crate::support::{Log, click, open_window, rerender, target};
 
 #[gpui::test]
 fn closed_alert_dialog_renders_nothing(cx: &mut TestAppContext) {
@@ -324,4 +324,40 @@ fn alert_dialog_traps_focus_while_open(cx: &mut TestAppContext) {
                 .into_any_element()
         }),
     );
+}
+
+#[gpui::test]
+fn tab_cycles_between_the_buttons_without_leaving(cx: &mut TestAppContext) {
+    let page = cx.new(InputState::new);
+    let clicks: Log<&str> = Log::default();
+    let open = Rc::new(Cell::new(false));
+    let (flag, log, state) = (open.clone(), clicks.clone(), page.clone());
+    let cx = open_window(cx, move |_, _| {
+        let (cancel_log, action_log) = (log.clone(), log.clone());
+        div()
+            .child(Input::new().state(&state))
+            .child(
+                AlertDialog::new()
+                    .open(flag.get())
+                    .title("Title")
+                    .cancel("Cancel")
+                    .action(
+                        Button::new()
+                            .on_click(move |_, _, _| action_log.borrow_mut().push("action"))
+                            .child("Continue"),
+                    )
+                    .on_close(move |_, _| cancel_log.borrow_mut().push("cancel")),
+            )
+            .into_any_element()
+    });
+    cx.update(|window, cx| window.focus(&page.read(cx).focus_handle(cx)));
+    open.set(true);
+    rerender(cx);
+
+    cx.simulate_keystrokes("enter");
+    cx.simulate_keystrokes("tab enter");
+    cx.simulate_keystrokes("tab tab enter");
+    cx.simulate_keystrokes("shift-tab enter");
+    assert_eq!(*clicks.borrow(), ["cancel", "action", "action", "cancel"]);
+    assert!(!cx.update(|window, cx| page.read(cx).focus_handle(cx).is_focused(window)));
 }

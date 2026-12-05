@@ -8,23 +8,18 @@ use gpui::{
     Pixels, Stateful, Window, prelude::*,
 };
 
-use crate::{components::native_select::invalid_ring, theme::Theme};
+use crate::{
+    components::{
+        input::{FocusNext, FocusPrevious},
+        native_select::invalid_ring,
+    },
+    theme::Theme,
+};
 
 gpui::actions!(
     control,
     [
-        Space,
-        Enter,
-        Up,
-        Down,
-        Left,
-        Right,
-        Home,
-        End,
-        PageUp,
-        PageDown,
-        FocusNext,
-        FocusPrevious
+        Space, Enter, Up, Down, Left, Right, Home, End, PageUp, PageDown
     ]
 );
 
