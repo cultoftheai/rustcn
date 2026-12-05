@@ -274,7 +274,7 @@ pub mod prelude {
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`Carousel`], [`Combobox`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`],
 /// [`DropdownMenu`], [`Input`], [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`],
-/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`], and the focus keys of [`Accordion`],
+/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`], and the focus keys of [`Accordion`], [`Button`],
 /// [`Checkbox`], [`RadioGroup`], [`Slider`], [`Switch`], [`Tabs`], [`Toggle`] and
 /// [`ToggleGroup`].
 pub fn init(cx: &mut App) {
