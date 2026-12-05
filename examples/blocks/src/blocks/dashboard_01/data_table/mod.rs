@@ -40,35 +40,6 @@ const VIEWS: [(&str, &str, Option<&str>); 4] = [
     ("focus-documents", "Focus Documents", None),
 ];
 
-/// The table alone in a window, with the vertical padding of the dashboard page.
-pub struct DataTableBlock {
-    table: Entity<DataTable>,
-}
-
-impl DataTableBlock {
-    /// Creates the table.
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        Self {
-            table: cx.new(|cx| DataTable::new(window, cx)),
-        }
-    }
-}
-
-impl Render for DataTableBlock {
-    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let padding = if window.viewport_size().width >= MD {
-            px(24.)
-        } else {
-            px(16.)
-        };
-        markup! {
-            <ScrollArea size_full>
-                <div flex_none py={padding}>{self.table.clone()}</div>
-            </ScrollArea>
-        }
-    }
-}
-
 /// The documents data table. It fills the width of its parent and pads its content like the
 /// dashboard page (`px-4 lg:px-6`).
 pub struct DataTable {
@@ -389,16 +360,17 @@ impl Render for DataTable {
         let width = self.width.get().unwrap_or(viewport);
         let measured = self.width.clone();
         markup! {
-            <div
-                w_full
-                flex
-                flex_col
-                justify_start
-                gap_6
-                on_children_prepainted={move |bounds, window, _| remember_width(&measured, &bounds, window)}
-            >
-                {self.toolbar(width, lg, inset, cx)}
-                {self.panels(width, lg, inset, window, cx)}
+            <div w_full flex flex_col>
+                <div
+                    flex
+                    flex_col
+                    justify_start
+                    gap_6
+                    on_children_prepainted={move |bounds, window, _| remember_width(&measured, &bounds, window)}
+                >
+                    {self.toolbar(width, lg, inset, cx)}
+                    {self.panels(width, lg, inset, window, cx)}
+                </div>
                 {self.viewer(window, cx)}
             </div>
         }

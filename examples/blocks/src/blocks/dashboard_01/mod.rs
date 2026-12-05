@@ -3,13 +3,15 @@
 
 mod app_sidebar;
 mod chart_area_interactive;
+mod data_table;
 mod layout;
 mod section_cards;
 
-use gpui::{AnyElement, App, Context, FontWeight, IntoElement, Pixels, Render, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Entity, FontWeight, IntoElement, Pixels, Render, SharedString, Window, div, prelude::*, px};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
+use data_table::DataTable;
 use layout::Layout;
 
 /// The width of the sidebar (`--sidebar-width: calc(var(--spacing) * 72)`).
@@ -24,18 +26,20 @@ pub struct Dashboard01 {
     document_menu: Option<usize>,
     user_menu_open: bool,
     time_range: SharedString,
+    documents_table: Entity<DataTable>,
 }
 
 impl Dashboard01 {
     /// Creates the block with the sidebar open. A window narrower than 768px starts on the
     /// last 7 days of the chart, like `useIsMobile`.
-    pub fn new(window: &mut Window, _: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mobile = window.viewport_size().width < px(768.);
         Self {
             sidebar_open: true,
             document_menu: None,
             user_menu_open: false,
             time_range: if mobile { "7d" } else { "90d" }.into(),
+            documents_table: cx.new(|cx| DataTable::new(window, cx)),
         }
     }
 
@@ -48,15 +52,9 @@ impl Dashboard01 {
                 <div px={layout.padding()}>
                     {chart_area_interactive::chart_area_interactive(self, layout, cx)}
                 </div>
-                {..self.documents_table()}
+                {self.documents_table.clone()}
             </div>
         }
-    }
-
-    /// The slot of the documents data table (`<DataTable data={data} />`), below the chart. The
-    /// `DataTable` view of its own module goes here; until it exists the slot is empty.
-    fn documents_table(&self) -> Option<AnyElement> {
-        None
     }
 }
 
