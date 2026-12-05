@@ -22,6 +22,8 @@ pub struct Docs {
     pub(crate) current: usize,
     pub(crate) scroll: ScrollHandle,
     pub(crate) sidebar_scroll: ScrollHandle,
+    /// The page whose sidebar item is scrolled into view once the sidebar is laid out.
+    pub(crate) pending_sidebar_reveal: Option<usize>,
     /// The heading last scrolled to with [`Docs::scroll_to_block`], active in "On This Page"
     /// until the page is scrolled by hand.
     pub(crate) selected_heading: Option<usize>,
@@ -38,6 +40,7 @@ impl Docs {
             current: 0,
             scroll: ScrollHandle::new(),
             sidebar_scroll: ScrollHandle::new(),
+            pending_sidebar_reveal: None,
             selected_heading: None,
             views: HashMap::new(),
             expanded: HashMap::new(),
@@ -54,7 +57,7 @@ impl Docs {
         self.current = ix;
         self.selected_heading = None;
         self.scroll.set_offset(point(px(0.), px(0.)));
-        self.reveal_sidebar_item(ix);
+        self.pending_sidebar_reveal = Some(ix);
         cx.notify();
     }
 
@@ -115,6 +118,7 @@ impl Focusable for Docs {
 impl Render for Docs {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.create_example_views(window, cx);
+        self.reveal_pending_sidebar_item(window, cx);
         let theme = cx.theme();
         let show_toc = window.viewport_size().width >= px(TOC_MIN_WINDOW_WIDTH);
         markup! {

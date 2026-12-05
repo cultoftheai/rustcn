@@ -298,6 +298,26 @@ mod tests {
         }
     }
 
+    #[gpui::test]
+    fn sidebar_shows_the_start_page(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let ix = pages::index_of("ai-chat").expect("page exists");
+        let (docs, cx) = cx.add_window_view(|window, cx| {
+            let mut docs = Docs::new(window, cx);
+            docs.open(ix, cx);
+            docs
+        });
+        cx.run_until_parked();
+        let (sidebar, row) = docs.read_with(cx, |docs, _| {
+            (
+                docs.sidebar_scroll.clone(),
+                docs.sidebar_row(ix).expect("item exists"),
+            )
+        });
+        let item = sidebar.bounds_for_item(row).expect("item was laid out");
+        assert!(item.bottom() + sidebar.offset().y <= sidebar.bounds().bottom());
+    }
+
     fn open_page(docs: &gpui::Entity<Docs>, cx: &mut VisualTestContext, ix: usize) {
         docs.update(cx, |docs, cx| docs.open(ix, cx));
         cx.run_until_parked();

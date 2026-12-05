@@ -1,7 +1,7 @@
 //! The left column: the page list, grouped like the sidebar of the shadcn docs.
 
 use gpui::{
-    Context, Div, FontWeight, Pixels, SharedString, Stateful, div, prelude::*, px,
+    Context, Div, FontWeight, Pixels, SharedString, Stateful, Window, div, prelude::*, px,
     transparent_black,
 };
 use rsmarkup::prelude::*;
@@ -51,8 +51,26 @@ impl Docs {
         }
     }
 
+    /// Scrolls the sidebar to the item of the page waiting to be revealed. Before the first
+    /// layout the sidebar has no item bounds to scroll to, so it retries after the frame is drawn.
+    pub(crate) fn reveal_pending_sidebar_item(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ix) = self.pending_sidebar_reveal else {
+            return;
+        };
+        if self.sidebar_scroll.bounds_for_item(0).is_none() {
+            cx.defer_in(window, |_, _, cx| cx.notify());
+            return;
+        }
+        self.pending_sidebar_reveal = None;
+        self.reveal_sidebar_item(ix);
+    }
+
     /// Scrolls the sidebar the least needed to show the item of the page at `ix`.
-    pub(crate) fn reveal_sidebar_item(&self, ix: usize) {
+    fn reveal_sidebar_item(&self, ix: usize) {
         if let Some(row) = self.sidebar_row(ix) {
             self.sidebar_scroll.scroll_to_item(row);
         }
