@@ -51,8 +51,9 @@ module has the exact values.
   with `mt_auto`. Footer: the user `DropdownMenu`.
 - `site_header` in `mod.rs`: 48px, `border_b_1`, `px` 16px (24px from 1024px):
   trigger, vertical `Separator` (`mx_2 h_4`), the page title in `text_base` medium.
-- `page_body`: `ScrollArea flex_1 min_h_0` > `flex_none` column, `gap` and `py` 16px
-  (24px from 768px). Each section has `px` 16px (24px from 1024px).
+- `SidebarInset` > `ScrollArea flex_1 min_h_0` > a `flex_none` column with `site_header` and
+  `page_body`, so the header scrolls away with the page, as in shadcn.
+- `page_body`: a `flex_none` column, `gap` and `py` 16px (24px from 768px). Each section has `px` 16px (24px from 1024px).
 - `section_cards.rs`: four stat cards (`CardDescription`, the value in `text_2xl` /
   `text_3xl` semibold, an outline `Badge` in `CardAction`, two lines in `CardFooter`), one,
   two or four columns from the width of the main column (576px, 1024px).
@@ -80,7 +81,7 @@ shadcn has no settings block. Start from dashboard-01:
 2. Keep the breakpoints of `layout.rs` (`medium`, `large`, `padding`) and delete the card
    math you do not use; clippy reports it as dead code.
 3. Set the title in `site_header`, and `is_active` on the page's `SidebarMenuButton`.
-4. Replace what `page_body` returns. Keep its `flex_none` column inside the `ScrollArea`, with
+4. Replace what `page_body` returns. Keep its `flex_none` column below `site_header`, with
    `gap` and `py` 16px (24px from 768px) and `px={layout.padding()}`.
 
 A settings body: a heading (`Typography` `H3` and `Muted`), then `Tabs max_w={px(672.)}` with
