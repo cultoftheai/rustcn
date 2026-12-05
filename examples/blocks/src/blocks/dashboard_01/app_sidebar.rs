@@ -118,6 +118,8 @@ fn nav_main(cx: &Context<Dashboard01>) -> impl IntoElement {
                             min_w_8
                             bg={theme.primary}
                             text_color={theme.primary_foreground}
+                            hover_bg={theme.primary.opacity(0.9)}
+                            hover_text_color={theme.primary_foreground}
                         >
                             {Icon::new(IconName::CirclePlus)}
                             "Quick Create"

@@ -9,7 +9,7 @@ use std::{
 use gpui::{
     AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, Entity, FocusHandle,
     FontWeight, Hsla, KeyBinding, MouseButton, Pixels, SharedString, Stateful, StyleRefinement,
-    Window, deferred, div, point, prelude::*, px, relative, transparent_black,
+    TextStyleRefinement, Window, deferred, div, point, prelude::*, px, relative, transparent_black,
 };
 
 use crate::{
@@ -247,6 +247,8 @@ pub struct SidebarMenuButton {
     is_active: bool,
     disabled: bool,
     tooltip: Option<SharedString>,
+    hover_bg: Option<Hsla>,
+    hover_text_color: Option<Hsla>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -661,6 +663,8 @@ impl SidebarMenuButton {
             is_active: false,
             disabled: false,
             tooltip: None,
+            hover_bg: None,
+            hover_text_color: None,
             on_click: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -670,6 +674,20 @@ impl SidebarMenuButton {
     /// Overrides the element id.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// Sets the background while the pointer is over the button or presses it, the sidebar
+    /// accent by default. Pair it with a custom `bg`, like shadcn's `hover:bg-primary/90`.
+    pub fn hover_bg(mut self, color: impl Into<Hsla>) -> Self {
+        self.hover_bg = Some(color.into());
+        self
+    }
+
+    /// Sets the text color while the pointer is over the button or presses it, the sidebar
+    /// accent foreground by default.
+    pub fn hover_text_color(mut self, color: impl Into<Hsla>) -> Self {
+        self.hover_text_color = Some(color.into());
         self
     }
 
@@ -1113,7 +1131,11 @@ impl RenderOnce for SidebarMenuButton {
         let icon_mode = icon_mode(cx);
         let theme = cx.theme();
         let metrics = menu_button_metrics(self.size, icon_mode, theme);
-        let colors = menu_button_colors(self.variant, self.is_active, theme);
+        let colors = with_hover_colors(
+            menu_button_colors(self.variant, self.is_active, theme),
+            self.hover_bg,
+            self.hover_text_color,
+        );
         let base = menu_button_base(self.id.clone(), &metrics, &colors, theme)
             .when(self.is_active, |button| {
                 button.font_weight(FontWeight::MEDIUM)
@@ -1454,7 +1476,7 @@ fn menu_button_metrics(
 }
 
 /// The colors of a menu or sub button; the rings are 1px box shadows.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 struct MenuButtonColors {
     background: Hsla,
     foreground: Option<Hsla>,
@@ -1493,6 +1515,19 @@ fn menu_button_colors(
     MenuButtonColors {
         background: theme.sidebar_accent,
         foreground: Some(theme.sidebar_accent_foreground),
+        ..colors
+    }
+}
+
+/// `colors` with the hover background and text color the caller set, if any.
+fn with_hover_colors(
+    colors: MenuButtonColors,
+    background: Option<Hsla>,
+    foreground: Option<Hsla>,
+) -> MenuButtonColors {
+    MenuButtonColors {
+        hover_background: background.unwrap_or(colors.hover_background),
+        hover_foreground: foreground.unwrap_or(colors.hover_foreground),
         ..colors
     }
 }
@@ -1555,22 +1590,40 @@ fn row_button(id: ElementId, colors: &MenuButtonColors, theme: &Theme) -> Statef
 
 /// The hover and press colors and the click handler of an enabled menu or sub button.
 fn menu_button_interactive(
-    button: Stateful<Div>,
+    mut button: Stateful<Div>,
     colors: &MenuButtonColors,
     on_click: Option<ClickHandler>,
 ) -> Stateful<Div> {
+    let text = button.style().text.clone();
+    let hover_text = text.clone();
     let (background, foreground) = (colors.hover_background, colors.hover_foreground);
     let hover_shadow = colors.hover_shadow;
     button
         .hover(move |style| {
-            let style = style.bg(background).text_color(foreground);
+            let style = pressed_style(style, hover_text, background, foreground);
             match hover_shadow {
                 Some(color) => style.shadow(vec![ring(color)]),
                 None => style,
             }
         })
-        .active(move |style| style.bg(background).text_color(foreground))
+        .active(move |style| pressed_style(style, text, background, foreground))
         .when_some(on_click, |button, handler| button.on_click(handler))
+}
+
+/// The hover colors over the button's own text style. GPUI replaces the whole text style of an
+/// element with the one of its hover or active style, so a bare `text_color` there would drop
+/// the text size of the button while the pointer is over it.
+fn pressed_style(
+    style: StyleRefinement,
+    text: Option<TextStyleRefinement>,
+    background: Hsla,
+    foreground: Hsla,
+) -> StyleRefinement {
+    let mut style = style.bg(background);
+    let mut text = text.unwrap_or_default();
+    text.color = Some(foreground);
+    style.text = Some(text);
+    style
 }
 
 /// Applies the user style after the base styles. GPUI replaces the whole text style of an
@@ -1600,6 +1653,36 @@ fn child_id(id: &ElementId, name: impl Into<SharedString>) -> ElementId {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn caller_hover_colors_replace_the_accent() {
+        let theme = Theme::light();
+        let colors = menu_button_colors(SidebarMenuButtonVariant::Default, false, &theme);
+        let custom = with_hover_colors(colors, Some(theme.primary), Some(theme.primary_foreground));
+        assert_eq!(
+            (custom.hover_background, custom.hover_foreground),
+            (theme.primary, theme.primary_foreground)
+        );
+        assert_eq!(with_hover_colors(colors, None, None), colors);
+    }
+
+    #[test]
+    fn pressed_style_keeps_the_text_size() {
+        let text = TextStyleRefinement {
+            font_size: Some(px(14.).into()),
+            ..Default::default()
+        };
+        let foreground = Theme::light().sidebar_accent_foreground;
+        let style = pressed_style(
+            StyleRefinement::default(),
+            Some(text),
+            foreground,
+            foreground,
+        );
+        let text = style.text.unwrap_or_default();
+        assert_eq!(text.font_size, Some(px(14.).into()));
+        assert_eq!(text.color, Some(foreground));
+    }
 
     #[test]
     fn provider_setters_store_values() {
