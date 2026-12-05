@@ -95,3 +95,13 @@ fn col_span_takes_several_shares(cx: &mut TestAppContext) {
     });
     assert_eq!(widths, (276., 92.));
 }
+
+#[gpui::test]
+fn head_col_span_takes_several_shares(cx: &mut TestAppContext) {
+    let widths = inner_widths(cx, || {
+        TableRow::new()
+            .child(TableHead::new().col_span(3).child(probe("first")))
+            .child(TableHead::new().child(probe("second")))
+    });
+    assert_eq!(widths, (276., 92.));
+}

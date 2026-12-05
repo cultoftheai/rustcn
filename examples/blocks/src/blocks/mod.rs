@@ -19,12 +19,13 @@ macro_rules! blocks {
 }
 
 blocks! {
-    "dashboard-01" => dashboard_01::Dashboard01,
+    "data-table" => data_table::DataTableBlock,
     "login-01" => login_01::Login01,
     "login-02" => login_02::Login02,
     "login-03" => login_03::Login03,
     "login-04" => login_04::Login04,
     "login-05" => login_05::Login05,
+"dashboard-01" => dashboard_01::Dashboard01,
     "placeholder" => placeholder::Placeholder,
     "sidebar-07" => sidebar_07::Sidebar07,
     "signup-01" => signup_01::Signup01,
