@@ -166,6 +166,27 @@ markup! {
 
 Done. You've built your first chart!
 
+## Area Chart
+
+An `AreaChart` draws one point per row, from the left to the right edge of the plot, and one `Area` per data key. An area follows a smooth natural curve through its points. Use `stack_id` to stack areas on each other and `fill_gradient` to fill an area with a vertical gradient of its color.
+
+```rust
+markup! {
+    <ChartContainer config={config} h={px(250.)} w_full>
+        <AreaChart data={data}>
+            <CartesianGrid />
+            <XAxis tick_margin={px(8.)} min_tick_gap={px(32.)} tick_formatter={short_date} />
+            <ChartTooltip cursor=false content=<ChartTooltipContent label_formatter={short_date} /> />
+            <Area data_key="mobile" fill_gradient={0.8, 0.1} stack_id="a" />
+            <Area data_key="desktop" fill_gradient={0.8, 0.1} stack_id="a" />
+            <ChartLegend content=<ChartLegendContent /> />
+        </AreaChart>
+    </ChartContainer>
+}
+```
+
+<ComponentPreview name="chart_area_interactive" />
+
 ## Chart Config
 
 The chart config is where you define the labels, icons and colors for a chart. It is intentionally decoupled from chart data. This allows you to share config and color tokens between charts.
@@ -281,7 +302,7 @@ markup! {
 | --- | --- | --- |
 | `ChartContainer::id` | `impl Into<ElementId>` | The call site |
 | `ChartContainer::config` | `ChartConfig` | Empty |
-| `ChartContainer::child` | `BarChart` | - |
+| `ChartContainer::child` | `BarChart` or `AreaChart` | - |
 | `ChartConfig::item` | `impl Into<SharedString>, ChartConfigItem` | - |
 | `ChartConfigItem::label` | `impl Into<SharedString>` | - |
 | `ChartConfigItem::icon` | `IconName` | - |
@@ -294,10 +315,17 @@ markup! {
 | `BarChart::child` | `impl Into<BarChartChild>` | - |
 | `Bar::data_key` | `impl Into<SharedString>` | - |
 | `Bar::radius` | `Pixels` | `px(0.)` |
+| `AreaChart::data` | `impl IntoIterator<Item = ChartRow>` | Empty |
+| `AreaChart::margin` | `Edges<Pixels>` | 5px on every side |
+| `AreaChart::child` | `impl Into<AreaChartChild>` | - |
+| `Area::data_key` | `impl Into<SharedString>` | - |
+| `Area::stack_id` | `impl Into<SharedString>` | - |
+| `Area::fill_gradient` | `f32, f32` | The color, without gradient |
 | `XAxis::tick_margin` | `Pixels` | `px(2.)` |
 | `XAxis::min_tick_gap` | `Pixels` | `px(5.)` |
 | `XAxis::tick_formatter` | `impl Fn(&str) -> String` | - |
 | `ChartTooltip::content` | `ChartTooltipContent` | A default content |
+| `ChartTooltip::cursor` | `bool` | `true` |
 | `ChartTooltipContent::indicator` | `ChartTooltipIndicator::Dot \| Line \| Dashed` | `Dot` |
 | `ChartTooltipContent::hide_label` | `bool` | `false` |
 | `ChartTooltipContent::hide_indicator` | `bool` | `false` |

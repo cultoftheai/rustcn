@@ -1,6 +1,7 @@
-//! The scales and the layout of a [`BarChart`](super::BarChart), ported from Recharts: the
-//! value ticks, the bar slots in a category band, the bar rectangles, the visible x axis
-//! labels, the pointer mapping and the tooltip position.
+//! The scales and the layout of a [`BarChart`](super::BarChart) and an
+//! [`AreaChart`](super::AreaChart), ported from Recharts: the value ticks, the category
+//! positions, the stacks, the bar slots in a category band, the bar rectangles, the visible x
+//! axis labels, the pointer mapping and the tooltip position.
 
 use gpui::{Bounds, Pixels, Point, Size, StyleRefinement, bounds, point, px, size};
 
@@ -15,6 +16,16 @@ const BAR_GAP: f32 = 4.;
 
 /// The gap on each side of the bars of a category, as a part of the band (`barCategoryGap`).
 const CATEGORY_GAP: f32 = 0.1;
+
+/// How the categories sit along the x axis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum CategoryScale {
+    /// One band per category, as for bars (d3 `scaleBand`).
+    Band,
+    /// One point per category, from the left to the right edge of the plot, as for areas
+    /// (d3 `scalePoint`).
+    Point,
+}
 
 /// The five value ticks from 0 up to a round number at or above `max`, like
 /// `getNiceTickValues([0, max], 5, true)` of recharts-scale. The last tick is the domain max.
@@ -71,8 +82,108 @@ pub(super) fn bar_slots(band: f32, bars: usize) -> Vec<(f32, f32)> {
         .collect()
 }
 
+/// The x of the category `index` of `rows`: the center of its band, or its point. A single
+/// point sits in the middle.
+pub(super) fn category_x(
+    scale: CategoryScale,
+    plot: Bounds<Pixels>,
+    rows: usize,
+    index: usize,
+) -> Pixels {
+    let fraction = match scale {
+        CategoryScale::Band => (index as f32 + 0.5) / rows as f32,
+        CategoryScale::Point if rows < 2 => 0.5,
+        CategoryScale::Point => index as f32 / (rows - 1) as f32,
+    };
+    plot.left() + plot.size.width * fraction
+}
+
+/// The category under the pointer at `x`: its band, or the nearest point. None outside the
+/// plot.
+pub(super) fn category_at(
+    scale: CategoryScale,
+    x: Pixels,
+    plot: Bounds<Pixels>,
+    rows: usize,
+) -> Option<usize> {
+    match scale {
+        CategoryScale::Band => band_index(x, plot, rows),
+        CategoryScale::Point => point_index(x, plot, rows),
+    }
+}
+
+/// The nearest point to the pointer at `x`, or None outside the plot.
+fn point_index(x: Pixels, plot: Bounds<Pixels>, rows: usize) -> Option<usize> {
+    if rows == 0 || x < plot.left() || x > plot.right() {
+        return None;
+    }
+    let step = plot.size.width / rows.saturating_sub(1).max(1) as f32;
+    let index = ((x - plot.left()) / step).round() as usize;
+    Some(index.min(rows - 1))
+}
+
+/// The cursor at the category `index`: its whole band, or a 1px line on its point.
+pub(super) fn cursor_bounds(
+    scale: CategoryScale,
+    plot: Bounds<Pixels>,
+    rows: usize,
+    index: usize,
+) -> Bounds<Pixels> {
+    match scale {
+        CategoryScale::Band => {
+            let band = plot.size.width / rows.max(1) as f32;
+            bounds(
+                point(plot.left() + band * index as f32, plot.top()),
+                size(band, plot.size.height),
+            )
+        }
+        CategoryScale::Point => {
+            let x = category_x(scale, plot, rows, index);
+            bounds(
+                point(x - px(0.5), plot.top()),
+                size(px(1.), plot.size.height),
+            )
+        }
+    }
+}
+
+/// The bottom and the top of every series at every row, from `values[series][row]`, like
+/// d3 `stack` with `stackOffsetNone`: a series sits on the last series before it with the
+/// same stack id. A series without a stack id stands on 0.
+pub(super) fn stack_extents(
+    values: &[Vec<f64>],
+    stack_ids: &[Option<&str>],
+) -> Vec<Vec<(f64, f64)>> {
+    let mut extents: Vec<Vec<(f64, f64)>> = Vec::with_capacity(values.len());
+    for (index, series) in values.iter().enumerate() {
+        let below = stack_ids[index].and_then(|id| {
+            (0..index)
+                .rev()
+                .find(|before| stack_ids[*before] == Some(id))
+        });
+        let rows = series
+            .iter()
+            .enumerate()
+            .map(|(row, value)| {
+                let bottom = below.map_or(0., |before| extents[before][row].1);
+                (bottom, bottom + value)
+            })
+            .collect();
+        extents.push(rows);
+    }
+    extents
+}
+
+/// The y of `value`, with 0 on the plot bottom and `domain_max` on the plot top.
+pub(super) fn value_y(plot: Bounds<Pixels>, value: f64, domain_max: f64) -> Pixels {
+    if domain_max <= 0. {
+        return plot.bottom();
+    }
+    plot.bottom() - plot.size.height * (value / domain_max) as f32
+}
+
 /// The category under the pointer at `x`, or None outside the plot.
-pub(super) fn band_index(x: Pixels, plot: Bounds<Pixels>, rows: usize) -> Option<usize> {
+fn band_index(x: Pixels, plot: Bounds<Pixels>, rows: usize) -> Option<usize> {
     if rows == 0 || x < plot.left() || x > plot.right() {
         return None;
     }
@@ -253,6 +364,69 @@ mod tests {
         assert_eq!(band_index(px(9.), plot(), 3), None);
         assert_eq!(band_index(px(311.), plot(), 3), None);
         assert_eq!(band_index(px(100.), plot(), 0), None);
+    }
+
+    #[test]
+    fn categories_sit_on_bands_or_points() {
+        let x = |scale, rows, index| category_x(scale, plot(), rows, index);
+        assert_eq!(x(CategoryScale::Band, 3, 0), px(60.));
+        assert_eq!(x(CategoryScale::Band, 3, 2), px(260.));
+        assert_eq!(x(CategoryScale::Point, 3, 0), px(10.));
+        assert_eq!(x(CategoryScale::Point, 3, 1), px(160.));
+        assert_eq!(x(CategoryScale::Point, 3, 2), px(310.));
+        assert_eq!(x(CategoryScale::Point, 1, 0), px(160.));
+    }
+
+    #[test]
+    fn point_scale_maps_pointer_to_nearest_point() {
+        let at = |x: f32, rows| category_at(CategoryScale::Point, px(x), plot(), rows);
+        assert_eq!(at(10., 3), Some(0));
+        assert_eq!(at(84., 3), Some(0));
+        assert_eq!(at(86., 3), Some(1));
+        assert_eq!(at(310., 3), Some(2));
+        assert_eq!(at(150., 1), Some(0));
+        assert_eq!(at(9., 3), None);
+        assert_eq!(at(311., 3), None);
+        assert_eq!(at(100., 0), None);
+        assert_eq!(
+            category_at(CategoryScale::Band, px(86.), plot(), 3),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn cursor_covers_the_band_or_the_point() {
+        assert_eq!(
+            cursor_bounds(CategoryScale::Band, plot(), 3, 1),
+            bounds(point(px(110.), px(20.)), size(px(100.), px(200.)))
+        );
+        assert_eq!(
+            cursor_bounds(CategoryScale::Point, plot(), 3, 1),
+            bounds(point(px(159.5), px(20.)), size(px(1.), px(200.)))
+        );
+    }
+
+    #[test]
+    fn stacked_series_sit_on_the_series_before() {
+        let values = [
+            vec![150., 180.],
+            vec![222., 97.],
+            vec![5., 6.],
+            vec![1., 2.],
+        ];
+        let extents = stack_extents(&values, &[Some("a"), Some("a"), None, Some("b")]);
+        assert_eq!(extents[0], vec![(0., 150.), (0., 180.)]);
+        assert_eq!(extents[1], vec![(150., 372.), (180., 277.)]);
+        assert_eq!(extents[2], vec![(0., 5.), (0., 6.)]);
+        assert_eq!(extents[3], vec![(0., 1.), (0., 2.)]);
+    }
+
+    #[test]
+    fn values_map_from_bottom_to_top() {
+        assert_eq!(value_y(plot(), 0., 320.), px(220.));
+        assert_eq!(value_y(plot(), 80., 320.), px(170.));
+        assert_eq!(value_y(plot(), 320., 320.), px(20.));
+        assert_eq!(value_y(plot(), 5., 0.), px(220.));
     }
 
     #[test]

@@ -190,7 +190,7 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
 | Toggle between 2–7 options | `ToggleGroup` + `ToggleGroupItem` |
 | Dates | `Calendar`; a date picker is `Popover` + `Calendar` |
 | Data display | `Table`, `Card`, `Item`, `Badge`, `Avatar`, `Kbd`, `Typography` |
-| Charts | `ChartContainer` + `BarChart` |
+| Charts | `ChartContainer` + `BarChart` or `AreaChart` |
 | Navigation | `Sidebar`, `NavigationMenu`, `Menubar`, `Breadcrumb`, `Tabs`, `Pagination` |
 | Overlays | `Dialog` (task), `AlertDialog` (confirmation), `Sheet` (side panel), `Drawer` (bottom panel) |
 | Small floating content | `Popover` (click), `HoverCard` (hover), `Tooltip` (label) |

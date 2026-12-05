@@ -1,21 +1,23 @@
-//! shadcn `<Chart>`: a bar chart drawn with GPUI, with its config, tooltip and legend.
+//! shadcn `<Chart>`: bar and area charts drawn with GPUI, with their config, tooltip and legend.
 
 use std::{cell::Cell, panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Bounds, Corners, Div, Edges, ElementId, FontWeight, Hsla, Pixels, Point,
-    ShapedLine, SharedString, Size, Stateful, StyleRefinement, TextRun, Window, canvas, div, fill,
-    point, prelude::*, px, relative,
+    AnyElement, App, Background, Bounds, Corners, Div, Edges, ElementId, FontWeight, Hsla, Path,
+    PathBuilder, Pixels, Point, ShapedLine, SharedString, Size, Stateful, StyleRefinement, TextRun,
+    Window, canvas, div, fill, linear_color_stop, linear_gradient, point, prelude::*, px, relative,
 };
 
 use crate::icon::{Icon, IconName};
 use crate::theme::{ActiveTheme, Theme, ThemeMode};
 
+mod curve;
 mod geometry;
 
+use curve::{Cubic, natural_curve};
 use geometry::{
-    band_index, bar_bounds, bar_slots, container_height, corner_radius, grid_ys, nice_ticks,
-    tooltip_origin, visible_ticks,
+    CategoryScale, bar_bounds, bar_slots, category_at, category_x, container_height, corner_radius,
+    cursor_bounds, grid_ys, nice_ticks, stack_extents, tooltip_origin, value_y, visible_ticks,
 };
 
 /// The height of the x axis under the plot (Recharts `XAxis` `height`).
@@ -27,6 +29,18 @@ const TICK_SIZE: Pixels = px(6.);
 
 /// Where the baseline of a tick label sits below its top (SVG `dy="0.71em"`).
 const LABEL_DY: f32 = 0.71;
+
+/// The opacity of an area fill (Recharts `Area` `fillOpacity`).
+const FILL_OPACITY: f32 = 0.6;
+
+/// Where the two stops of an area gradient sit, from the top to the bottom of the area.
+const GRADIENT_STOPS: (f32, f32) = (0.05, 0.95);
+
+/// The width of the line on top of an area (Recharts `Area` `strokeWidth`).
+const AREA_STROKE: Pixels = px(1.);
+
+/// The radius of the dot on an area at the hovered point (Recharts `activeDot` `r`).
+const ACTIVE_DOT_RADIUS: Pixels = px(4.);
 
 type Formatter = Rc<dyn Fn(&str) -> String>;
 
@@ -49,6 +63,21 @@ pub enum BarChartChild {
     Tooltip(ChartTooltip),
     Legend(ChartLegend),
     Bar(Bar),
+}
+
+/// A child of an [`AreaChart`].
+pub enum AreaChartChild {
+    Grid(CartesianGrid),
+    XAxis(XAxis),
+    Tooltip(ChartTooltip),
+    Legend(ChartLegend),
+    Area(Area),
+}
+
+/// The chart of a [`ChartContainer`].
+pub enum ChartContainerChild {
+    Bar(BarChart),
+    Area(AreaChart),
 }
 
 /// Labels, icons and colors of the data keys (shadcn `ChartConfig`), in insertion order.
@@ -85,7 +114,7 @@ pub struct ChartRow {
 pub struct ChartContainer {
     id: ElementId,
     config: ChartConfig,
-    chart: Option<BarChart>,
+    chart: Option<ChartContainerChild>,
     style: StyleRefinement,
 }
 
@@ -107,6 +136,27 @@ pub struct Bar {
     radius: Pixels,
 }
 
+/// An area chart (Recharts `AreaChart`): one point per row, from the left to the right edge of
+/// the plot, and one area per [`Area`] child.
+pub struct AreaChart {
+    data: Vec<ChartRow>,
+    margin: Edges<Pixels>,
+    grid: Option<CartesianGrid>,
+    x_axis: Option<XAxis>,
+    tooltip: Option<ChartTooltip>,
+    legend: Option<ChartLegend>,
+    areas: Vec<Area>,
+}
+
+/// The area of one data key (Recharts `Area` with `type="natural"`): a natural cubic spline
+/// through its points, stroked and filled with the color of its key.
+#[derive(Default)]
+pub struct Area {
+    data_key: SharedString,
+    stack_id: Option<SharedString>,
+    fill_gradient: Option<(f32, f32)>,
+}
+
 /// Horizontal lines across the plot at every value tick.
 #[derive(Default)]
 pub struct CartesianGrid;
@@ -119,9 +169,9 @@ pub struct XAxis {
 }
 
 /// Shows a tooltip with the values of the hovered category.
-#[derive(Default)]
 pub struct ChartTooltip {
     content: ChartTooltipContent,
+    cursor: bool,
 }
 
 /// The panel of a tooltip: a label and one row per item.
@@ -191,6 +241,48 @@ impl From<ChartLegend> for BarChartChild {
 impl From<Bar> for BarChartChild {
     fn from(bar: Bar) -> Self {
         Self::Bar(bar)
+    }
+}
+
+impl From<CartesianGrid> for AreaChartChild {
+    fn from(grid: CartesianGrid) -> Self {
+        Self::Grid(grid)
+    }
+}
+
+impl From<XAxis> for AreaChartChild {
+    fn from(axis: XAxis) -> Self {
+        Self::XAxis(axis)
+    }
+}
+
+impl From<ChartTooltip> for AreaChartChild {
+    fn from(tooltip: ChartTooltip) -> Self {
+        Self::Tooltip(tooltip)
+    }
+}
+
+impl From<ChartLegend> for AreaChartChild {
+    fn from(legend: ChartLegend) -> Self {
+        Self::Legend(legend)
+    }
+}
+
+impl From<Area> for AreaChartChild {
+    fn from(area: Area) -> Self {
+        Self::Area(area)
+    }
+}
+
+impl From<BarChart> for ChartContainerChild {
+    fn from(chart: BarChart) -> Self {
+        Self::Bar(chart)
+    }
+}
+
+impl From<AreaChart> for ChartContainerChild {
+    fn from(chart: AreaChart) -> Self {
+        Self::Area(chart)
     }
 }
 
@@ -324,9 +416,9 @@ impl ChartContainer {
         self
     }
 
-    /// Sets the chart. A second call replaces it.
-    pub fn child(mut self, chart: BarChart) -> Self {
-        self.chart = Some(chart);
+    /// Sets the chart, a [`BarChart`] or an [`AreaChart`]. A second call replaces it.
+    pub fn child(mut self, chart: impl Into<ChartContainerChild>) -> Self {
+        self.chart = Some(chart.into());
         self
     }
 }
@@ -403,6 +495,88 @@ impl Bar {
     }
 }
 
+impl Default for AreaChart {
+    fn default() -> Self {
+        Self {
+            data: Vec::new(),
+            margin: Edges::all(px(5.)),
+            grid: None,
+            x_axis: None,
+            tooltip: None,
+            legend: None,
+            areas: Vec::new(),
+        }
+    }
+}
+
+impl AreaChart {
+    /// Creates a chart without data and areas, with a 5px margin.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the rows, one per point.
+    pub fn data(mut self, data: impl IntoIterator<Item = ChartRow>) -> Self {
+        self.data = data.into_iter().collect();
+        self
+    }
+
+    /// Replaces the whole margin. Default: 5px on every side.
+    pub fn margin(mut self, margin: Edges<Pixels>) -> Self {
+        self.margin = margin;
+        self
+    }
+
+    /// Adds an area, or sets the grid, the x axis, the tooltip or the legend (a second one
+    /// replaces the first). Areas are painted in child order.
+    pub fn child(mut self, child: impl Into<AreaChartChild>) -> Self {
+        match child.into() {
+            AreaChartChild::Grid(grid) => self.grid = Some(grid),
+            AreaChartChild::XAxis(axis) => self.x_axis = Some(axis),
+            AreaChartChild::Tooltip(tooltip) => self.tooltip = Some(tooltip),
+            AreaChartChild::Legend(legend) => self.legend = Some(legend),
+            AreaChartChild::Area(area) => self.areas.push(area),
+        }
+        self
+    }
+
+    /// Adds areas, or sets the grid, the x axis, the tooltip or the legend.
+    pub fn children(self, children: impl IntoIterator<Item = impl Into<AreaChartChild>>) -> Self {
+        children
+            .into_iter()
+            .fold(self, |chart, child| chart.child(child))
+    }
+}
+
+impl Area {
+    /// Creates an area without data key, stack and gradient.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the data key whose values the area shows.
+    pub fn data_key(mut self, key: impl Into<SharedString>) -> Self {
+        self.data_key = key.into();
+        self
+    }
+
+    /// Stacks the area on the areas before it with the same stack id. Without one, the area
+    /// stands on 0.
+    pub fn stack_id(mut self, id: impl Into<SharedString>) -> Self {
+        self.stack_id = Some(id.into());
+        self
+    }
+
+    /// Fills the area with a vertical gradient of its color, from `top` opacity at 5% of its
+    /// height to `bottom` opacity at 95% (an SVG `<linearGradient>` with two stops). Without
+    /// it, the area is filled with its color. Both are drawn at the 60% `fillOpacity` of
+    /// Recharts.
+    pub fn fill_gradient(mut self, top: f32, bottom: f32) -> Self {
+        self.fill_gradient = Some((top, bottom));
+        self
+    }
+}
+
 impl CartesianGrid {
     /// Creates a grid.
     pub fn new() -> Self {
@@ -454,8 +628,17 @@ impl XAxis {
     }
 }
 
+impl Default for ChartTooltip {
+    fn default() -> Self {
+        Self {
+            content: ChartTooltipContent::default(),
+            cursor: true,
+        }
+    }
+}
+
 impl ChartTooltip {
-    /// Creates a tooltip with the default content.
+    /// Creates a tooltip with the default content and a cursor.
     pub fn new() -> Self {
         Self::default()
     }
@@ -463,6 +646,13 @@ impl ChartTooltip {
     /// Sets the content.
     pub fn content(mut self, content: ChartTooltipContent) -> Self {
         self.content = content;
+        self
+    }
+
+    /// Shows the cursor at the hovered category: a muted band behind the bars of a bar chart,
+    /// a vertical line in an area chart. Default: `true`.
+    pub fn cursor(mut self, cursor: bool) -> Self {
+        self.cursor = cursor;
         self
     }
 }
@@ -580,9 +770,9 @@ impl RenderOnce for ChartContainer {
             &theme,
         );
         root.style().refine(&self.style);
-        let chart = self
-            .chart
-            .map(|chart| chart.render(&self.id, &self.config, &state, &theme, window));
+        let chart = self.chart.map(|chart| {
+            Cartesian::from(chart).render(&self.id, &self.config, &state, &theme, window)
+        });
         root.child(width_probe(state.width)).children(chart)
     }
 }
@@ -640,26 +830,125 @@ fn width_probe(stored: Rc<Cell<Option<Pixels>>>) -> impl IntoElement {
     .size_full()
 }
 
-/// The resolved color and radius of one bar series.
+/// What a chart draws for its data keys.
+enum Marks {
+    Bars(Vec<Bar>),
+    Areas(Vec<Area>),
+}
+
+impl Marks {
+    /// The data keys, in child order.
+    fn keys(&self) -> Vec<SharedString> {
+        match self {
+            Self::Bars(bars) => bars.iter().map(|bar| bar.data_key.clone()).collect(),
+            Self::Areas(areas) => areas.iter().map(|area| area.data_key.clone()).collect(),
+        }
+    }
+
+    /// Bands for bars, points for areas.
+    fn scale(&self) -> CategoryScale {
+        match self {
+            Self::Bars(_) => CategoryScale::Band,
+            Self::Areas(_) => CategoryScale::Point,
+        }
+    }
+
+    /// The bottom and the top of every data key at every row. Only areas stack.
+    fn extents(&self, rows: &[ChartRow]) -> Vec<Vec<(f64, f64)>> {
+        let values: Vec<Vec<f64>> = self
+            .keys()
+            .iter()
+            .map(|key| {
+                rows.iter()
+                    .map(|row| row.value_of(key).unwrap_or(0.))
+                    .collect()
+            })
+            .collect();
+        let stack_ids: Vec<Option<&str>> = match self {
+            Self::Bars(bars) => bars.iter().map(|_| None).collect(),
+            Self::Areas(areas) => areas
+                .iter()
+                .map(|area| area.stack_id.as_ref().map(|id| id.as_ref()))
+                .collect(),
+        };
+        stack_extents(&values, &stack_ids)
+    }
+
+    /// The color of the cursor: muted behind bars, the border color across areas.
+    fn cursor_color(&self, theme: &Theme) -> Hsla {
+        match self {
+            Self::Bars(_) => theme.muted,
+            Self::Areas(_) => theme.border,
+        }
+    }
+}
+
+/// The parts of a bar or an area chart.
+struct Cartesian {
+    data: Vec<ChartRow>,
+    margin: Edges<Pixels>,
+    grid: bool,
+    x_axis: Option<XAxis>,
+    tooltip: Option<ChartTooltip>,
+    legend: Option<ChartLegend>,
+    marks: Marks,
+}
+
+impl From<ChartContainerChild> for Cartesian {
+    fn from(chart: ChartContainerChild) -> Self {
+        match chart {
+            ChartContainerChild::Bar(chart) => Self {
+                data: chart.data,
+                margin: chart.margin,
+                grid: chart.grid.is_some(),
+                x_axis: chart.x_axis,
+                tooltip: chart.tooltip,
+                legend: chart.legend,
+                marks: Marks::Bars(chart.bars),
+            },
+            ChartContainerChild::Area(chart) => Self {
+                data: chart.data,
+                margin: chart.margin,
+                grid: chart.grid.is_some(),
+                x_axis: chart.x_axis,
+                tooltip: chart.tooltip,
+                legend: chart.legend,
+                marks: Marks::Areas(chart.areas),
+            },
+        }
+    }
+}
+
+/// The resolved color of one data key.
 #[derive(Clone)]
 struct Series {
     key: SharedString,
     color: Hsla,
-    radius: Pixels,
 }
 
 /// Everything the canvas needs to draw the chart.
 struct Scene {
     rows: Vec<ChartRow>,
     series: Vec<Series>,
+    marks: Marks,
+    extents: Vec<Vec<(f64, f64)>>,
     ticks: Vec<f64>,
     grid: bool,
     x_axis: Option<XAxis>,
-    cursor: Option<usize>,
+    active: Option<usize>,
+    cursor: bool,
     grid_color: Hsla,
     cursor_color: Hsla,
     label_color: Hsla,
     label_size: Pixels,
+}
+
+/// The fill and the line of one area.
+struct AreaPaint {
+    fill: Option<Path<Pixels>>,
+    background: Background,
+    stroke: Option<Path<Pixels>>,
+    color: Hsla,
 }
 
 /// What the canvas paints, back to front.
@@ -667,12 +956,14 @@ struct ScenePaint {
     grid: Vec<Bounds<Pixels>>,
     cursor: Option<Bounds<Pixels>>,
     bars: Vec<(Bounds<Pixels>, Hsla, Pixels)>,
+    areas: Vec<AreaPaint>,
+    dots: Vec<(Bounds<Pixels>, Hsla)>,
     labels: Vec<(ShapedLine, Point<Pixels>, Pixels)>,
     grid_color: Hsla,
     cursor_color: Hsla,
 }
 
-impl BarChart {
+impl Cartesian {
     /// The column of the surface and the legend, padded by the margin.
     fn render(
         self,
@@ -682,7 +973,7 @@ impl BarChart {
         theme: &Theme,
         window: &mut Window,
     ) -> Div {
-        let series = series(config, &self.bars, theme);
+        let series = series(config, &self.marks.keys(), theme);
         let legend = self.legend.map(|legend| {
             let content = legend.content;
             let items = legend_items(
@@ -696,9 +987,10 @@ impl BarChart {
         let parts = PlotParts {
             rows: self.data,
             series,
-            grid: self.grid.is_some(),
+            marks: self.marks,
+            grid: self.grid,
             x_axis: self.x_axis,
-            tooltip: self.tooltip.map(|tooltip| tooltip.content),
+            tooltip: self.tooltip,
         };
         let surface = parts.surface(id, config, state, theme, window);
         div()
@@ -714,13 +1006,12 @@ impl BarChart {
     }
 }
 
-/// The color and radius of each bar, in child order.
-fn series(config: &ChartConfig, bars: &[Bar], theme: &Theme) -> Vec<Series> {
-    bars.iter()
-        .map(|bar| Series {
-            key: bar.data_key.clone(),
-            color: bar_color(config, &bar.data_key, theme),
-            radius: bar.radius,
+/// The color of each data key, in child order.
+fn series(config: &ChartConfig, keys: &[SharedString], theme: &Theme) -> Vec<Series> {
+    keys.iter()
+        .map(|key| Series {
+            key: key.clone(),
+            color: bar_color(config, key, theme),
         })
         .collect()
 }
@@ -733,7 +1024,7 @@ fn color_of(config: &ChartConfig, key: &str, mode: ThemeMode) -> Option<Hsla> {
         .map(|color| color.resolve(mode))
 }
 
-/// The color of the bars of `key`: its config color, or the foreground color.
+/// The color of the bars or the area of `key`: its config color, or the foreground color.
 fn bar_color(config: &ChartConfig, key: &str, theme: &Theme) -> Hsla {
     color_of(config, key, theme.mode()).unwrap_or(theme.foreground)
 }
@@ -742,13 +1033,14 @@ fn bar_color(config: &ChartConfig, key: &str, theme: &Theme) -> Hsla {
 struct PlotParts {
     rows: Vec<ChartRow>,
     series: Vec<Series>,
+    marks: Marks,
     grid: bool,
     x_axis: Option<XAxis>,
-    tooltip: Option<ChartTooltipContent>,
+    tooltip: Option<ChartTooltip>,
 }
 
 impl PlotParts {
-    /// The plot area: a canvas with the grid, the cursor, the bars and the labels, and the
+    /// The plot area: a canvas with the grid, the cursor, the marks and the labels, and the
     /// tooltip of the hovered category.
     fn surface(
         self,
@@ -761,24 +1053,34 @@ impl PlotParts {
         let PlotParts {
             rows,
             series,
+            marks,
             grid,
             x_axis,
             tooltip,
         } = self;
+        let scale = marks.scale();
+        let cursor = tooltip.as_ref().is_some_and(|tooltip| tooltip.cursor);
         let hover = tooltip.as_ref().and_then(|_| state.hover.get());
         let hover = hover.filter(|hover| hover.index < rows.len());
-        let panel = tooltip.zip(hover).map(|(content, hover)| {
-            tooltip_panel(content, &rows, &series, hover, config, state, window)
+        let panel = tooltip.zip(hover).map(|(tooltip, hover)| {
+            let plot = state.plot.get();
+            let anchor = point(category_x(scale, plot, rows.len(), hover.index), hover.y);
+            let row = &rows[hover.index];
+            tooltip_panel(tooltip.content, row, &series, anchor, config, state, window)
         });
+        let extents = marks.extents(&rows);
         let scene = Scene {
-            ticks: nice_ticks(max_value(&rows, &series)),
-            cursor: hover.map(|hover| hover.index),
+            ticks: nice_ticks(max_top(&extents)),
+            active: hover.map(|hover| hover.index),
+            cursor,
+            cursor_color: marks.cursor_color(theme),
             rows: rows.clone(),
             series,
+            marks,
+            extents,
             grid,
             x_axis,
             grid_color: theme.border.opacity(0.5),
-            cursor_color: theme.muted,
             label_color: theme.muted_foreground,
             label_size: theme.text_xs,
         };
@@ -796,17 +1098,22 @@ impl PlotParts {
             Some(panel) => root.child(panel),
             None => root,
         };
-        hoverable(root, rows.len(), state)
+        hoverable(root, rows.len(), scale, state)
     }
 }
 
 /// Tracks the hovered category, and clears it when the pointer leaves the plot.
-fn hoverable(surface: Stateful<Div>, rows: usize, state: &ChartState) -> Stateful<Div> {
+fn hoverable(
+    surface: Stateful<Div>,
+    rows: usize,
+    scale: CategoryScale,
+    state: &ChartState,
+) -> Stateful<Div> {
     let (plot, hover) = (state.plot.clone(), state.hover.clone());
     let left = state.hover.clone();
     surface
         .on_mouse_move(move |event, window, _| {
-            let next = hover_at(event.position, plot.get(), rows);
+            let next = hover_at(event.position, plot.get(), rows, scale);
             if hover.get() != next {
                 hover.set(next);
                 window.refresh();
@@ -821,20 +1128,27 @@ fn hoverable(surface: Stateful<Div>, rows: usize, state: &ChartState) -> Statefu
 }
 
 /// The category under `position` and the pointer y, or None outside the plot.
-fn hover_at(position: Point<Pixels>, plot: Bounds<Pixels>, rows: usize) -> Option<Hover> {
+fn hover_at(
+    position: Point<Pixels>,
+    plot: Bounds<Pixels>,
+    rows: usize,
+    scale: CategoryScale,
+) -> Option<Hover> {
     if position.y < plot.top() || position.y > plot.bottom() {
         return None;
     }
-    band_index(position.x, plot, rows).map(|index| Hover {
+    category_at(scale, position.x, plot, rows).map(|index| Hover {
         index,
         y: position.y,
     })
 }
 
-/// The largest value of every bar key over every row.
-fn max_value(rows: &[ChartRow], series: &[Series]) -> f64 {
-    rows.iter()
-        .flat_map(|row| series.iter().filter_map(|bar| row.value_of(&bar.key)))
+/// The highest top of every data key over every row, or 0.
+fn max_top(extents: &[Vec<(f64, f64)>]) -> f64 {
+    extents
+        .iter()
+        .flatten()
+        .map(|(_, top)| *top)
         .fold(0., f64::max)
 }
 
@@ -865,19 +1179,19 @@ fn plot_bounds(surface: Bounds<Pixels>, x_axis: bool) -> Bounds<Pixels> {
 }
 
 impl Scene {
-    /// Computes the rectangles and shapes the labels.
+    /// Computes the rectangles and the paths, and shapes the labels.
     fn layout(&self, plot: Bounds<Pixels>, window: &mut Window) -> ScenePaint {
-        let band = f32::from(plot.size.width) / self.rows.len().max(1) as f32;
+        let scale = self.marks.scale();
         ScenePaint {
             grid: self.grid_lines(plot),
-            cursor: self.cursor.map(|index| {
-                Bounds::new(
-                    point(plot.left() + px(band * index as f32), plot.top()),
-                    gpui::size(px(band), plot.size.height),
-                )
-            }),
-            bars: self.bars(plot, band),
-            labels: self.labels(plot, band, window),
+            cursor: self
+                .active
+                .filter(|_| self.cursor)
+                .map(|index| cursor_bounds(scale, plot, self.rows.len(), index)),
+            bars: self.bars(plot),
+            areas: self.areas(plot),
+            dots: self.active_dots(plot),
+            labels: self.labels(plot, scale, window),
             grid_color: self.grid_color,
             cursor_color: self.cursor_color,
         }
@@ -894,27 +1208,94 @@ impl Scene {
             .collect()
     }
 
+    /// The largest tick, the value at the top of the plot.
+    fn domain_max(&self) -> f64 {
+        self.ticks.last().copied().unwrap_or(0.)
+    }
+
     /// The rectangle, color and radius of every bar above 0.
-    fn bars(&self, plot: Bounds<Pixels>, band: f32) -> Vec<(Bounds<Pixels>, Hsla, Pixels)> {
-        let domain_max = self.ticks.last().copied().unwrap_or(0.);
-        let slots = bar_slots(band, self.series.len());
-        let mut bars = Vec::new();
-        for (index, row) in self.rows.iter().enumerate() {
-            for (bar, slot) in self.series.iter().zip(&slots) {
-                let value = row.value_of(&bar.key).unwrap_or(0.);
-                if let Some(bounds) = bar_bounds(plot, index, band, *slot, value, domain_max) {
-                    bars.push((bounds, bar.color, corner_radius(bar.radius, bounds.size)));
+    fn bars(&self, plot: Bounds<Pixels>) -> Vec<(Bounds<Pixels>, Hsla, Pixels)> {
+        let Marks::Bars(bars) = &self.marks else {
+            return Vec::new();
+        };
+        let band = f32::from(plot.size.width) / self.rows.len().max(1) as f32;
+        let slots = bar_slots(band, bars.len());
+        let mut rects = Vec::new();
+        for index in 0..self.rows.len() {
+            for (((bar, series), extents), slot) in
+                bars.iter().zip(&self.series).zip(&self.extents).zip(&slots)
+            {
+                let value = extents[index].1;
+                if let Some(bounds) = bar_bounds(plot, index, band, *slot, value, self.domain_max())
+                {
+                    rects.push((bounds, series.color, corner_radius(bar.radius, bounds.size)));
                 }
             }
         }
-        bars
+        rects
+    }
+
+    /// The fill and the line of every area, in child order.
+    fn areas(&self, plot: Bounds<Pixels>) -> Vec<AreaPaint> {
+        let Marks::Areas(areas) = &self.marks else {
+            return Vec::new();
+        };
+        areas
+            .iter()
+            .zip(&self.series)
+            .zip(&self.extents)
+            .map(|((area, series), extents)| {
+                let tops = self.points(plot, extents.iter().map(|(_, top)| *top));
+                let bottoms = self.points(plot, extents.iter().map(|(bottom, _)| *bottom));
+                AreaPaint {
+                    fill: area_path(&tops, &bottoms),
+                    background: area_fill(series.color, area.fill_gradient),
+                    stroke: line_path(&tops),
+                    color: series.color,
+                }
+            })
+            .collect()
+    }
+
+    /// The point of each value, one per row.
+    fn points(
+        &self,
+        plot: Bounds<Pixels>,
+        values: impl Iterator<Item = f64>,
+    ) -> Vec<Point<Pixels>> {
+        let rows = self.rows.len();
+        values
+            .enumerate()
+            .map(|(index, value)| {
+                point(
+                    category_x(CategoryScale::Point, plot, rows, index),
+                    value_y(plot, value, self.domain_max()),
+                )
+            })
+            .collect()
+    }
+
+    /// A dot on the top of every area at the hovered point.
+    fn active_dots(&self, plot: Bounds<Pixels>) -> Vec<(Bounds<Pixels>, Hsla)> {
+        let (Marks::Areas(_), Some(index)) = (&self.marks, self.active) else {
+            return Vec::new();
+        };
+        let x = category_x(CategoryScale::Point, plot, self.rows.len(), index);
+        self.series
+            .iter()
+            .zip(&self.extents)
+            .map(|(series, extents)| {
+                let center = point(x, value_y(plot, extents[index].1, self.domain_max()));
+                (dot_bounds(center), series.color)
+            })
+            .collect()
     }
 
     /// The shaped labels that fit, with their origin and line height.
     fn labels(
         &self,
         plot: Bounds<Pixels>,
-        band: f32,
+        scale: CategoryScale,
         window: &mut Window,
     ) -> Vec<(ShapedLine, Point<Pixels>, Pixels)> {
         let Some(axis) = &self.x_axis else {
@@ -925,16 +1306,15 @@ impl Scene {
             .iter()
             .map(|row| self.shape(axis.label(&row.category), window))
             .collect();
-        let left = f32::from(plot.left());
         let centers: Vec<f32> = (0..lines.len())
-            .map(|index| left + band * (index as f32 + 0.5))
+            .map(|index| f32::from(category_x(scale, plot, lines.len(), index)))
             .collect();
         let widths: Vec<f32> = lines.iter().map(|line| f32::from(line.width)).collect();
         let baseline = plot.bottom() + TICK_SIZE + axis.tick_margin + self.label_size * LABEL_DY;
         visible_ticks(
             &centers,
             &widths,
-            left,
+            f32::from(plot.left()),
             f32::from(plot.right()),
             f32::from(axis.min_tick_gap),
         )
@@ -964,8 +1344,67 @@ impl Scene {
     }
 }
 
+/// The fill of an area: its color, or its gradient from top to bottom, at `FILL_OPACITY`.
+fn area_fill(color: Hsla, gradient: Option<(f32, f32)>) -> Background {
+    match gradient {
+        None => color.opacity(FILL_OPACITY).into(),
+        Some((top, bottom)) => linear_gradient(
+            180.,
+            linear_color_stop(color.opacity(top * FILL_OPACITY), GRADIENT_STOPS.0),
+            linear_color_stop(color.opacity(bottom * FILL_OPACITY), GRADIENT_STOPS.1),
+        ),
+    }
+}
+
+/// The closed shape between the curve through `tops` and the curve back through `bottoms`, or
+/// None with fewer than two points.
+fn area_path(tops: &[Point<Pixels>], bottoms: &[Point<Pixels>]) -> Option<Path<Pixels>> {
+    let reversed: Vec<Point<Pixels>> = bottoms.iter().rev().copied().collect();
+    let (first, back) = (tops.first()?, reversed.first()?);
+    if tops.len() < 2 {
+        return None;
+    }
+    let mut builder = PathBuilder::fill();
+    builder.move_to(*first);
+    append_curve(&mut builder, tops);
+    builder.line_to(*back);
+    append_curve(&mut builder, &reversed);
+    builder.close();
+    builder.build().ok()
+}
+
+/// The 1px curve through `points`, or None with fewer than two points.
+fn line_path(points: &[Point<Pixels>]) -> Option<Path<Pixels>> {
+    let first = points.first()?;
+    if points.len() < 2 {
+        return None;
+    }
+    let mut builder = PathBuilder::stroke(AREA_STROKE);
+    builder.move_to(*first);
+    append_curve(&mut builder, points);
+    builder.build().ok()
+}
+
+/// Adds the natural curve through `points`, from the first point, to the path.
+fn append_curve(builder: &mut PathBuilder, points: &[Point<Pixels>]) {
+    for Cubic {
+        control_a,
+        control_b,
+        to,
+    } in natural_curve(points)
+    {
+        builder.cubic_bezier_to(to, control_a, control_b);
+    }
+}
+
+/// The square around a dot centered on `center`.
+fn dot_bounds(center: Point<Pixels>) -> Bounds<Pixels> {
+    let radius = point(ACTIVE_DOT_RADIUS, ACTIVE_DOT_RADIUS);
+    Bounds::from_corners(center - radius, center + radius)
+}
+
 impl ScenePaint {
-    /// Paints the grid, the cursor, the bars and the labels.
+    /// Paints the grid, the cursor, the bars, the areas, the dots and the labels.
     fn paint(self, window: &mut Window, cx: &mut App) {
         for line in self.grid {
             window.paint_quad(fill(line, self.grid_color));
@@ -976,28 +1415,36 @@ impl ScenePaint {
         for (bounds, color, radius) in self.bars {
             window.paint_quad(fill(bounds, color).corner_radii(Corners::all(radius)));
         }
+        for area in self.areas {
+            if let Some(path) = area.fill {
+                window.paint_path(path, area.background);
+            }
+            if let Some(path) = area.stroke {
+                window.paint_path(path, area.color);
+            }
+        }
+        for (bounds, color) in self.dots {
+            window.paint_quad(fill(bounds, color).corner_radii(Corners::all(ACTIVE_DOT_RADIUS)));
+        }
         for (line, origin, height) in self.labels {
             line.paint(origin, height, window, cx).ok();
         }
     }
 }
 
-/// The tooltip panel of the hovered category at its position in the surface, hidden until its
-/// size is known.
+/// The tooltip panel of `row` at its position in the surface, `anchor` being the hovered
+/// point in window coordinates. Hidden until its size is known.
 fn tooltip_panel(
     content: ChartTooltipContent,
-    rows: &[ChartRow],
+    row: &ChartRow,
     series: &[Series],
-    hover: Hover,
+    anchor: Point<Pixels>,
     config: &ChartConfig,
     state: &ChartState,
     window: &mut Window,
 ) -> AnyElement {
-    let row = &rows[hover.index];
     let content = content.for_row(row, series, config);
     let (plot, surface) = (state.plot.get(), state.surface.get());
-    let band = plot.size.width / rows.len() as f32;
-    let anchor = point(plot.left() + band * (hover.index as f32 + 0.5), hover.y);
     let panel = div()
         .absolute()
         .child(content)
@@ -1266,16 +1713,19 @@ struct LegendItem {
     label: Option<SharedString>,
 }
 
-/// One legend item per bar, in child order: its marker, its color and the config label of
-/// `name_key` or of its key.
+/// One legend item per bar or area, sorted by data key like the Recharts legend
+/// (`itemSorter="value"`): its marker, its color and the config label of `name_key` or of its
+/// key.
 fn legend_items(
     config: &ChartConfig,
     series: &[Series],
     name_key: Option<&SharedString>,
     hide_icon: bool,
 ) -> Vec<LegendItem> {
-    series
-        .iter()
+    let mut sorted: Vec<&Series> = series.iter().collect();
+    sorted.sort_by(|a, b| a.key.cmp(&b.key));
+    sorted
+        .into_iter()
         .map(|bar| {
             let item = config.get(name_key.unwrap_or(&bar.key));
             LegendItem {
@@ -1333,8 +1783,8 @@ mod tests {
     }
 
     fn series_of(keys: &[&'static str], theme: &Theme) -> Vec<Series> {
-        let bars: Vec<Bar> = keys.iter().map(|key| Bar::new().data_key(*key)).collect();
-        series(&config(), &bars, theme)
+        let keys: Vec<SharedString> = keys.iter().map(|key| SharedString::from(*key)).collect();
+        series(&config(), &keys, theme)
     }
 
     #[test]
@@ -1588,12 +2038,8 @@ mod tests {
                     .icon(IconName::Monitor),
             )
             .item("visitors", ChartConfigItem::new().label("Visitors"));
-        let bars = [
-            Bar::new().data_key("desktop"),
-            Bar::new().data_key("mobile"),
-            Bar::new().data_key("tablet"),
-        ];
-        let series = series(&config, &bars, &theme);
+        let keys = ["desktop", "mobile", "tablet"].map(SharedString::from);
+        let series = series(&config, &keys, &theme);
         let items = legend_items(&config, &series, None, false);
         assert_eq!(
             items,
@@ -1637,6 +2083,127 @@ mod tests {
             .child(BarChart::new().child(Bar::new()));
         assert_eq!(container.id, ElementId::from("sales"));
         assert_eq!(container.config.items.len(), 2);
-        assert!(container.chart.is_some_and(|chart| chart.bars.len() == 1));
+        assert!(matches!(
+            container.chart,
+            Some(ChartContainerChild::Bar(chart)) if chart.bars.len() == 1
+        ));
+        let container = ChartContainer::new().child(AreaChart::new().child(Area::new()));
+        assert!(matches!(
+            container.chart,
+            Some(ChartContainerChild::Area(chart)) if chart.areas.len() == 1
+        ));
+    }
+
+    #[test]
+    fn area_chart_defaults_and_setters() {
+        let chart = AreaChart::new();
+        assert_eq!(chart.margin, Edges::all(px(5.)));
+        assert!(chart.data.is_empty() && chart.areas.is_empty());
+        assert!(chart.grid.is_none() && chart.x_axis.is_none());
+        assert!(chart.tooltip.is_none() && chart.legend.is_none());
+        let chart = AreaChart::new()
+            .data([ChartRow::new("2024-04-01").value("desktop", 222.)])
+            .margin(Edges::all(px(0.)))
+            .child(Area::new().data_key("mobile").stack_id("a"))
+            .children([Area::new().data_key("desktop").fill_gradient(1., 0.1)])
+            .child(CartesianGrid::new())
+            .child(XAxis::new().min_tick_gap(px(32.)))
+            .child(ChartTooltip::new().cursor(false))
+            .child(ChartLegend::new());
+        assert_eq!(chart.margin, Edges::all(px(0.)));
+        assert_eq!(chart.data.len(), 1);
+        let keys: Vec<&str> = chart
+            .areas
+            .iter()
+            .map(|area| area.data_key.as_ref())
+            .collect();
+        assert_eq!(keys, ["mobile", "desktop"]);
+        assert_eq!(chart.areas[0].stack_id, Some("a".into()));
+        assert_eq!(chart.areas[0].fill_gradient, None);
+        assert_eq!(chart.areas[1].stack_id, None);
+        assert_eq!(chart.areas[1].fill_gradient, Some((1., 0.1)));
+        assert!(chart.grid.is_some() && chart.legend.is_some());
+        assert_eq!(chart.x_axis.map(|axis| axis.min_tick_gap), Some(px(32.)));
+        assert!(chart.tooltip.is_some_and(|tooltip| !tooltip.cursor));
+    }
+
+    #[test]
+    fn legend_items_are_sorted_by_data_key() {
+        let theme = Theme::light();
+        let series = series_of(&["mobile", "desktop"], &theme);
+        let labels: Vec<Option<SharedString>> = legend_items(&config(), &series, None, false)
+            .into_iter()
+            .map(|item| item.label)
+            .collect();
+        assert_eq!(labels, [Some("Desktop".into()), Some("Mobile".into())]);
+    }
+
+    #[test]
+    fn tooltip_shows_cursor_by_default() {
+        assert!(ChartTooltip::new().cursor);
+        assert!(!ChartTooltip::new().cursor(false).cursor);
+    }
+
+    #[test]
+    fn stacked_areas_extend_the_value_domain() {
+        let rows = [
+            ChartRow::new("2024-04-01")
+                .value("desktop", 222.)
+                .value("mobile", 150.),
+            ChartRow::new("2024-04-02")
+                .value("desktop", 97.)
+                .value("mobile", 180.),
+        ];
+        let stacked = Marks::Areas(vec![
+            Area::new().data_key("mobile").stack_id("a"),
+            Area::new().data_key("desktop").stack_id("a"),
+        ]);
+        let extents = stacked.extents(&rows);
+        assert_eq!(extents[1], vec![(150., 372.), (180., 277.)]);
+        assert_eq!(max_top(&extents), 372.);
+        let bars = Marks::Bars(vec![
+            Bar::new().data_key("mobile"),
+            Bar::new().data_key("desktop"),
+        ]);
+        assert_eq!(max_top(&bars.extents(&rows)), 222.);
+        assert_eq!(stacked.scale(), CategoryScale::Point);
+        assert_eq!(bars.scale(), CategoryScale::Band);
+    }
+
+    #[test]
+    fn area_fill_applies_recharts_fill_opacity() {
+        let color: Hsla = rgb(0x2563eb).into();
+        assert_eq!(area_fill(color, None), color.opacity(0.6).into());
+        let expected = linear_gradient(
+            180.,
+            linear_color_stop(color.opacity(0.8 * 0.6), 0.05),
+            linear_color_stop(color.opacity(0.1 * 0.6), 0.95),
+        );
+        assert_eq!(area_fill(color, Some((0.8, 0.1))), expected);
+    }
+
+    #[test]
+    fn area_cursor_uses_the_border_color() {
+        let theme = Theme::light();
+        assert_eq!(Marks::Areas(Vec::new()).cursor_color(&theme), theme.border);
+        assert_eq!(Marks::Bars(Vec::new()).cursor_color(&theme), theme.muted);
+    }
+
+    #[test]
+    fn area_paths_need_two_points() {
+        let points = [point(px(0.), px(10.)), point(px(10.), px(5.))];
+        let bottoms = [point(px(0.), px(20.)), point(px(10.), px(20.))];
+        assert!(area_path(&points, &bottoms).is_some());
+        assert!(line_path(&points).is_some());
+        assert!(area_path(&points[..1], &bottoms[..1]).is_none());
+        assert!(line_path(&[]).is_none());
+    }
+
+    #[test]
+    fn active_dot_is_8px_around_its_center() {
+        assert_eq!(
+            dot_bounds(point(px(20.), px(30.))),
+            Bounds::from_corners(point(px(16.), px(26.)), point(px(24.), px(34.)))
+        );
     }
 }
