@@ -1,0 +1,23 @@
+//! The blocks, one per module: `<block_with_underscores>/mod.rs` holds the view of the block.
+
+use gpui::{AnyView, App, Window, prelude::*};
+
+/// Creates the view of a block in a window.
+pub type BlockFactory = fn(&mut Window, &mut App) -> AnyView;
+
+/// Declares the block modules and lists them in [`all`].
+macro_rules! blocks {
+    ($($name:literal => $module:ident::$view:ident),* $(,)?) => {
+        $(mod $module;)*
+
+        /// Every block: its shadcn name, as in `https://ui.shadcn.com/preview/base/<name>`, and
+        /// the factory of its view.
+        pub fn all() -> [(&'static str, BlockFactory); [$($name),*].len()] {
+            [$(($name, |window, cx| cx.new(|cx| $module::$view::new(window, cx)).into())),*]
+        }
+    };
+}
+
+blocks! {
+    "placeholder" => placeholder::Placeholder,
+}

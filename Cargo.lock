@@ -4585,6 +4585,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustcn_blocks"
+version = "0.2.0"
+dependencies = [
+ "gpui",
+ "rsmarkup",
+ "rustcn",
+]
+
+[[package]]
 name = "rustcn_demo"
 version = "0.2.0"
 dependencies = [

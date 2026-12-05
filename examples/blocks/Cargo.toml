@@ -1,0 +1,13 @@
+[package]
+name = "rustcn_blocks"
+edition.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+gpui.workspace = true
+rsmarkup.workspace = true
+rustcn.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
