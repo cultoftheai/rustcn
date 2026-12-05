@@ -1,8 +1,9 @@
 //! Where a [`PopoverContent`](super::PopoverContent) opens next to its trigger.
 
-use gpui::{Bounds, Pixels, Point, Size, point, px};
+use gpui::{Bounds, Pixels, Point, Size, point};
 
 use super::{PopoverAlign, PopoverSide};
+use crate::flip::{Side, flips};
 
 /// Where the panel goes, from the side, align and offsets of a
 /// [`PopoverContent`](super::PopoverContent).
@@ -14,13 +15,9 @@ pub(super) struct Placement {
     pub(super) align_offset: Pixels,
 }
 
-/// The space kept between the panel and the window edges, like Base UI's
-/// `collisionPadding`.
-pub(super) const MARGIN: Pixels = px(5.);
-
-/// The window position of the top left corner of the panel, in a window of `viewport`. Like
-/// floating-ui's `flip`, the panel opens on the opposite side when it does not fit on its
-/// side and the opposite side has more room.
+/// The window position of the top left corner of the panel, in a window of `viewport`.
+/// Like floating-ui's `flip`, the panel opens on the opposite side when it does not fit
+/// on its side and the opposite side has more room.
 pub(super) fn origin(
     placement: Placement,
     trigger: Bounds<Pixels>,
@@ -52,8 +49,7 @@ pub(super) fn origin(
     }
 }
 
-/// The side of `placement`, or its opposite side when the panel overflows the window on it
-/// and the opposite side has more room.
+/// The side of `placement`, or its opposite side when the panel flips.
 fn fitted_side(
     placement: Placement,
     trigger: Bounds<Pixels>,
@@ -61,16 +57,25 @@ fn fitted_side(
     viewport: Size<Pixels>,
 ) -> PopoverSide {
     let side = placement.side;
-    let opposite = opposite(side);
-    let needed = placement.side_offset + extent(side, content) + MARGIN;
-    let (room, opposite_room) = (
-        room(side, trigger, viewport),
-        room(opposite, trigger, viewport),
-    );
-    if room >= needed || opposite_room <= room {
-        side
+    if flips(
+        flip_side(side),
+        placement.side_offset,
+        trigger,
+        content,
+        viewport,
+    ) {
+        opposite(side)
     } else {
-        opposite
+        side
+    }
+}
+
+fn flip_side(side: PopoverSide) -> Side {
+    match side {
+        PopoverSide::Top => Side::Top,
+        PopoverSide::Bottom => Side::Bottom,
+        PopoverSide::Left => Side::Left,
+        PopoverSide::Right => Side::Right,
     }
 }
 
@@ -80,24 +85,6 @@ fn opposite(side: PopoverSide) -> PopoverSide {
         PopoverSide::Bottom => PopoverSide::Top,
         PopoverSide::Left => PopoverSide::Right,
         PopoverSide::Right => PopoverSide::Left,
-    }
-}
-
-/// The length of the panel on the axis that leaves the trigger.
-fn extent(side: PopoverSide, content: Size<Pixels>) -> Pixels {
-    match side {
-        PopoverSide::Top | PopoverSide::Bottom => content.height,
-        PopoverSide::Left | PopoverSide::Right => content.width,
-    }
-}
-
-/// The space between the trigger and the window edge on `side`.
-fn room(side: PopoverSide, trigger: Bounds<Pixels>, viewport: Size<Pixels>) -> Pixels {
-    match side {
-        PopoverSide::Top => trigger.top(),
-        PopoverSide::Bottom => viewport.height - trigger.bottom(),
-        PopoverSide::Left => trigger.left(),
-        PopoverSide::Right => viewport.width - trigger.right(),
     }
 }
 
@@ -130,7 +117,7 @@ fn cross_axis(
 
 #[cfg(test)]
 mod tests {
-    use gpui::size;
+    use gpui::{px, size};
 
     use super::*;
 

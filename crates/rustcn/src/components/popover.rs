@@ -10,13 +10,14 @@ use gpui::{
 
 use crate::{
     components::hover_card::{bounds_changed, size_changed},
+    flip::MARGIN,
     theme::{ActiveTheme, Theme},
 };
 
 mod placement;
 mod state;
 
-use placement::{MARGIN, Placement, origin};
+use placement::{Placement, origin};
 use state::{PopoverState, sync_open};
 
 gpui::actions!(popover, [Close]);

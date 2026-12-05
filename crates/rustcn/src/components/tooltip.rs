@@ -9,13 +9,14 @@ use gpui::{
 };
 
 use crate::components::hover_card::{bounds_changed, size_changed};
+use crate::flip::MARGIN;
 use crate::theme::{ActiveTheme, Theme};
 
 mod lifecycle;
 mod placement;
 
 use lifecycle::{Event, TooltipState, fade, feed};
-use placement::{Placement, arrow, origin};
+use placement::{Placement, arrow, fitted, origin};
 
 /// The `max-w-xs` of the popup.
 const MAX_WIDTH: Pixels = px(320.);
@@ -162,11 +163,14 @@ impl Tooltip {
         }
         let (trigger, measured) = (tooltip.trigger_bounds.get(), tooltip.popup_size.clone());
         let popup_size = measured.get();
-        let position = trigger
-            .zip(popup_size)
-            .map(|(trigger, popup)| origin(self.placement(), trigger, popup));
+        let viewport = window.viewport_size();
+        let placed = trigger.zip(popup_size).map(|(trigger, popup)| {
+            let placement = fitted(self.placement(), trigger, popup, viewport);
+            (placement.side, origin(placement, trigger, popup))
+        });
+        let position = placed.map(|(_, position)| position);
         let id = self.id.clone();
-        let side = self.side;
+        let side = placed.map_or(self.side, |(side, _)| side);
         let colors = colors(cx.theme());
         let popup = self
             .content(colors, reaches_max_width(popup_size), cx.theme())
@@ -327,7 +331,7 @@ fn above_page(position: Point<Pixels>, popup: AnyElement) -> AnyElement {
     deferred(
         anchored()
             .position(position)
-            .snap_to_window_with_margin(px(5.))
+            .snap_to_window_with_margin(MARGIN)
             .child(popup),
     )
     .with_priority(1)
