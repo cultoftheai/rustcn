@@ -19,6 +19,9 @@ macro_rules! blocks {
 }
 
 blocks! {
+    "login-01" => login_01::Login01,
+    "login-02" => login_02::Login02,
+    "login-03" => login_03::Login03,
     "placeholder" => placeholder::Placeholder,
     "sidebar-07" => sidebar_07::Sidebar07,
 }

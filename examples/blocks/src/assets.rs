@@ -16,6 +16,7 @@ macro_rules! assets {
 /// `img("images/<file>")` and `svg().path("icons/brand/<file>")`.
 const ASSETS: [(&str, &[u8]); 5] = assets![
     "icons/brand/apple.svg",
+    "icons/brand/github.svg",
     "icons/brand/google.svg",
     "icons/brand/meta.svg",
     "images/placeholder.svg",
@@ -59,7 +60,7 @@ mod tests {
         assert!(Assets.load("images/missing.png").ok().flatten().is_none());
         assert_eq!(
             Assets.list("icons/brand/").map(|paths| paths.len()).ok(),
-            Some(3)
+            Some(4)
         );
     }
 }

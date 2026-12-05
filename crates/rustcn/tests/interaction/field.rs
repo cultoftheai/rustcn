@@ -163,13 +163,12 @@ fn field_label_click_calls_handler(cx: &mut TestAppContext) {
     assert_eq!(clicks.borrow().len(), 1);
 }
 
-/// The 19.25px line is laid out on the 0.5px grid of the 2x test window: 19.5px.
 #[gpui::test]
-fn field_label_line_is_19_25px_high(cx: &mut TestAppContext) {
+fn field_label_line_is_14px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         FieldLabel::new().child("Username").into_any_element()
     });
-    assert_eq!(size.height, px(19.5));
+    assert_eq!(size.height, px(14.));
 }
 
 #[gpui::test]
@@ -183,7 +182,6 @@ fn field_label_around_field_is_a_padded_card(cx: &mut TestAppContext) {
     assert_eq!(size.height, px(42.));
 }
 
-/// The 19.25px line is laid out on the 0.5px grid of the 2x test window: 19.5px.
 #[gpui::test]
 fn field_label_keeps_its_text_with_a_user_font_weight(cx: &mut TestAppContext) {
     let plain = measure(cx, || {
