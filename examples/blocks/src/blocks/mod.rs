@@ -20,4 +20,5 @@ macro_rules! blocks {
 
 blocks! {
     "placeholder" => placeholder::Placeholder,
+    "sidebar-07" => sidebar_07::Sidebar07,
 }

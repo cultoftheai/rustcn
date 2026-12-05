@@ -14,11 +14,12 @@ macro_rules! assets {
 
 /// The local copies of the images and logos the shadcn blocks show. Blocks show them with
 /// `img("images/<file>")` and `svg().path("icons/brand/<file>")`.
-const ASSETS: [(&str, &[u8]); 4] = assets![
+const ASSETS: [(&str, &[u8]); 5] = assets![
     "icons/brand/apple.svg",
     "icons/brand/google.svg",
     "icons/brand/meta.svg",
     "images/placeholder.svg",
+    "images/shadcn.jpg",
 ];
 
 /// Serves [`ASSETS`] and the icons of [`rustcn::Assets`].
