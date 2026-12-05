@@ -9,10 +9,19 @@ use std::{
 
 use gpui::{App, ElementId, Entity, FocusHandle, Pixels, Window, px};
 
-use super::snaps::{clamp_index, release_target};
+use super::{
+    Side,
+    snaps::{clamp_index, release_target},
+};
 
 /// How long the track takes to move to a new snap.
 const DURATION: Duration = Duration::from_millis(300);
+
+/// Two wheel events closer in time than this belong to the same gesture.
+const WHEEL_PAUSE: Duration = Duration::from_millis(200);
+
+/// A wheel gesture that moves this far along the axis steps to the neighbor snap.
+const WHEEL_STEP: Pixels = px(20.);
 
 /// What a carousel keeps between renders.
 pub(super) struct CarouselState {
@@ -21,6 +30,7 @@ pub(super) struct CarouselState {
     shown_viewport: Option<Pixels>,
     motion: Motion,
     drag: Option<Drag>,
+    wheel: Option<Wheel>,
 }
 
 /// A move of the track from the translation `from` to the snap `to_index`.
@@ -38,6 +48,15 @@ struct Drag {
     pointer: Pixels,
     from: Pixels,
     translation: Pixels,
+}
+
+/// The wheel gesture in progress: how far it moved along the axis, whether it already
+/// stepped, and when its last event came.
+#[derive(Clone, Copy, Debug)]
+struct Wheel {
+    moved: Pixels,
+    stepped: bool,
+    last: Instant,
 }
 
 /// What one render of a carousel shows.
@@ -78,6 +97,38 @@ impl Motion {
     }
 }
 
+impl Wheel {
+    /// The gesture after an event that moved `delta` at `now`, and the side to step to: once
+    /// per gesture, when it has moved [`WHEEL_STEP`] or more. A trackpad start or a pause of
+    /// [`WHEEL_PAUSE`] starts a new gesture.
+    fn after(
+        previous: Option<Self>,
+        delta: Pixels,
+        started: bool,
+        now: Instant,
+    ) -> (Self, Option<Side>) {
+        let gesture = previous
+            .filter(|wheel| !started && now.saturating_duration_since(wheel.last) < WHEEL_PAUSE)
+            .unwrap_or(Self {
+                moved: px(0.),
+                stepped: false,
+                last: now,
+            });
+        let moved = gesture.moved + delta;
+        let step = (!gesture.stepped && moved.abs() >= WHEEL_STEP).then_some(if moved < px(0.) {
+            Side::Next
+        } else {
+            Side::Previous
+        });
+        let wheel = Self {
+            moved,
+            stepped: gesture.stepped || step.is_some(),
+            last: now,
+        };
+        (wheel, step)
+    }
+}
+
 impl Drag {
     fn moved(&self) -> Pixels {
         self.translation - self.from
@@ -92,6 +143,7 @@ impl CarouselState {
             shown_viewport: None,
             motion: Motion::at_rest(index, &[]),
             drag: None,
+            wheel: None,
         }
     }
 
@@ -151,6 +203,14 @@ impl CarouselState {
             started: Instant::now(),
         };
         Some(target)
+    }
+
+    /// Adds a wheel event that moved `delta` along the axis, `started` when the trackpad
+    /// reports a new gesture, and returns the side to step to.
+    pub(super) fn wheel(&mut self, delta: Pixels, started: bool) -> Option<Side> {
+        let (wheel, step) = Wheel::after(self.wheel, delta, started, Instant::now());
+        self.wheel = Some(wheel);
+        step
     }
 }
 
@@ -248,5 +308,28 @@ mod tests {
         assert_eq!(translation(px(0.), px(100.), ms(300)), px(100.));
         assert_eq!(translation(px(0.), px(100.), ms(1000)), px(100.));
         assert_eq!(translation(px(100.), px(0.), ms(150)), px(25.));
+    }
+
+    #[test]
+    fn wheel_steps_once_per_gesture() {
+        let start = Instant::now();
+        let ms = |ms| start + Duration::from_millis(ms);
+        let (wheel, step) = Wheel::after(None, px(-12.), true, ms(0));
+        assert_eq!(step, None);
+        let (wheel, step) = Wheel::after(Some(wheel), px(-12.), false, ms(16));
+        assert_eq!(step, Some(Side::Next));
+        let (wheel, step) = Wheel::after(Some(wheel), px(-40.), false, ms(32));
+        assert_eq!(step, None);
+        let (_, step) = Wheel::after(Some(wheel), px(30.), true, ms(48));
+        assert_eq!(step, Some(Side::Previous));
+    }
+
+    #[test]
+    fn wheel_pause_starts_a_new_gesture() {
+        let start = Instant::now();
+        let (wheel, step) = Wheel::after(None, px(25.), false, start);
+        assert_eq!(step, Some(Side::Previous));
+        let (_, step) = Wheel::after(Some(wheel), px(25.), false, start + WHEEL_PAUSE);
+        assert_eq!(step, Some(Side::Previous));
     }
 }

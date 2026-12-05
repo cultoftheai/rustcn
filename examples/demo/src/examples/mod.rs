@@ -721,7 +721,7 @@ pub fn all() -> Vec<Example> {
         element_example!(input_demo, cx),
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),
-        element_example!(input_fieldgroup, cx),
+        view_example!(input_fieldgroup, InputFieldgroup),
         view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
         element_example!(input_group_block_end),
