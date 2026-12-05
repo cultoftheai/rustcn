@@ -1,5 +1,5 @@
 // Prints the bounds of the first on-screen window of the process whose pid is the argument, in
-// screen points: "x y width height", the title bar included.
+// screen points, the title bar included, and its window number: "x y width height id".
 import CoreGraphics
 import Foundation
 
@@ -8,9 +8,10 @@ let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
 for window in windows where window[kCGWindowOwnerPID as String] as? Int == pid {
     if (window[kCGWindowLayer as String] as? Int) == 0,
         let bounds = window[kCGWindowBounds as String] as? [String: Double],
-        let x = bounds["X"], let y = bounds["Y"], let width = bounds["Width"], let height = bounds["Height"]
+        let x = bounds["X"], let y = bounds["Y"], let width = bounds["Width"], let height = bounds["Height"],
+        let id = window[kCGWindowNumber as String] as? Int
     {
-        print(Int(x), Int(y), Int(width), Int(height))
+        print(Int(x), Int(y), Int(width), Int(height), id)
         exit(0)
     }
 }

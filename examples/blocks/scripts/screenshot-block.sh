@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Screenshots one block of the blocks app (examples/blocks) in the light or dark theme. The PNG
 # shows the window content without its title bar, at the scale of the display (2x on Retina).
-# The window must fit on the screen.
+# The window must fit on the screen. It is captured by its window number, so other windows over
+# it do not show; without that permission the script captures its screen area instead.
 # Usage: screenshot-block.sh <block> <light|dark> <out.png> [width height]
 #   width, height: the logical size of the window content, 1440×900 by default
 set -euo pipefail
@@ -28,8 +29,13 @@ for _ in $(seq 1 60); do
 done
 sleep 2
 bounds="$(swift "$here/window-bounds.swift" "$app" 2>/dev/null)" || { echo "error: the block window did not open" >&2; exit 1; }
-read -r x y window_width window_height <<<"$bounds"
+read -r x y window_width window_height id <<<"$bounds"
 [ "$window_width" -eq "$width" ] || { echo "error: the window is ${window_width}pt wide, not ${width}pt; does it fit on the screen?" >&2; exit 1; }
 mkdir -p "$(dirname "$out")"
-screencapture -x -R "$x,$((y + window_height - height)),$width,$height" "$out"
+if screencapture -x -o -l "$id" "$out" 2>/dev/null; then
+  scale=$(( $(sips -g pixelWidth "$out" | awk '/pixelWidth/ {print $2}') / window_width ))
+  swift "$here/crop-top.swift" "$out" $(((window_height - height) * scale))
+else
+  screencapture -x -R "$x,$((y + window_height - height)),$width,$height" "$out"
+fi
 echo "$out"
