@@ -89,6 +89,8 @@ impl Login05 {
 impl Render for Login05 {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let width = window.viewport_size().width;
+        let padding = if width >= MD { px(40.) } else { px(24.) };
+        let column = (width - padding * 2.).min(px(384.));
         let theme = cx.theme();
         markup! {
             <div
@@ -99,9 +101,9 @@ impl Render for Login05 {
                 justify_center
                 gap_6
                 bg={theme.background}
-                p={if width >= MD { px(40.) } else { px(24.) }}
+                p={padding}
             >
-                <div w_full max_w={px(384.)} flex flex_col gap_6>
+                <div w={column} flex flex_col gap_6>
                     {self.form(width >= SM, cx)}
                     <FieldDescription px_6 text_center>{self.terms.clone()}</FieldDescription>
                 </div>
