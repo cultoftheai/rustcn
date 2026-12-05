@@ -12,15 +12,16 @@ use crate::theme::{ActiveTheme, Theme};
 
 pub(crate) mod lifecycle;
 
-use lifecycle::{DialogState, Phase, fade, sync_phase};
+use lifecycle::{DialogState, Phase, fade, sync_phase, tab_bindings, trap_focus};
 
 gpui::actions!(alert_dialog, [Close]);
 
 const KEY_CONTEXT: &str = "AlertDialog";
 
-/// Binds the Escape key that closes an open [`AlertDialog`].
+/// Binds the Escape key that closes an open [`AlertDialog`], and Tab and Shift-Tab inside it.
 pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([gpui::KeyBinding::new("escape", Close, Some(KEY_CONTEXT))]);
+    cx.bind_keys(tab_bindings(KEY_CONTEXT));
 }
 
 /// Size of an [`AlertDialog`].
@@ -183,7 +184,7 @@ impl AlertDialog {
             .text_color(theme.popover_foreground)
             .shadow(ring(theme))
             .when(interactive, |panel| {
-                panel.occlude().key_context(KEY_CONTEXT).track_focus(handle)
+                trap_focus(panel.occlude().key_context(KEY_CONTEXT), handle)
             })
             .when_some(on_close.clone(), |panel, handler| {
                 panel.on_action(move |_: &Close, window, cx| handler(window, cx))

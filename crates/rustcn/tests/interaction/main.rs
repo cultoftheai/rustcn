@@ -1,5 +1,6 @@
 //! Interaction tests driving components through a GPUI test window, one module per component.
 
+mod modal_focus;
 mod support;
 
 mod accordion;

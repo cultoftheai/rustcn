@@ -9,6 +9,7 @@ use std::{
 use gpui::{FocusHandle, StyledText, TestAppContext, canvas, div, prelude::*, px, size};
 use rustcn::{AlertDialog, AlertDialogMedia, AlertDialogSize, Button};
 
+use crate::modal_focus::assert_modal_traps_focus;
 use crate::support::{Log, click, open_window, target};
 
 #[gpui::test]
@@ -307,4 +308,20 @@ fn description_wraps_inside_a_small_dialog(cx: &mut TestAppContext) {
         "{width:?} is wider than {text_column:?}"
     );
     assert_eq!(lines, reference_lines(cx, width));
+}
+
+#[gpui::test]
+fn alert_dialog_traps_focus_while_open(cx: &mut TestAppContext) {
+    assert_modal_traps_focus(
+        cx,
+        Box::new(|open, first, second| {
+            AlertDialog::new()
+                .open(open)
+                .title("Title")
+                .description(first)
+                .action(second)
+                .on_close(|_, _| {})
+                .into_any_element()
+        }),
+    );
 }
