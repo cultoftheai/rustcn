@@ -33,6 +33,7 @@ pub(crate) mod input_otp;
 pub(crate) mod item;
 pub(crate) mod kbd;
 pub(crate) mod label;
+pub(crate) mod link;
 pub(crate) mod marker;
 pub(crate) mod menubar;
 pub(crate) mod message;

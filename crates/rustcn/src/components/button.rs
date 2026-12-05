@@ -9,6 +9,7 @@ use gpui::{
 
 use crate::{
     components::{button_group::take_joint, spinner::Spinner},
+    hover::{hover_state, track_hover},
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -154,7 +155,7 @@ impl Button {
 }
 
 impl RenderOnce for Button {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let joint = take_joint(cx);
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
@@ -169,11 +170,13 @@ impl RenderOnce for Button {
             self.icon_start.is_some() || self.spinner_start.is_some(),
             self.icon_end.is_some() || self.spinner_end.is_some(),
         );
+        let id = self.id.clone();
         let base = sized(base(self.id, &colors), &metrics, sides)
             .when_some(joint, |base, joint| joint.apply(base));
         let mut root = if self.disabled {
             base.opacity(0.5)
         } else {
+            let base = underline_on_hover(base, &id, colors.hover_underline, window, cx);
             interactive(base, &colors, self.on_click)
         };
         refine_style(&mut root, &self.style);
@@ -417,22 +420,31 @@ fn sized_icon(icon: IconName, metrics: &ButtonMetrics) -> Icon {
     Icon::new(icon).size(metrics.icon_size)
 }
 
+/// `button`, with the element `id`, underlined while hovered when `hover_underline` is set
+/// (the link variant). The hover is tracked in state: a `hover` style cannot underline text.
+fn underline_on_hover(
+    button: Stateful<Div>,
+    id: &ElementId,
+    hover_underline: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    if !hover_underline {
+        return button;
+    }
+    let state = hover_state(id, window, cx);
+    let hovered = *state.read(cx);
+    track_hover(button, state).when(hovered, |button| button.underline())
+}
+
 fn interactive(
     button: Stateful<Div>,
     colors: &ButtonColors,
     on_click: Option<ClickHandler>,
 ) -> Stateful<Div> {
     let hover_background = colors.hover_background;
-    let hover_underline = colors.hover_underline;
     button
-        .hover(move |style| {
-            let style = style.bg(hover_background);
-            if hover_underline {
-                style.underline()
-            } else {
-                style
-            }
-        })
+        .hover(move |style| style.bg(hover_background))
         .active(|style| style.top(px(1.)))
         .when_some(on_click, |button, handler| button.on_click(handler))
 }

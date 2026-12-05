@@ -267,6 +267,7 @@ mod kbd_group;
 mod kbd_input_group;
 mod kbd_tooltip;
 mod label_demo;
+mod link_demo;
 mod marker_border;
 mod marker_demo;
 mod marker_icon;
@@ -764,6 +765,7 @@ pub fn all() -> Vec<Example> {
         element_example!(kbd_input_group),
         element_example!(kbd_tooltip),
         view_example!(label_demo, LabelDemo),
+        element_example!(link_demo, cx),
         element_example!(marker_border),
         element_example!(marker_demo),
         element_example!(marker_icon),

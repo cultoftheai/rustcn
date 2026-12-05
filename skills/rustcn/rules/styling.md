@@ -12,6 +12,7 @@
 - size_* when width and height are equal
 - truncate
 - Wrapping text needs a known width
+- Hover cannot restyle text
 - Links in centered text
 - Translucent gradient stops
 - Dark mode
@@ -150,7 +151,7 @@ muted color. Put the text style on an inner `div`; it inherits the rest.
 ```
 
 These components merge a text style into their own, so an attribute on them is fine:
-`Button`, `Badge`, `Typography`, `FieldLabel`, `FieldDescription`, `Input`, `Textarea`,
+`Button`, `Badge`, `Link`, `Typography`, `FieldLabel`, `FieldDescription`, `Input`, `Textarea`,
 `SidebarMenuButton` and `SidebarMenuSubButton`. To restyle the text of another component
 on purpose (a larger `CardTitle`), set every text property it had: `text_size`,
 `line_height` and `font_weight`.
@@ -288,6 +289,30 @@ markup! {
         </div>
     </div>
 }
+```
+
+---
+
+## Hover cannot restyle text
+
+GPUI lays text out before it knows which element the pointer is over. A `hover` style that
+underlines or recolors text (`hover:underline`, `hover:text-primary`) never shows; only box
+styles such as `bg` change. For a link, use `Link`: it tracks its hover and lays its text
+out again. Style it with `underline` to keep it underlined.
+
+**Incorrect:**
+
+```rust
+<div id="forgot-password" ml_auto cursor_pointer hover={|style| style.underline()}>
+    "Forgot your password?"
+</div>
+```
+
+**Correct:**
+
+```rust
+<Link id="forgot-password" ml_auto>"Forgot your password?"</Link>
+<Link id="sign-up" underline hover_text_color={theme.primary}>"Sign up"</Link>
 ```
 
 ---

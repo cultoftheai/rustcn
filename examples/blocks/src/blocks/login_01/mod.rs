@@ -35,9 +35,7 @@ impl Login01 {
                         <FieldLabel on_click={move |_, window, cx| window.focus(&password.focus_handle(cx))}>
                             "Password"
                         </FieldLabel>
-                        <div id="forgot-password" ml_auto cursor_pointer hover={|style| style.underline()}>
-                            "Forgot your password?"
-                        </div>
+                        <Link id="forgot-password" ml_auto>"Forgot your password?"</Link>
                     </div>
                     <Input state={&self.password} input_type={InputType::Password} />
                 </Field>
@@ -82,9 +80,7 @@ fn sign_up(cx: &Context<Login01>) -> impl IntoElement {
     markup! {
         <FieldDescription flex justify_center>
             "Don't have an account? "
-            <div id="sign-up" underline cursor_pointer hover={move |style| style.underline().text_color(primary)}>
-                "Sign up"
-            </div>
+            <Link id="sign-up" underline hover_text_color={primary}>"Sign up"</Link>
         </FieldDescription>
     }
 }

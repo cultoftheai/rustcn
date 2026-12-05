@@ -11,6 +11,7 @@ mod assets;
 mod components;
 mod cover;
 mod fonts;
+mod hover;
 mod icon;
 mod one_line;
 mod theme;
@@ -107,6 +108,7 @@ pub use components::item::{
 };
 pub use components::kbd::{Kbd, KbdGroup};
 pub use components::label::Label;
+pub use components::link::Link;
 pub use components::marker::{Marker, MarkerVariant};
 pub use components::menubar::{
     Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup,
@@ -230,19 +232,20 @@ pub mod prelude {
         InputOtpSlot, InputOtpState, InputState, InputType, Item, ItemActions, ItemChild,
         ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild,
         ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant,
-        Kbd, KbdGroup, Label, Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem,
-        MenubarContent, MenubarEntry, MenubarGroup, MenubarItem, MenubarItemVariant, MenubarLabel,
-        MenubarMenu, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide,
-        MenubarSub, MenubarSubTrigger, Message, MessageAlign, MessageGroup, MessageScroller,
-        MessageScrollerButton, MessageScrollerChild, MessageScrollerContent, MessageScrollerItem,
-        MessageScrollerPosition, MessageScrollerScrollable, MessageScrollerState, NativeSelect,
-        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
-        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination,
-        PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext,
-        PaginationPrevious, Popover, PopoverAlign, PopoverContent, PopoverDescription,
-        PopoverHeader, PopoverSide, PopoverTitle, Progress, Questionnaire, QuestionnaireActions,
-        QuestionnaireAnswers, QuestionnaireChoice, QuestionnaireChoices, QuestionnaireError,
-        QuestionnaireEvent, QuestionnaireInput, QuestionnaireItem, QuestionnaireItemDefinition,
+        Kbd, KbdGroup, Label, Link, Marker, MarkerVariant, Menubar, MenubarAlign,
+        MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
+        MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, Message, MessageAlign,
+        MessageGroup, MessageScroller, MessageScrollerButton, MessageScrollerChild,
+        MessageScrollerContent, MessageScrollerItem, MessageScrollerPosition,
+        MessageScrollerScrollable, MessageScrollerState, NativeSelect, NativeSelectChild,
+        NativeSelectOptGroup, NativeSelectOption, NativeSelectSize, NavigationMenu,
+        NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination, PaginationContent,
+        PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+        Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
+        PopoverTitle, Progress, Questionnaire, QuestionnaireActions, QuestionnaireAnswers,
+        QuestionnaireChoice, QuestionnaireChoices, QuestionnaireError, QuestionnaireEvent,
+        QuestionnaireInput, QuestionnaireItem, QuestionnaireItemDefinition,
         QuestionnaireItemStatus, QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress,
         QuestionnaireShortcuts, QuestionnaireSkip, QuestionnaireState, QuestionnaireSubmit,
         RadioGroup, RadioGroupItem, ResizableChild, ResizableHandle, ResizableOrientation,

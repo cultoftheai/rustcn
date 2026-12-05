@@ -37,6 +37,7 @@ mod input_otp;
 mod item;
 mod kbd;
 mod label;
+mod link;
 mod marker;
 mod menubar;
 mod message;

@@ -80,16 +80,9 @@ impl Login04 {
                     <Field>
                         <div flex items_center>
                             <FieldLabel on_click={focus(&self.password)}>"Password"</FieldLabel>
-                            <div
-                                id="forgot-password"
-                                ml_auto
-                                text_size={theme.text_sm}
-                                line_height={px(20.)}
-                                cursor_pointer
-                                hover={|style| style.underline()}
-                            >
+                            <Link id="forgot-password" ml_auto text_size={theme.text_sm} line_height={px(20.)}>
                                 "Forgot your password?"
-                            </div>
+                            </Link>
                         </div>
                         <Input state={&self.password} input_type={InputType::Password} />
                     </Field>
