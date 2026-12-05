@@ -156,6 +156,21 @@ impl MenuState {
         self.highlight.open > 0 && self.highlight.path.len() == self.highlight.open
     }
 
+    /// Whether `position` is on the trigger.
+    pub(super) fn on_trigger(&self, position: Point<Pixels>) -> bool {
+        self.trigger_bounds
+            .get()
+            .is_some_and(|bounds| bounds.contains(&position))
+    }
+
+    /// Moves the menu to `pointer`, like a new right click, with nothing highlighted and no
+    /// submenu open.
+    pub(super) fn reopen_at(&mut self, pointer: Point<Pixels>) {
+        self.pointer = Some(pointer);
+        self.highlight = Highlight::default();
+        self.sub_bounds.borrow_mut().clear();
+    }
+
     fn highlighted(&self) -> Option<&NavEntry> {
         let ix = self.highlight.current()?;
         self.nav

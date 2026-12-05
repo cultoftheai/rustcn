@@ -209,3 +209,25 @@ fn disabled_item_ignores_clicks(cx: &mut TestAppContext) {
     click(cx, "command");
     assert!(selected.borrow().is_empty());
 }
+
+#[gpui::test]
+fn command_in_a_taller_parent_is_as_high_as_its_content(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        div()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .min_h(px(288.))
+                    .child(Command::new().w(px(300.)).child(CommandInput::new()).child(
+                        CommandList::new().child(CommandEmpty::new().child("No results found.")),
+                    ))
+                    .child(div().debug_selector(|| "after".into()).size_1()),
+            )
+            .into_any_element()
+    });
+    let after = cx.debug_bounds("after").expect("probe was not rendered");
+    assert_eq!(after.top(), px(44. + 68.));
+}

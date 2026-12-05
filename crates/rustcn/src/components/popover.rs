@@ -16,7 +16,7 @@ use crate::{
 mod placement;
 mod state;
 
-use placement::{Placement, origin};
+use placement::{MARGIN, Placement, origin};
 use state::{PopoverState, sync_open};
 
 gpui::actions!(popover, [Close]);
@@ -342,7 +342,7 @@ fn popup(
     let position = trigger
         .get()
         .zip(measured.get())
-        .map(|(trigger, size)| origin(content.placement(), trigger, size));
+        .map(|(trigger, size)| origin(content.placement(), trigger, size, window.viewport_size()));
     let panel = panel(id, content, cx.theme()).child(content_probe(measured));
     let panel = dismissable(
         keyboard(panel, &state.handle, close.clone()),
@@ -429,7 +429,7 @@ fn above_page(position: Point<Pixels>, panel: AnyElement) -> AnyElement {
     deferred(
         anchored()
             .position(position)
-            .snap_to_window_with_margin(px(5.))
+            .snap_to_window_with_margin(MARGIN)
             .child(panel),
     )
     .with_priority(1)

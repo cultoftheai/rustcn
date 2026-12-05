@@ -161,6 +161,26 @@ fn content_stays_inside_window(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn content_near_the_window_bottom_opens_above_the_trigger(cx: &mut TestAppContext) {
+    let changes: Log<bool> = Log::default();
+    let cx = open_window(cx, move |_, _| {
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .justify_end()
+            .items_center()
+            .pb(px(8.))
+            .child(popover(true, &changes, full_probe()))
+            .into_any_element()
+    });
+    rerender(cx);
+    let trigger = bounds(cx, "trigger");
+    let content = bounds(cx, "content");
+    assert_eq!(content.bottom(), trigger.top() - px(4.) - px(10.));
+}
+
+#[gpui::test]
 fn header_puts_description_2px_below_title(cx: &mut TestAppContext) {
     let (cx, _) = popover_window(cx, true, || {
         PopoverContent::new().child(
