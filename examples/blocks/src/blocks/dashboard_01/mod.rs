@@ -73,9 +73,11 @@ impl Render for Dashboard01 {
                 sidebar={app_sidebar::app_sidebar(self, cx)}
             >
                 <SidebarInset>
-                    {site_header(layout, cx)}
                     <ScrollArea flex_1 min_h_0>
-                        {self.page_body(layout, cx)}
+                        <div flex_none flex flex_col>
+                            {site_header(layout, cx)}
+                            {self.page_body(layout, cx)}
+                        </div>
                     </ScrollArea>
                 </SidebarInset>
             </SidebarProvider>
