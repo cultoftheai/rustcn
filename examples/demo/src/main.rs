@@ -195,6 +195,122 @@ mod tests {
         assert!(content.offset().y < page_offset);
     }
 
+    #[gpui::test]
+    fn long_code_lines_scroll_horizontally_inside_the_code(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        let (page, block) = docs.read_with(cx, |docs, _| find_example(docs, "accordion_basic"));
+        docs.update(cx, |docs, cx| {
+            docs.open(page, cx);
+            docs.expand("accordion_basic", cx);
+            docs.scroll_to_block(block, cx);
+        });
+        cx.run_until_parked();
+        let (code, content) = docs.read_with(cx, |docs, _| {
+            (
+                docs.expanded["accordion_basic"].clone(),
+                docs.scroll.clone(),
+            )
+        });
+        let position = code.bounds().center();
+        cx.simulate_mouse_move(position, None, Modifiers::none());
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let page_offset = content.offset();
+        assert!(code.max_offset().width > px(0.));
+
+        cx.simulate_event(ScrollWheelEvent {
+            position,
+            delta: ScrollDelta::Pixels(point(px(-40.), px(0.))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        assert_eq!(code.offset().x, px(-40.));
+        assert_eq!(content.offset(), page_offset);
+    }
+
+    #[gpui::test]
+    fn clicked_heading_is_active_at_once_and_until_the_page_scrolls(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        let page = pages::index_of("code-block").expect("page exists");
+        docs.update(cx, |docs, cx| docs.open(page, cx));
+        cx.run_until_parked();
+        let wrap = docs.read_with(cx, |docs, _| heading(docs, "Wrap"));
+
+        docs.update(cx, |docs, cx| docs.scroll_to_block(wrap, cx));
+        assert_eq!(
+            docs.read_with(cx, |docs, _| docs.active_heading()),
+            Some(wrap)
+        );
+        cx.run_until_parked();
+        assert_eq!(
+            docs.read_with(cx, |docs, _| docs.active_heading()),
+            Some(wrap)
+        );
+
+        let content = docs.read_with(cx, |docs, _| docs.scroll.bounds());
+        scroll_down(cx, content.center());
+        let selected = docs.read_with(cx, |docs, _| docs.selected_heading);
+        assert_eq!(selected, None);
+    }
+
+    #[gpui::test]
+    fn last_heading_is_active_at_the_end_of_the_page(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        let page = pages::index_of("button").expect("page exists");
+        docs.update(cx, |docs, cx| docs.open(page, cx));
+        cx.run_until_parked();
+
+        let (active, last) = docs.read_with(cx, |docs, _| {
+            let end = -docs.scroll.max_offset().height;
+            docs.scroll.set_offset(point(px(0.), end));
+            let last = docs.page().headings().last().map(|(ix, _)| ix);
+            (docs.active_heading(), last)
+        });
+        assert_eq!(active, last);
+    }
+
+    #[gpui::test]
+    fn sidebar_scrolls_to_the_open_page_only_when_hidden(cx: &mut TestAppContext) {
+        cx.update(rustcn::init);
+        let (docs, cx) = cx.add_window_view(Docs::new);
+        cx.run_until_parked();
+        let (sidebar, page_count) = docs.read_with(cx, |docs, _| {
+            (docs.sidebar_scroll.clone(), docs.pages.len())
+        });
+
+        open_page(&docs, cx, 2);
+        assert_eq!(sidebar.offset().y, px(0.));
+        for ix in [
+            page_count - 1,
+            pages::index_of("field").expect("page exists"),
+            0,
+        ] {
+            open_page(&docs, cx, ix);
+            let row = docs.read_with(cx, |docs, _| docs.sidebar_row(ix).expect("item exists"));
+            let item = sidebar.bounds_for_item(row).expect("item was laid out");
+            let top = item.top() + sidebar.offset().y;
+            let bottom = item.bottom() + sidebar.offset().y;
+            assert!(top >= sidebar.bounds().top(), "page {ix}");
+            assert!(bottom <= sidebar.bounds().bottom(), "page {ix}");
+        }
+    }
+
+    fn open_page(docs: &gpui::Entity<Docs>, cx: &mut VisualTestContext, ix: usize) {
+        docs.update(cx, |docs, cx| docs.open(ix, cx));
+        cx.run_until_parked();
+    }
+
+    fn heading(docs: &Docs, title: &str) -> usize {
+        docs.page()
+            .headings()
+            .find(|(_, heading)| heading == title)
+            .map(|(ix, _)| ix)
+            .expect("heading exists")
+    }
+
     fn find_example(docs: &Docs, name: &str) -> (usize, usize) {
         docs.pages
             .iter()

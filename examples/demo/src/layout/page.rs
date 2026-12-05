@@ -39,6 +39,7 @@ impl Docs {
                 h_full
                 overflow_y_scroll
                 track_scroll={&self.scroll}
+                on_scroll_wheel={cx.listener(|this, _, _, cx| this.forget_selected_heading(cx))}
                 flex
                 flex_col
                 items_center
@@ -60,34 +61,41 @@ impl Docs {
                 <div flex items_center justify_between>
                     <div text_size={px(30.)} font_weight={FontWeight::SEMIBOLD}>{page.title.clone()}</div>
                     <div flex gap_2>
-                        if let Some(ix) = previous {
-                            <Button
-                                variant={ButtonVariant::Secondary}
-                                size={ButtonSize::Icon}
-                                w={px(28.)}
-                                h={px(28.)}
-                                on_click={cx.listener(move |this, _, _, cx| this.open(ix, cx))}
-                            >
-                                "←"
-                            </Button>
-                        }
-                        if let Some(ix) = next {
-                            <Button
-                                variant={ButtonVariant::Secondary}
-                                size={ButtonSize::Icon}
-                                w={px(28.)}
-                                h={px(28.)}
-                                on_click={cx.listener(move |this, _, _, cx| this.open(ix, cx))}
-                            >
-                                "→"
-                            </Button>
-                        }
+                        {self.render_arrow("←", previous, cx)}
+                        {self.render_arrow("→", next, cx)}
                     </div>
                 </div>
                 <div text_base max_w={relative(0.8)} text_color={cx.theme().muted_foreground}>
                     {page.description.clone()}
                 </div>
             </div>
+        }
+    }
+
+    /// An arrow button opening the page at `target`, disabled when there is no such page so
+    /// that both arrows keep their place.
+    fn render_arrow(
+        &self,
+        label: &'static str,
+        target: Option<usize>,
+        cx: &Context<Self>,
+    ) -> Button {
+        markup! {
+            <Button
+                id={label}
+                variant={ButtonVariant::Secondary}
+                size={ButtonSize::Icon}
+                w={px(28.)}
+                h={px(28.)}
+                disabled={target.is_none()}
+                on_click={cx.listener(move |this, _, _, cx| {
+                    if let Some(ix) = target {
+                        this.open(ix, cx);
+                    }
+                })}
+            >
+                {label}
+            </Button>
         }
     }
 

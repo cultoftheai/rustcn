@@ -7,7 +7,7 @@ use gpui::{
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
-use super::code::{code_background, code_text, contain_scroll, copy_button};
+use super::code::{code_background, code_text, contain_scroll, copy_button, scrolling_code};
 use crate::docs::Docs;
 use crate::model::{Example, Preview};
 
@@ -96,8 +96,8 @@ fn full_source(ix: usize, example: &Example, scroll: &ScrollHandle, theme: &Them
         .id(("source", ix))
         .max_h(px(PREVIEW_HEIGHT))
         .overflow_scroll()
-        .track_scroll(scroll)
-        .child(code_text(source, theme));
+        .track_scroll(scroll);
+    let scroller = scrolling_code(scroller, source, theme);
     markup! {
         <div relative>
             {contain_scroll(scroller, Some(scroll.clone()))}

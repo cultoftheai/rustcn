@@ -35,13 +35,25 @@ impl Docs {
         }
     }
 
-    /// The block index of the last heading scrolled to the top of the content.
-    fn active_heading(&self) -> Option<usize> {
+    /// The block index of the active heading: the one last selected, or else the one the
+    /// page is scrolled to.
+    pub(crate) fn active_heading(&self) -> Option<usize> {
+        self.selected_heading.or_else(|| self.scrolled_heading())
+    }
+
+    /// The last heading scrolled to the top of the content, or the last heading of the page
+    /// once it is scrolled to its end.
+    fn scrolled_heading(&self) -> Option<usize> {
+        let headings = self.page().headings().map(|(ix, _)| ix);
+        if self.scrolled_to_end() {
+            return headings.last();
+        }
         let top_item = self.scroll.top_item();
-        self.page()
-            .headings()
-            .map(|(ix, _)| ix)
-            .take_while(|ix| *ix < top_item)
-            .last()
+        headings.take_while(|ix| *ix < top_item).last()
+    }
+
+    fn scrolled_to_end(&self) -> bool {
+        let max = self.scroll.max_offset().height;
+        max > px(0.) && self.scroll.offset().y <= -max + px(0.5)
     }
 }

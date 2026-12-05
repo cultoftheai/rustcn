@@ -53,6 +53,10 @@ fn was_at_vertical_edge(handle: &ScrollHandle, delta_y: Pixels) -> bool {
     at_bottom || at_top
 }
 
+/// The width kept free at the right of scrolling code, so the end of every line can scroll
+/// out from under the copy button.
+const COPY_BUTTON_ROOM: f32 = 80.;
+
 /// Monospaced, unwrapped, syntax-highlighted lines of code.
 pub fn code_text(code: impl Into<SharedString>, theme: &Theme) -> Div {
     let code: SharedString = code.into();
@@ -73,6 +77,19 @@ pub fn code_text(code: impl Into<SharedString>, theme: &Theme) -> Div {
     }
 }
 
+/// Code in a horizontally scrolling `container`, under a copy button. The container lays the
+/// code out at the size of its lines, so that long code is larger than the container and scrolls.
+pub fn scrolling_code(
+    container: Stateful<Div>,
+    code: impl Into<SharedString>,
+    theme: &Theme,
+) -> Stateful<Div> {
+    container
+        .flex()
+        .items_start()
+        .child(code_text(code, theme).flex_none().pr(px(COPY_BUTTON_ROOM)))
+}
+
 impl Docs {
     /// A standalone code block with a copy button in its top-right corner.
     pub(crate) fn render_code_block(
@@ -81,10 +98,8 @@ impl Docs {
         code: SharedString,
         cx: &Context<Self>,
     ) -> Div {
-        let scroller = div()
-            .id(("code", ix))
-            .overflow_x_scroll()
-            .child(code_text(code.clone(), cx.theme()));
+        let scroller = div().id(("code", ix)).overflow_x_scroll();
+        let scroller = scrolling_code(scroller, code.clone(), cx.theme());
         markup! {
             <div relative rounded_2xl overflow_hidden bg={code_background(cx.theme())}>
                 {contain_scroll(scroller, None)}
@@ -94,16 +109,16 @@ impl Docs {
     }
 }
 
-/// A ghost button copying `text`, placed in the top-right corner of its relative parent. Its
-/// `background` hides the code that scrolls under it, like `bg-code` in the shadcn docs.
+/// A ghost button copying `text`, placed in the top-right corner of its relative parent, on a
+/// `background` backdrop that hides the code scrolling under it, like `bg-code` in the shadcn
+/// docs.
 pub fn copy_button(ix: usize, text: SharedString, background: Hsla) -> Div {
     markup! {
-        <div absolute top_1p5 right_2>
+        <div absolute top_0 right_0 p_1p5 pr_2 bg={background}>
             <Button
                 id={("copy", ix)}
                 variant={ButtonVariant::Ghost}
                 size={ButtonSize::Small}
-                bg={background}
                 on_click={move |_, _, cx| Docs::copy(&text, cx)}
             >
                 "Copy"
