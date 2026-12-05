@@ -3,12 +3,13 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Corners, Div, ElementId, Pixels, SharedString, Stateful, StyleRefinement,
-    Window, div, prelude::*, px,
+    AnyElement, App, Corners, Div, ElementId, FocusHandle, Pixels, SharedString, Stateful,
+    StyleRefinement, Window, div, prelude::*, px,
 };
 
 use crate::{
     components::toggle::{Toggle, ToggleSize, ToggleVariant},
+    focus::{Arrows, Roving, item_handles, tab_stop},
     icon::Icon,
     theme::ActiveTheme,
 };
@@ -154,10 +155,12 @@ impl ToggleGroup {
         ix: usize,
         count: usize,
         item: ToggleGroupItem,
+        focus: FocusHandle,
         radius: Pixels,
     ) -> Toggle {
         let toggle = Toggle::new()
             .id(ElementId::Name(item.value.clone()))
+            .focus_handle(focus)
             .variant(self.variant)
             .size(self.size)
             .pressed(self.value.contains(&item.value))
@@ -184,21 +187,46 @@ impl ToggleGroup {
         let next = toggled(&self.value, item, self.multiple);
         Some(move |_: bool, window: &mut Window, cx: &mut App| on_change(next.clone(), window, cx))
     }
+
+    /// The arrow keys of the orientation: they move the focus between the enabled items.
+    fn roving(&self, items: &[ToggleGroupItem], handles: Vec<FocusHandle>) -> Roving {
+        Roving {
+            handles,
+            enabled: items
+                .iter()
+                .map(|item| !self.disabled && !item.disabled)
+                .collect(),
+            arrows: match self.orientation {
+                ToggleGroupOrientation::Horizontal => Arrows::Horizontal,
+                ToggleGroupOrientation::Vertical => Arrows::Vertical,
+            },
+        }
+    }
 }
 
 impl RenderOnce for ToggleGroup {
-    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let radius = cx.theme().radius_lg;
         let items = std::mem::take(&mut self.items);
         let count = items.len();
+        let handles = item_handles(&self.id, count, window, cx);
+        let roving = self.roving(&items, handles.clone());
+        let pressed = items
+            .iter()
+            .position(|item| self.value.contains(&item.value));
+        let stop = tab_stop(&roving.enabled, pressed);
         let mut root = frame(self.id.clone(), self.orientation, self.spacing);
         root.style().refine(&self.style);
-        root.children(
-            items
-                .into_iter()
-                .enumerate()
-                .map(|(ix, item)| self.render_item(ix, count, item, radius)),
-        )
+        let toggles: Vec<Toggle> = items
+            .into_iter()
+            .zip(handles)
+            .enumerate()
+            .map(|(ix, (item, handle))| {
+                let focus = handle.tab_stop(stop == Some(ix));
+                self.render_item(ix, count, item, focus, radius)
+            })
+            .collect();
+        roving.keys(root, |_, _, _| {}).children(toggles)
     }
 }
 

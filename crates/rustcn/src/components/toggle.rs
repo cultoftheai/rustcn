@@ -3,11 +3,12 @@
 use std::panic::Location;
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, Hsla, Pixels, Stateful, StyleRefinement, Window,
-    div, prelude::*, px, transparent_black,
+    AnyElement, App, Div, ElementId, FocusHandle, FontWeight, Hsla, Pixels, Stateful,
+    StyleRefinement, Window, div, prelude::*, px, transparent_black,
 };
 
 use crate::{
+    focus::{focus_handle, focus_ring, focusable, on_press, shows_ring},
     icon::Icon,
     theme::{ActiveTheme, Theme},
 };
@@ -43,6 +44,7 @@ pub struct Toggle {
     disabled: bool,
     icon: Option<Icon>,
     on_change: Option<ChangeHandler>,
+    focus_handle: Option<FocusHandle>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -69,6 +71,7 @@ impl Toggle {
             disabled: false,
             icon: None,
             on_change: None,
+            focus_handle: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
         }
@@ -117,22 +120,44 @@ impl Toggle {
         self.on_change = Some(Box::new(handler));
         self
     }
+
+    /// Takes the focus handle from a [`ToggleGroup`](crate::ToggleGroup), which moves the
+    /// focus between its items, instead of keeping one in the element state.
+    pub(crate) fn focus_handle(mut self, handle: FocusHandle) -> Self {
+        self.focus_handle = Some(handle);
+        self
+    }
 }
 
 impl RenderOnce for Toggle {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let focus = self.focus(window, cx);
+        let ring = focus
+            .as_ref()
+            .is_some_and(|handle| shows_ring(handle, window, cx));
         let theme = cx.theme();
         let colors = colors(self.variant, self.pressed, theme);
         let metrics = metrics(self.size, theme);
         let base = sized(base(self.id, &colors, theme), &metrics);
-        let mut root = if self.disabled {
-            base.opacity(0.5).cursor_default()
-        } else {
-            interactive(base, &colors, self.pressed, self.on_change)
+        let mut root = match focus {
+            None => base.opacity(0.5).cursor_default(),
+            Some(handle) => interactive(base, &handle, &colors, self.pressed, self.on_change),
         };
         root.style().refine(&self.style);
         root.children(self.icon.map(|icon| icon.size(metrics.icon_size)))
             .children(self.children)
+            .when(ring, |root| root.child(focus_ring(metrics.radius, theme)))
+    }
+}
+
+impl Toggle {
+    /// The focus handle of an enabled toggle: the one of its group, or its own.
+    fn focus(&mut self, window: &mut Window, cx: &mut App) -> Option<FocusHandle> {
+        if self.disabled {
+            return None;
+        }
+        let handle = self.focus_handle.take();
+        Some(handle.unwrap_or_else(|| focus_handle(&self.id, window, cx)))
     }
 }
 
@@ -194,6 +219,7 @@ fn metrics(size: ToggleSize, theme: &Theme) -> ToggleMetrics {
 fn base(id: ElementId, colors: &ToggleColors, theme: &Theme) -> Stateful<Div> {
     div()
         .id(id)
+        .relative()
         .flex()
         .flex_shrink_0()
         .items_center()
@@ -217,17 +243,21 @@ fn sized(toggle: Stateful<Div>, metrics: &ToggleMetrics) -> Stateful<Div> {
         .text_size(metrics.text_size)
 }
 
+/// Focusable with a hover background, toggled by a click, Space and Enter.
 fn interactive(
     toggle: Stateful<Div>,
+    handle: &FocusHandle,
     colors: &ToggleColors,
     pressed: bool,
     on_change: Option<ChangeHandler>,
 ) -> Stateful<Div> {
     let hover_background = colors.hover_background;
-    toggle
+    focusable(toggle, handle)
         .hover(move |style| style.bg(hover_background))
         .when_some(on_change, |toggle, handler| {
-            toggle.on_click(move |_, window, cx| handler(!pressed, window, cx))
+            on_press(toggle, true, move |window, cx| {
+                handler(!pressed, window, cx)
+            })
         })
 }
 

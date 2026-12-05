@@ -10,6 +10,7 @@ mod macros;
 mod assets;
 mod components;
 mod cover;
+mod focus;
 mod fonts;
 mod hover;
 mod icon;
@@ -273,7 +274,9 @@ pub mod prelude {
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`Carousel`], [`Combobox`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`],
 /// [`DropdownMenu`], [`Input`], [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`],
-/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`].
+/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`], and the focus keys of [`Accordion`],
+/// [`Checkbox`], [`RadioGroup`], [`Slider`], [`Switch`], [`Tabs`], [`Toggle`] and
+/// [`ToggleGroup`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -292,4 +295,5 @@ pub fn init(cx: &mut App) {
     components::sheet::bind_keys(cx);
     components::sidebar::bind_keys(cx);
     components::textarea::bind_keys(cx);
+    focus::bind_keys(cx);
 }

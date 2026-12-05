@@ -73,3 +73,22 @@ fn switch_takes_the_user_margin(cx: &mut TestAppContext) {
     });
     assert_eq!(size.width, px(40.));
 }
+
+#[gpui::test]
+fn space_and_enter_toggle_focused_switch(cx: &mut TestAppContext) {
+    let values: Log<bool> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        target(
+            "switch",
+            Switch::new()
+                .size_full()
+                .on_change(move |checked, _, _| log.borrow_mut().push(checked)),
+        )
+        .into_any_element()
+    });
+    click(cx, "switch");
+    cx.simulate_keystrokes("space enter");
+    assert_eq!(*values.borrow(), vec![true, true, true]);
+}

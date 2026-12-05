@@ -3,11 +3,14 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AlignSelf, AnyElement, App, Div, ElementId, FontWeight, Hsla, SharedString, Stateful,
-    StyleRefinement, Window, div, prelude::*, px, transparent_black,
+    AlignSelf, AnyElement, App, Div, ElementId, FocusHandle, FontWeight, Hsla, SharedString,
+    Stateful, StyleRefinement, Window, div, prelude::*, px, transparent_black,
 };
 
-use crate::theme::{ActiveTheme, Theme, ThemeMode};
+use crate::{
+    focus::{Arrows, Roving, focus_ring, focusable, item_handles, on_press, shows_ring, tab_stop},
+    theme::{ActiveTheme, Theme, ThemeMode},
+};
 
 /// Direction of a [`Tabs`]: the list above the content, or the list beside it.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,7 +152,7 @@ impl Tabs {
 }
 
 impl RenderOnce for Tabs {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme().clone();
         let mut root = root(self.id.clone(), self.orientation);
         root.style().refine(&self.style);
@@ -158,19 +161,35 @@ impl RenderOnce for Tabs {
             orientation: self.orientation,
             on_change: self.on_change,
         };
-        root.children(
-            self.children
-                .into_iter()
-                .filter_map(|child| child.render(&theme, &selection)),
-        )
+        let children: Vec<AnyElement> = self
+            .children
+            .into_iter()
+            .enumerate()
+            .filter_map(|(ix, child)| {
+                let key = ElementId::NamedChild(Box::new(self.id.clone()), ix.to_string().into());
+                child.render(&key, &theme, &selection, window, cx)
+            })
+            .collect();
+        root.children(children)
     }
 }
 
 impl TabsChild {
-    /// The list, or the content when it is the active one.
-    fn render(self, theme: &Theme, selection: &Selection) -> Option<AnyElement> {
+    /// The list, with the focus handles of its triggers kept under `key`, or the content when
+    /// it is the active one.
+    fn render(
+        self,
+        key: &ElementId,
+        theme: &Theme,
+        selection: &Selection,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Option<AnyElement> {
         match self {
-            Self::List(list) => Some(list.render(theme, selection)),
+            Self::List(list) => {
+                let handles = item_handles(key, list.triggers.len(), window, cx);
+                Some(list.render(handles, theme, selection, window, cx))
+            }
             Self::Content(content) => {
                 (content.value == selection.value).then(|| content.render(theme))
             }
@@ -202,16 +221,56 @@ impl TabsList {
         self
     }
 
-    fn render(self, theme: &Theme, selection: &Selection) -> AnyElement {
+    fn render(
+        self,
+        handles: Vec<FocusHandle>,
+        theme: &Theme,
+        selection: &Selection,
+        window: &Window,
+        cx: &App,
+    ) -> AnyElement {
         let mut list = list(self.variant, selection.orientation, theme);
         list.style().refine(&self.style);
+        let roving = self.roving(handles.clone(), selection.orientation);
+        let active = self
+            .triggers
+            .iter()
+            .position(|trigger| trigger.value == selection.value);
+        let stop = tab_stop(&roving.enabled, active);
+        let activate = selection.activate_handler(&self.triggers);
         let variant = self.variant;
-        list.children(
-            self.triggers
-                .into_iter()
-                .map(|trigger| trigger.render(variant, theme, selection)),
-        )
-        .into_any_element()
+        let triggers: Vec<AnyElement> = self
+            .triggers
+            .into_iter()
+            .zip(handles)
+            .enumerate()
+            .map(|(ix, (trigger, handle))| {
+                let focus = handle.tab_stop(stop == Some(ix));
+                let ring = !trigger.disabled && shows_ring(&focus, window, cx);
+                trigger.render(variant, focus, ring, theme, selection)
+            })
+            .collect();
+        roving
+            .keys(list, activate)
+            .children(triggers)
+            .into_any_element()
+    }
+
+    /// The arrow keys of the orientation, Home and End: they move the focus between the
+    /// enabled triggers.
+    fn roving(&self, handles: Vec<FocusHandle>, orientation: TabsOrientation) -> Roving {
+        Roving {
+            handles,
+            enabled: self
+                .triggers
+                .iter()
+                .map(|trigger| !trigger.disabled)
+                .collect(),
+            arrows: match orientation {
+                TabsOrientation::Horizontal => Arrows::Horizontal,
+                TabsOrientation::Vertical => Arrows::Vertical,
+            },
+        }
     }
 }
 
@@ -233,7 +292,14 @@ impl TabsTrigger {
         self
     }
 
-    fn render(self, variant: TabsListVariant, theme: &Theme, selection: &Selection) -> AnyElement {
+    fn render(
+        self,
+        variant: TabsListVariant,
+        focus: FocusHandle,
+        ring: bool,
+        theme: &Theme,
+        selection: &Selection,
+    ) -> AnyElement {
         let active = self.value == selection.value;
         let colors = trigger_colors(variant, active, theme);
         let base = oriented(
@@ -247,13 +313,16 @@ impl TabsTrigger {
         let mut trigger = if self.disabled {
             base.opacity(0.5).cursor_default()
         } else {
-            interactive(base, &colors, select)
+            interactive(focusable(base, &focus), &colors, select)
         };
         trigger.style().refine(&self.style);
         trigger
             .children(self.children)
             .when(colors.indicator, |trigger| {
                 trigger.child(indicator(selection.orientation, theme))
+            })
+            .when(ring, |trigger| {
+                trigger.child(focus_ring(theme.radius_md, theme))
             })
             .into_any_element()
     }
@@ -298,6 +367,25 @@ struct TriggerColors {
 }
 
 type SelectHandler = Box<dyn Fn(&mut Window, &mut App)>;
+
+impl Selection {
+    /// Reports the value of the trigger at an index unless it is the active one.
+    fn activate_handler(
+        &self,
+        triggers: &[TabsTrigger],
+    ) -> impl Fn(usize, &mut Window, &mut App) + 'static {
+        let values: Vec<SharedString> = triggers
+            .iter()
+            .map(|trigger| trigger.value.clone())
+            .collect();
+        let (value, on_change) = (self.value.clone(), self.on_change.clone());
+        move |ix, window, cx| {
+            if let Some(on_change) = on_change.as_ref().filter(|_| values[ix] != value) {
+                on_change(values[ix].clone(), window, cx);
+            }
+        }
+    }
+}
 
 fn root(id: ElementId, orientation: TabsOrientation) -> Stateful<Div> {
     div()
@@ -420,9 +508,7 @@ fn interactive(
     trigger
         .hover(move |style| style.text_color(hover_text))
         .when_some(select, |trigger, select| {
-            trigger
-                .cursor_pointer()
-                .on_click(move |_, window, cx| select(window, cx))
+            on_press(trigger.cursor_pointer(), true, select)
         })
 }
 

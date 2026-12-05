@@ -76,3 +76,23 @@ fn empty_toggle_is_a_32px_square(cx: &mut TestAppContext) {
     let measured = measure(cx, || Toggle::new().into_any_element());
     assert_eq!(measured, size(px(32.), px(32.)));
 }
+
+#[gpui::test]
+fn space_and_enter_toggle_focused_toggle(cx: &mut TestAppContext) {
+    let values: Log<bool> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        target(
+            "toggle",
+            Toggle::new()
+                .size_full()
+                .on_change(move |pressed, _, _| log.borrow_mut().push(pressed))
+                .child("Italic"),
+        )
+        .into_any_element()
+    });
+    click(cx, "toggle");
+    cx.simulate_keystrokes("space enter");
+    assert_eq!(*values.borrow(), vec![true, true, true]);
+}

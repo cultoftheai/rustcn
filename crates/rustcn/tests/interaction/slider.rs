@@ -147,3 +147,60 @@ fn disabled_slider_ignores_clicks(cx: &mut TestAppContext) {
     );
     assert!(values.borrow().is_empty());
 }
+
+fn values_after_keys(
+    cx: &mut TestAppContext,
+    slider: impl Fn() -> Slider + 'static,
+    pressed: f32,
+    keys: &str,
+) -> Vec<Vec<f32>> {
+    let (cx, values) = in_box(cx, slider);
+    let track = bounds(cx);
+    press(
+        cx,
+        point(track.left() + px(6. + pressed * 388.), track.center().y),
+    );
+    values.borrow_mut().clear();
+    cx.simulate_keystrokes(keys);
+    values.borrow().clone()
+}
+
+#[gpui::test]
+fn keys_move_the_pressed_thumb_by_steps_and_to_the_ends(cx: &mut TestAppContext) {
+    let values = values_after_keys(
+        cx,
+        || Slider::new().value([50.]),
+        0.5,
+        "right up left down pageup pagedown home end",
+    );
+    let expected = [51., 51., 49., 49., 60., 40., 0., 100.].map(|value| vec![value]);
+    assert_eq!(values, expected);
+}
+
+#[gpui::test]
+fn keys_move_the_focused_thumb_between_its_neighbours(cx: &mut TestAppContext) {
+    let values = values_after_keys(
+        cx,
+        || Slider::new().value([20., 80.]),
+        0.8,
+        "home right shift-tab left end",
+    );
+    let expected = [
+        vec![20., 20.],
+        vec![20., 81.],
+        vec![19., 80.],
+        vec![80., 80.],
+    ];
+    assert_eq!(values, expected);
+}
+
+#[gpui::test]
+fn disabled_slider_ignores_keys(cx: &mut TestAppContext) {
+    let values = values_after_keys(
+        cx,
+        || Slider::new().value([50.]).disabled(true),
+        0.5,
+        "right",
+    );
+    assert!(values.is_empty());
+}

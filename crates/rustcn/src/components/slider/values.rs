@@ -50,6 +50,24 @@ fn decimals(step: f32) -> i32 {
         .map_or(0, |(_, digits)| digits.len() as i32)
 }
 
+/// A move of a thumb by a key.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum KeyMove {
+    /// By a number of steps, negative toward `min`.
+    Steps(f32),
+    Min,
+    Max,
+}
+
+/// The value of a thumb at `value` after a key move, snapped and clamped like a press.
+pub(super) fn key_target(value: f32, movement: KeyMove, min: f32, max: f32, step: f32) -> f32 {
+    match movement {
+        KeyMove::Steps(steps) => snap(value + steps * step, min, max, step),
+        KeyMove::Min => min,
+        KeyMove::Max => max,
+    }
+}
+
 /// The index of the thumb closest to `target`. Among stacked thumbs, the last one when
 /// `target` is above them, otherwise the first one.
 pub(super) fn closest_thumb(values: &[f32], target: f32) -> usize {
@@ -147,6 +165,15 @@ mod tests {
         assert_eq!(snap(130., 0., 100., 1.), 100.);
         assert_eq!(snap(-4., 0., 100., 1.), 0.);
         assert_eq!(snap(33.3, 0., 100., 0.), 33.3);
+    }
+
+    #[test]
+    fn key_target_moves_by_steps_and_to_the_ends() {
+        assert_eq!(key_target(0.5, KeyMove::Steps(1.), 0., 1., 0.1), 0.6);
+        assert_eq!(key_target(50., KeyMove::Steps(-10.), 0., 100., 5.), 0.);
+        assert_eq!(key_target(98., KeyMove::Steps(10.), 0., 100., 1.), 100.);
+        assert_eq!(key_target(40., KeyMove::Min, 10., 90., 1.), 10.);
+        assert_eq!(key_target(40., KeyMove::Max, 10., 90., 1.), 90.);
     }
 
     #[test]
