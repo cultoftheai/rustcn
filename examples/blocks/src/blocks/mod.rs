@@ -19,6 +19,7 @@ macro_rules! blocks {
 }
 
 blocks! {
+    "dashboard-01" => dashboard_01::Dashboard01,
     "login-01" => login_01::Login01,
     "login-02" => login_02::Login02,
     "login-03" => login_03::Login03,
