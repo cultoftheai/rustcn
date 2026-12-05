@@ -5,7 +5,7 @@ use gpui::{
 };
 use rustcn::{Input, InputEvent, InputState, InputType};
 
-use crate::support::{Log, click, measure, open_window, rerender, target};
+use crate::support::{Log, click, measure, multi_click, open_window, rerender, target};
 
 fn new_state(cx: &mut TestAppContext) -> Entity<InputState> {
     cx.new(InputState::new)
@@ -50,6 +50,51 @@ fn change_log(cx: &mut VisualTestContext, state: &Entity<InputState>) -> Log<Inp
         .detach()
     });
     events
+}
+
+/// Sets the text of a window from `input_window`, then clicks `click_count` times inside its
+/// first letters and types `x`. Returns the text.
+fn click_inside_first_word_and_type(
+    cx: &mut TestAppContext,
+    input_type: InputType,
+    click_count: usize,
+) -> String {
+    let state = new_state(cx);
+    let cx = input_window(cx, &state, move |input| input.input_type(input_type));
+    cx.update(|_, cx| state.update(cx, |state, cx| state.set_text("hello world", cx)));
+    rerender(cx);
+    let bounds = cx.debug_bounds("input").expect("input was not rendered");
+    multi_click(
+        cx,
+        point(bounds.left() + px(16.), bounds.center().y),
+        click_count,
+    );
+    cx.simulate_input("x");
+    text(cx, &state)
+}
+
+#[gpui::test]
+fn double_click_selects_the_word_under_the_pointer(cx: &mut TestAppContext) {
+    assert_eq!(
+        click_inside_first_word_and_type(cx, InputType::Text, 2),
+        "x world"
+    );
+}
+
+#[gpui::test]
+fn triple_click_selects_the_whole_text(cx: &mut TestAppContext) {
+    assert_eq!(
+        click_inside_first_word_and_type(cx, InputType::Text, 3),
+        "x"
+    );
+}
+
+#[gpui::test]
+fn double_click_in_a_password_selects_the_whole_text(cx: &mut TestAppContext) {
+    assert_eq!(
+        click_inside_first_word_and_type(cx, InputType::Password, 2),
+        "x"
+    );
 }
 
 #[gpui::test]

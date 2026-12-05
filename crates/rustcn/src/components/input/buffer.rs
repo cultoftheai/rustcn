@@ -116,6 +116,18 @@ impl Buffer {
         self.select_to(self.text.len());
     }
 
+    /// Selects `range`, with the caret at its end.
+    pub(crate) fn select_range(&mut self, range: Range<usize>) {
+        self.move_to(range.start);
+        self.select_to(range.end);
+    }
+
+    /// Selects the word, the run of spaces or the punctuation mark at `offset`, like a
+    /// double click.
+    pub(crate) fn select_word(&mut self, offset: usize) {
+        self.select_range(word_at(&self.text, offset));
+    }
+
     /// Removes the selection, or else the grapheme before the caret. Returns whether the text
     /// changed.
     pub(crate) fn backspace(&mut self) -> bool {
@@ -210,6 +222,22 @@ impl Buffer {
             .grapheme_indices(true)
             .find_map(|(ix, _)| (ix > offset).then_some(ix))
             .unwrap_or(self.text.len())
+    }
+}
+
+/// The word boundary segment of `text` at `offset`. At the boundary between two segments it
+/// prefers a word, then the segment after `offset`.
+fn word_at(text: &str, offset: usize) -> Range<usize> {
+    let segments: Vec<Range<usize>> = text
+        .split_word_bound_indices()
+        .map(|(ix, segment)| ix..ix + segment.len())
+        .collect();
+    let after = segments.iter().find(|range| range.contains(&offset));
+    let before = segments.iter().find(|range| range.end == offset);
+    let is_word = |range: &Range<usize>| text[range.clone()].chars().any(char::is_alphanumeric);
+    match (before, after) {
+        (Some(before), Some(after)) if is_word(before) && !is_word(after) => before.clone(),
+        _ => after.or(before).cloned().unwrap_or(offset..offset),
     }
 }
 
@@ -346,6 +374,29 @@ mod tests {
         assert_eq!(buffer.selected(), 2..3);
         buffer.unmark();
         assert_eq!(buffer.marked(), None);
+    }
+
+    #[test]
+    fn select_word_selects_the_segment_at_the_offset() {
+        let text = "hello, big world";
+        let cases = [
+            (0, "hello"),
+            (2, "hello"),
+            (5, "hello"),
+            (6, " "),
+            (7, "big"),
+            (10, "big"),
+            (16, "world"),
+        ];
+        for (offset, expected) in cases {
+            let mut buffer = buffer(text);
+            buffer.select_word(offset);
+            assert_eq!(buffer.selected_text(), expected, "offset {offset}");
+            assert!(!buffer.reversed(), "offset {offset}");
+        }
+        let mut empty = Buffer::default();
+        empty.select_word(0);
+        assert_eq!(empty.selected(), 0..0);
     }
 
     #[test]

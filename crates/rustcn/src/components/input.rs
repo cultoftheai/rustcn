@@ -386,10 +386,21 @@ impl InputState {
         (!self.masked && !text.is_empty()).then(|| text.to_owned())
     }
 
+    /// A click places the caret, a double click selects the word under the pointer (the whole
+    /// text when masked), and a triple click selects the whole text.
     fn mouse_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
-        self.selecting = true;
         let offset = self.offset_for_x(event.position.x);
-        if event.modifiers.shift {
+        self.selecting = event.click_count < 2;
+        match event.click_count {
+            0 | 1 => self.place_caret(offset, event.modifiers.shift, cx),
+            2 if !self.masked => self.navigate(cx, |buffer| buffer.select_word(offset)),
+            _ => self.navigate(cx, Buffer::select_all),
+        }
+    }
+
+    /// Moves the caret to `offset`, or extends the selection to it with `extend`.
+    fn place_caret(&mut self, offset: usize, extend: bool, cx: &mut Context<Self>) {
+        if extend {
             self.navigate(cx, |buffer| buffer.select_to(offset));
         } else {
             self.navigate(cx, |buffer| buffer.move_to(offset));

@@ -1,12 +1,12 @@
 //! Window tests of `Textarea`.
 
 use gpui::{
-    Entity, Focusable, Modifiers, MouseButton, TestAppContext, VisualTestContext, div, point,
-    prelude::*, px,
+    Bounds, Entity, EntityInputHandler, Focusable, Modifiers, MouseButton, Pixels, ScrollDelta,
+    ScrollWheelEvent, TestAppContext, VisualTestContext, div, point, prelude::*, px,
 };
 use rustcn::{Input, InputState, Textarea, TextareaEvent, TextareaState};
 
-use crate::support::{Log, click, measure, open_window, rerender, target};
+use crate::support::{Log, click, measure, multi_click, open_window, rerender, target};
 
 fn new_state(cx: &mut TestAppContext) -> Entity<TextareaState> {
     cx.new(TextareaState::new)
@@ -89,6 +89,115 @@ fn empty_textarea_is_64px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || Textarea::new().w(px(200.)).into_any_element());
     assert_eq!(size.height, px(64.));
     assert_eq!(size.width, px(200.));
+}
+
+/// A window with `build()` in a preview `"preview"` like the one of the demo: centered in
+/// a box at least 288px high, in a 640px column of a scrolling page.
+fn preview_window(
+    cx: &mut TestAppContext,
+    build: impl Fn() -> Textarea + 'static,
+) -> &mut VisualTestContext {
+    open_window(cx, move |_, _| {
+        div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .items_center()
+            .px_8()
+            .child(
+                div().flex_none().w(px(640.)).max_w_full().child(
+                    div().flex().flex_col().overflow_hidden().border_1().child(
+                        div()
+                            .debug_selector(|| "preview".into())
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w_full()
+                            .min_h(px(288.))
+                            .p_10()
+                            .child(build()),
+                    ),
+                ),
+            )
+            .into_any_element()
+    })
+}
+
+/// The window bounds of the caret at the UTF-16 offset `offset`.
+fn caret_bounds(
+    cx: &mut VisualTestContext,
+    state: &Entity<TextareaState>,
+    offset: usize,
+) -> Bounds<Pixels> {
+    cx.update(|window, cx| {
+        state.update(cx, |state, cx| {
+            state.bounds_for_range(offset..offset, Bounds::default(), window, cx)
+        })
+    })
+    .expect("textarea was not painted")
+}
+
+#[gpui::test]
+fn typed_wrapped_text_grows_a_centered_textarea_with_a_max_width(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let textarea = state.clone();
+    let cx = preview_window(cx, move || Textarea::new().state(&textarea).max_w(px(320.)));
+    click(cx, "preview");
+    cx.simulate_input(&"word ".repeat(20));
+    cx.simulate_keystrokes("enter");
+    cx.simulate_input("Second line");
+    let center = cx
+        .debug_bounds("preview")
+        .expect("preview was not rendered")
+        .center()
+        .y;
+    let first_row = caret_bounds(cx, &state, 0);
+    let end = text(cx, &state).len();
+    let last_row = caret_bounds(cx, &state, end);
+    let top = first_row.top() - px(9.);
+    let bottom = center + (center - top);
+    assert!(last_row.top() > first_row.top() + px(20.));
+    assert_eq!(last_row.bottom() + px(9.), bottom);
+}
+
+#[gpui::test]
+fn textarea_with_a_max_height_scrolls_to_the_caret(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea.max_h(px(100.)));
+    click(cx, "textarea");
+    for _ in 0..9 {
+        cx.simulate_input("line");
+        cx.simulate_keystrokes("enter");
+    }
+    cx.simulate_input("last");
+    let bounds = cx
+        .debug_bounds("textarea")
+        .expect("textarea was not rendered");
+    let end = text(cx, &state).len();
+    let caret = caret_bounds(cx, &state, end);
+    assert_eq!(bounds.size.height, px(100.));
+    assert!(caret.top() >= bounds.top(), "{caret:?} in {bounds:?}");
+    assert!(caret.bottom() <= bounds.bottom(), "{caret:?} in {bounds:?}");
+}
+
+#[gpui::test]
+fn wheel_scrolls_a_textarea_with_a_max_height(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea.max_h(px(100.)));
+    click(cx, "textarea");
+    cx.simulate_input("1\n2\n3\n4\n5\n6\n7\n8\n9");
+    let bounds = cx
+        .debug_bounds("textarea")
+        .expect("textarea was not rendered");
+    assert!(caret_bounds(cx, &state, 0).top() < bounds.top());
+    cx.simulate_event(ScrollWheelEvent {
+        position: bounds.center(),
+        delta: ScrollDelta::Pixels(point(px(0.), px(500.))),
+        ..Default::default()
+    });
+    assert_eq!(caret_bounds(cx, &state, 0).top(), bounds.top() + px(9.));
 }
 
 #[gpui::test]
@@ -221,6 +330,28 @@ fn drag_selects_across_lines(cx: &mut TestAppContext) {
     cx.simulate_mouse_up(end, MouseButton::Left, Modifiers::none());
     cx.simulate_keystrokes("secondary-c");
     assert_eq!(clipboard(cx).as_deref(), Some("ab\ncd"));
+}
+
+#[gpui::test]
+fn double_click_selects_the_word_under_the_pointer(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea);
+    set_text(cx, &state, "one two\nthree four");
+    let position = row_start(cx, 1) + point(px(4.), px(0.));
+    multi_click(cx, position, 2);
+    cx.simulate_input("x");
+    assert_eq!(text(cx, &state), "one two\nx four");
+}
+
+#[gpui::test]
+fn triple_click_selects_the_line_under_the_pointer(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = textarea_window(cx, &state, |textarea| textarea);
+    set_text(cx, &state, "one two\nthree four");
+    let position = row_start(cx, 1);
+    multi_click(cx, position, 3);
+    cx.simulate_input("x");
+    assert_eq!(text(cx, &state), "one two\nx");
 }
 
 #[gpui::test]
