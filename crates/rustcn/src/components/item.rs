@@ -111,7 +111,8 @@ pub struct ItemTitle {
     children: Vec<AnyElement>,
 }
 
-/// The muted description of an [`Item`], cut to two lines.
+/// The muted description of an [`Item`], cut to two lines and clipped to its box. Pass a
+/// [`ClampedText`](crate::ClampedText) child to end a cut text with an ellipsis.
 #[derive(Default)]
 pub struct ItemDescription {
     style: StyleRefinement,
@@ -496,7 +497,8 @@ impl ItemDescription {
             .line_height(metrics.description_line_height)
             .font_weight(FontWeight::NORMAL)
             .text_color(theme.muted_foreground)
-            .line_clamp(2);
+            .line_clamp(2)
+            .overflow_hidden();
         description.style().refine(&self.style);
         description.children(self.children)
     }

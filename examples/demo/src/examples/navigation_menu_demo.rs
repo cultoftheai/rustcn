@@ -76,7 +76,7 @@ fn list_item(
         <NavigationMenuLink id={id}>
             <div flex flex_col gap_1 text_size={cx.theme().text_sm} flex_1 min_w_0>
                 <div line_height={px(14.)} font_weight={FontWeight::MEDIUM}>{title}</div>
-                <div line_clamp={2} text_ellipsis text_color={cx.theme().muted_foreground}>{description}</div>
+                <div text_color={cx.theme().muted_foreground}>{ClampedText::new(description, 2)}</div>
             </div>
         </NavigationMenuLink>
     }

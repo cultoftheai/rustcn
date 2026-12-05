@@ -8,6 +8,7 @@
 mod macros;
 
 mod assets;
+mod clamped_text;
 mod components;
 mod cover;
 mod flip;
@@ -19,6 +20,7 @@ mod one_line;
 mod theme;
 
 pub use assets::Assets;
+pub use clamped_text::ClampedText;
 pub use components::accordion::{Accordion, AccordionItem};
 pub use components::alert::{Alert, AlertVariant};
 pub use components::alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
@@ -207,9 +209,9 @@ pub mod prelude {
         CarouselContent, CarouselItem, CarouselNext, CarouselOrientation, CarouselPrevious,
         CartesianGrid, ChartConfig, ChartConfigItem, ChartContainer, ChartContainerChild,
         ChartLegend, ChartLegendContent, ChartRow, ChartTooltip, ChartTooltipContent,
-        ChartTooltipIndicator, ChartTooltipItem, Checkbox, CodeBlock, CodeBlockActions,
-        CodeBlockChild, CodeBlockContent, CodeBlockContentChild, CodeBlockCopyButton,
-        CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
+        ChartTooltipIndicator, ChartTooltipItem, Checkbox, ClampedText, CodeBlock,
+        CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
+        CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
         CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, Collapsible,
         CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxChips, ComboboxContent,
         ComboboxEntry, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel,

@@ -149,9 +149,9 @@ impl MessageScrollerStreaming {
                 bg={background}
             >
                 <div h={px(56.)} w_full px_3 py_2p5 text_size={theme.text_sm}>
-                    <div w_full line_clamp=2 text_ellipsis opacity={if self.busy { 0.6 } else { 1. }}>
+                    <div w_full opacity={if self.busy { 0.6 } else { 1. }}>
                         if let Some(text) = next {
-                            {text}
+                            {ClampedText::new(text, 2)}
                         } else {
                             <div text_color={theme.muted_foreground}>"No messages queued. Reset the stream."</div>
                         }
