@@ -104,6 +104,24 @@ fn input_is_32px_high(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn file_input_is_32px_high(cx: &mut TestAppContext) {
+    let size = measure(cx, || {
+        Input::new().input_type(InputType::File).into_any_element()
+    });
+    assert_eq!(size.height, px(32.));
+}
+
+#[gpui::test]
+fn disabled_file_input_opens_no_dialog(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let cx = input_window(cx, &state, |input| {
+        input.input_type(InputType::File).disabled(true)
+    });
+    click(cx, "input");
+    assert!(cx.update(|_, cx| state.read(cx).paths().is_empty()));
+}
+
+#[gpui::test]
 fn styled_width_overrides_full_width(cx: &mut TestAppContext) {
     let size = measure(cx, || Input::new().w(px(120.)).into_any_element());
     assert_eq!(size.width, px(120.));

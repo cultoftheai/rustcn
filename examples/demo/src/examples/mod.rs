@@ -224,6 +224,7 @@ mod input_demo;
 mod input_disabled;
 mod input_field;
 mod input_fieldgroup;
+mod input_file;
 mod input_form;
 mod input_grid;
 mod input_group_block_end;
@@ -722,6 +723,7 @@ pub fn all() -> Vec<Example> {
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),
         view_example!(input_fieldgroup, InputFieldgroup),
+        element_example!(input_file, cx),
         view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
         element_example!(input_group_block_end),
