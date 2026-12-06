@@ -1,6 +1,9 @@
 //! shadcn `<Alert>`.
 
-use gpui::{AnyElement, App, Div, FontWeight, Hsla, StyleRefinement, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Div, FontWeight, Hsla, Refineable, StyleRefinement, Window, div, prelude::*,
+    px,
+};
 
 use crate::theme::{ActiveTheme, Theme};
 
@@ -79,12 +82,24 @@ impl RenderOnce for Alert {
                 .child(text_column(texts)),
             None => frame.flex_col().gap_0p5().children(texts),
         };
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(
             self.action
                 .map(|action| div().absolute().top_2().right_2().child(action)),
         )
     }
+}
+
+/// Applies the user style after the base styles. GPUI replaces the whole text style of an
+/// element on refine, so a user `text_color` would drop the alert text size: the user text
+/// properties are merged into the base ones instead.
+fn refine_style(root: &mut Div, style: &StyleRefinement) {
+    let mut text = root.style().text.clone().unwrap_or_default();
+    if let Some(user_text) = &style.text {
+        text.refine(user_text);
+    }
+    root.style().refine(style);
+    root.style().text = Some(text);
 }
 
 /// The box of an alert: border, colors and padding. The layout is set by the caller.

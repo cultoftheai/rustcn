@@ -36,7 +36,7 @@ Alert::new()
 
 ## Basic
 
-A basic alert with a title and description.
+A basic alert with an icon, title and description.
 
 <ComponentPreview name="alert_basic" compact />
 
