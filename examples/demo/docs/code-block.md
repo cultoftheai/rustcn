@@ -78,7 +78,7 @@ markup! {
                 cx.notify();
             })}
         >
-            {Icon::new(IconName::WrapText)}
+            {Icon::new(IconName::WrapText).size_3()}
         </Button>
         <CodeBlockCopyButton value={OUTPUT} />
     </CodeBlockActions>
@@ -132,6 +132,8 @@ Cap the height with `max_h` on `CodeBlockContent`. The content scrolls inside th
 
 `CodeBlockFooter` is a slot below the content. For Show More, cap the content while it is collapsed and put a ghost `ExtraSmall` `Button` in the footer.
 
+<ComponentPreview name="code_block_show_more" compact />
+
 ```rust
 let content = CodeBlockContent::new().line_numbers(true).child(CODE);
 let content = if self.expanded {
@@ -156,8 +158,6 @@ markup! {
     </CodeBlockFooter>
 }
 ```
-
-<ComponentPreview name="code_block_show_more" compact />
 
 To keep a long block from taking over the page, raise the cap instead of removing it. The expanded content scrolls.
 

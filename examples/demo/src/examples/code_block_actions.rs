@@ -39,7 +39,7 @@ impl Render for CodeBlockActionsExample {
                                     cx.notify();
                                 })}
                             >
-                                {Icon::new(IconName::WrapText)}
+                                {Icon::new(IconName::WrapText).size_3()}
                             </Button>
                             <Button
                                 variant={ButtonVariant::Ghost}
@@ -47,7 +47,7 @@ impl Render for CodeBlockActionsExample {
                                 text_color={muted}
                                 on_click={|_, _, cx| download(OUTPUT, "lint.log", cx)}
                             >
-                                {Icon::new(IconName::Download)}
+                                {Icon::new(IconName::Download).size_3()}
                             </Button>
                             <CodeBlockCopyButton value={OUTPUT} />
                         </CodeBlockActions>

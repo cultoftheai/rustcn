@@ -440,10 +440,10 @@ impl RenderOnce for CodeBlockCopyButton {
             .id(self.id)
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::IconExtraSmall)
-            .text_color(window.text_style().color)
+            .idle_foreground(window.text_style().color)
             .on_click(move |_, _, cx| state.update(cx, |state, cx| state.copy(value.clone(), cx)));
         button.style().refine(&self.style);
-        button.child(Icon::new(icon))
+        button.child(Icon::new(icon).size_3())
     }
 }
 
