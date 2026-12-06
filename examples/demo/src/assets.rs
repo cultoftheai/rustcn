@@ -11,12 +11,16 @@ macro_rules! images {
     };
 }
 
-/// The local copies of the images that the shadcn examples load from the web. Examples show
-/// them with `img("images/<file>")`.
-const IMAGES: [(&str, &[u8]); 20] = images![
+/// The local copies of the images that the shadcn examples load from the web, and the
+/// drawings that they inline as SVG. Examples show them with `img("images/<file>")`, and the
+/// drawings with `svg().path("images/<file>")`.
+const IMAGES: [(&str, &[u8]); 23] = images![
     "images/avatar-02.png",
     "images/avatar-03.png",
     "images/avatar-10.png",
+    "images/chart-tooltip-indicator-arrow.svg",
+    "images/chart-tooltip-label-arrow.svg",
+    "images/chart-tooltip-name-arrow.svg",
     "images/coffee-shop-conversations.png",
     "images/digital-rain.png",
     "images/evilrabbit.png",
