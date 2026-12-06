@@ -16,7 +16,7 @@ impl Render for ReasoningDuration {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
         markup! {
-            <Trace max_w={px(384.)}>
+            <Trace max_w={px(384.)} text_size={cx.theme().text_sm}>
                 <TraceCollapsible
                     open={self.open}
                     on_open_change={move |open, _, cx| view.update(cx, |this, cx| {
