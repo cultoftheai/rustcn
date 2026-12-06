@@ -77,11 +77,9 @@ markup! {
 }
 ```
 
-`Field` is the core wrapper for a single field.
-
-`FieldContent` is a flex column that groups label and description. Not required if you have no description.
-
-Wrap related fields with `FieldGroup`, and use `FieldSet` with `FieldLegend` for semantic grouping.
+- `Field` is the core wrapper for a single field.
+- `FieldContent` is a flex column that groups label and description. Not required if you have no description.
+- Wrap related fields with `FieldGroup`, and use `FieldSet` with `FieldLegend` for semantic grouping.
 
 ## Input
 
@@ -129,11 +127,9 @@ Stack `Field` components with `FieldGroup`. Add `FieldSeparator` to divide them.
 
 ## Validation and Errors
 
-Add the `invalid` attribute to `Field` to switch the entire block into an error state.
-
-Add the `invalid` attribute on the control itself to show its error style.
-
-Render `FieldError` immediately after the control or inside `FieldContent` to keep error messages aligned with the field.
+- Add the `invalid` attribute to `Field` to switch the entire block into an error state.
+- Add the `invalid` attribute on the control itself to show its error style.
+- Render `FieldError` immediately after the control or inside `FieldContent` to keep error messages aligned with the field.
 
 ```rust
 markup! {

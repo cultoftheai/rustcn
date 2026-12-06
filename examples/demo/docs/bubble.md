@@ -44,7 +44,12 @@ BubbleGroup::new()
 
 ## Features
 
-Seven visual variants, from a strong primary bubble to unframed ghost content. Start and end alignment for sender and receiver bubbles. Reactions that anchor to the bubble edge with configurable side and alignment. Bubbles size to their content, up to 80% of the container width. Clickable content with `on_click` for button bubbles. Customizable styling through the `Styled` methods on every part.
+- Seven visual variants, from a strong primary bubble to unframed ghost content
+- Start and end alignment for sender and receiver bubbles
+- Reactions that anchor to the bubble edge with configurable side and alignment
+- Bubbles size to their content, up to 80% of the container width
+- Clickable content with `on_click` for button bubbles
+- Customizable styling through the `Styled` methods on every part
 
 ## Variants
 

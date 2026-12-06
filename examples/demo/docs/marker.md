@@ -31,7 +31,10 @@ Marker::new()
 
 ## Features
 
-Inline marker, bordered row, and labeled separator variants. An icon slot in front of the content. Clickable markers with `on_click`, and link markers with `link`. Custom styles through the `Styled` attributes of the marker.
+- Inline marker, bordered row, and labeled separator variants
+- An icon slot in front of the content
+- Clickable markers with `on_click`, and link markers with `link`
+- Custom styles through the `Styled` attributes of the marker
 
 ## Variants
 

@@ -43,7 +43,12 @@ AttachmentGroup::new().child(
 
 ## Features
 
-Icon and image media through `AttachmentMedia`. Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling. Three sizes and horizontal or vertical orientation. A full-card `on_click` while the actions stay independently clickable. A scrollable `AttachmentGroup`. Custom styling through the style attributes of `Attachment`.
+- Icon and image media through `AttachmentMedia`
+- Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling
+- Three sizes and horizontal or vertical orientation
+- A full-card `on_click` while the actions stay independently clickable
+- A scrollable `AttachmentGroup`
+- Custom styling through the style attributes of `Attachment`
 
 ## Image
 

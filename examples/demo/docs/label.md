@@ -5,7 +5,9 @@ description: Renders an accessible label associated with controls.
 
 <ComponentPreview name="label_demo" />
 
-For form fields, use the `Field` component which includes built-in label, description, and error handling.
+<Callout>
+  For form fields, use the `Field` component which includes built-in label, description, and error handling.
+</Callout>
 
 ## Usage
 

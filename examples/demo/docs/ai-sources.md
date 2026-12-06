@@ -53,7 +53,9 @@ markup! {
 
 ## Accessibility
 
-Each source is a `TraceLine` with an `on_click` that opens the page in the browser. The arrow-up-right icon says that the line opens a page. The count in the trigger, like "Used 3 sources", tells the reader what opens before they open it.
+- Each source is a `TraceLine` with an `on_click` that opens the page in the browser.
+- The arrow-up-right icon says that the line opens a page.
+- The count in the trigger, like "Used 3 sources", tells the reader what opens before they open it.
 
 ## API Reference
 

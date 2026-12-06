@@ -34,7 +34,11 @@ InputGroup::new()
 
 ## Align
 
-Use the `align` attribute on `InputGroupAddon` to position the addon relative to the input. The group places each addon by its `align`, wherever you add it.
+Use the `align` attribute on `InputGroupAddon` to position the addon relative to the input.
+
+<Callout>
+  The group places each addon by its `align`, wherever you add it, so the focus moves through the addons and the input in the order they are shown.
+</Callout>
 
 Use `align={InputGroupAddonAlign::InlineStart}` to position the addon at the start of the input. This is the default.
 
