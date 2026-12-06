@@ -64,7 +64,7 @@ fn slot_is_32px_square(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn separated_input_otp_is_224px_wide(cx: &mut TestAppContext) {
+fn separated_input_otp_is_208px_wide(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         InputOtp::new()
             .child(group(0..3))
@@ -72,7 +72,7 @@ fn separated_input_otp_is_224px_wide(cx: &mut TestAppContext) {
             .child(group(3..6))
             .into_any_element()
     });
-    assert_eq!((size.width, size.height), (px(224.), px(32.)));
+    assert_eq!((size.width, size.height), (px(208.), px(32.)));
 }
 
 #[gpui::test]

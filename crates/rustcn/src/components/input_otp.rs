@@ -254,7 +254,6 @@ impl InputOtp {
             .relative()
             .flex()
             .items_center()
-            .gap_2()
             .text_color(theme.foreground)
             .when(self.disabled, |root| root.opacity(0.5).cursor_not_allowed())
     }
