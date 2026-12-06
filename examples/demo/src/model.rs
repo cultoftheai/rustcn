@@ -97,12 +97,16 @@ impl PartialEq for Example {
 /// expanded source.
 pub const PREVIEW_HEIGHT: f32 = 288.;
 
+/// The default padding around the example (shadcn `p-10`).
+pub const PREVIEW_PADDING: f32 = 40.;
+
 /// How the area of a live example is laid out, like `previewClassName` and `align` on
 /// `<ComponentPreview>` in the shadcn docs.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PreviewLayout {
-    /// The minimum height of the area in pixels, or `None` to fit the example (`h-auto`).
-    pub min_height: Option<f32>,
+    pub height: PreviewHeight,
+    /// The padding around the example in pixels: top, right, bottom and left.
+    pub padding: [f32; 4],
     pub align: PreviewAlign,
     /// Whether the example renders with a blue primary color (`theme-blue`).
     pub blue: bool,
@@ -111,11 +115,23 @@ pub struct PreviewLayout {
 impl Default for PreviewLayout {
     fn default() -> Self {
         Self {
-            min_height: Some(PREVIEW_HEIGHT),
+            height: PreviewHeight::AtLeast(PREVIEW_HEIGHT),
+            padding: [PREVIEW_PADDING; 4],
             align: PreviewAlign::Center,
             blue: false,
         }
     }
+}
+
+/// The height of a preview area in pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PreviewHeight {
+    /// Fits the example (`h-auto`).
+    Fit,
+    /// Exactly this high, so the example can fill it (`h-96`).
+    Exact(f32),
+    /// At least this high (`min-h-[560px]`).
+    AtLeast(f32),
 }
 
 /// Where the example sits vertically in its preview area.

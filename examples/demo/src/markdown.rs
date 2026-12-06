@@ -8,7 +8,9 @@
 
 use pulldown_cmark::{Event, HeadingLevel, MetadataBlockKind, Options, Parser, Tag, TagEnd};
 
-use crate::model::{Block, Example, Group, Page, PreviewAlign, PreviewLayout, Span, Table};
+use crate::model::{
+    Block, Example, Group, Page, PreviewAlign, PreviewHeight, PreviewLayout, Span, Table,
+};
 
 /// Parses a page; `examples` are the examples `<ComponentPreview>` can name.
 pub fn parse_page(source: &str, examples: &[Example]) -> Result<Page, String> {
@@ -207,15 +209,19 @@ fn parse_directive(html: &str, examples: &[Example]) -> Result<Block, String> {
 }
 
 /// The attributes of `<ComponentPreview>`: the example `name`, and `compact`, `height`,
-/// `align` and `theme` for the layout of its area.
+/// `min-height`, `padding`, `align` and `theme` for the layout of its area.
 fn parse_preview(attributes: &str, examples: &[Example]) -> Result<Block, String> {
     let mut name = None;
     let mut layout = PreviewLayout::default();
     for (key, value) in parse_attributes(attributes)? {
         match (key, value) {
             ("name", Some(value)) => name = Some(value),
-            ("compact", None) => layout.min_height = None,
-            ("height", Some(value)) => layout.min_height = Some(parse_height(value)?),
+            ("compact", None) => layout.height = PreviewHeight::Fit,
+            ("height", Some(value)) => layout.height = PreviewHeight::Exact(parse_pixels(value)?),
+            ("min-height", Some(value)) => {
+                layout.height = PreviewHeight::AtLeast(parse_pixels(value)?)
+            }
+            ("padding", Some(value)) => layout.padding = parse_padding(value)?,
             ("align", Some(value)) => layout.align = parse_align(value)?,
             ("theme", Some("blue")) => layout.blue = true,
             _ => return Err(unsupported_attribute("ComponentPreview", key, value)),
@@ -229,10 +235,25 @@ fn parse_preview(attributes: &str, examples: &[Example]) -> Result<Block, String
         .ok_or_else(|| format!("no example is named `{name}`"))
 }
 
-fn parse_height(value: &str) -> Result<f32, String> {
+fn parse_pixels(value: &str) -> Result<f32, String> {
     value
         .parse()
-        .map_err(|_| format!("`height=\"{value}\"` is not a number of pixels"))
+        .map_err(|_| format!("`{value}` is not a number of pixels"))
+}
+
+/// One to four sizes in pixels, like the CSS `padding` shorthand.
+fn parse_padding(value: &str) -> Result<[f32; 4], String> {
+    let sizes = value
+        .split_whitespace()
+        .map(parse_pixels)
+        .collect::<Result<Vec<_>, _>>()?;
+    match sizes[..] {
+        [all] => Ok([all; 4]),
+        [vertical, horizontal] => Ok([vertical, horizontal, vertical, horizontal]),
+        [top, horizontal, bottom] => Ok([top, horizontal, bottom, horizontal]),
+        [top, right, bottom, left] => Ok([top, right, bottom, left]),
+        _ => Err(format!("`padding=\"{value}\"` needs one to four sizes")),
+    }
 }
 
 fn parse_align(value: &str) -> Result<PreviewAlign, String> {
@@ -459,24 +480,39 @@ use rustcn::Alert;
             other => panic!("not a preview: {other:?}"),
         };
         assert_eq!(
-            layout("<ComponentPreview name=\"alert_demo\" />").min_height,
-            Some(288.)
+            layout("<ComponentPreview name=\"alert_demo\" />"),
+            PreviewLayout {
+                height: PreviewHeight::AtLeast(288.),
+                padding: [40.; 4],
+                align: PreviewAlign::Center,
+                blue: false,
+            }
         );
         assert_eq!(
-            layout("<ComponentPreview name=\"alert_demo\" compact />"),
+            layout("<ComponentPreview name=\"alert_demo\" compact padding=\"64 40 32\" />"),
             PreviewLayout {
-                min_height: None,
+                height: PreviewHeight::Fit,
+                padding: [64., 40., 32., 40.],
                 ..PreviewLayout::default()
             }
         );
         assert_eq!(
             layout(
-                "<ComponentPreview name=\"alert_demo\" height=\"560\" align=\"end\" theme=\"blue\" />"
+                "<ComponentPreview name=\"alert_demo\" min-height=\"560\" padding=\"32\" align=\"end\" theme=\"blue\" />"
             ),
             PreviewLayout {
-                min_height: Some(560.),
+                height: PreviewHeight::AtLeast(560.),
+                padding: [32.; 4],
                 align: PreviewAlign::End,
                 blue: true,
+            }
+        );
+        assert_eq!(
+            layout("<ComponentPreview name=\"alert_demo\" height=\"384\" padding=\"0 8\" />"),
+            PreviewLayout {
+                height: PreviewHeight::Exact(384.),
+                padding: [0., 8., 0., 8.],
+                ..PreviewLayout::default()
             }
         );
     }
@@ -491,6 +527,10 @@ use rustcn::Alert;
         assert!(error("<ComponentPreview name=\"alert_demo\" height=\"tall\" />").contains("tall"));
         assert!(error("<ComponentPreview name=\"alert_demo\" align=\"top\" />").contains("top"));
         assert!(error("<ComponentPreview compact />").contains("name"));
+        assert!(
+            error("<ComponentPreview name=\"alert_demo\" padding=\"1 2 3 4 5\" />")
+                .contains("one to four")
+        );
         assert!(error("<Callout icon=\"info\">\n  Text.\n</Callout>").contains("icon"));
         assert!(error("<Callout>\n  One.\n\n  Two.\n</Callout>").contains("</Callout>"));
     }

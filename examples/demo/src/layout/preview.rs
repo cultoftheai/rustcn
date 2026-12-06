@@ -1,8 +1,8 @@
 //! A live example above its source code, like `<ComponentPreview>` in the shadcn docs.
 
 use gpui::{
-    Context, Div, IntoElement, ScrollHandle, Window, div, linear_color_stop, linear_gradient,
-    prelude::*, px,
+    Context, Div, IntoElement, ScrollHandle, Stateful, Window, div, linear_color_stop,
+    linear_gradient, prelude::*, px,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
@@ -10,7 +10,7 @@ use rustcn::prelude::*;
 use super::code::{code_background, code_text, contain_scroll, copy_button, scrolling_code};
 use super::scoped_theme::{BuildChild, ScopedTheme, blue_theme};
 use crate::docs::Docs;
-use crate::model::{Example, PREVIEW_HEIGHT, Preview, PreviewAlign, PreviewLayout};
+use crate::model::{Example, PREVIEW_HEIGHT, Preview, PreviewAlign, PreviewHeight, PreviewLayout};
 /// Lines of source shown before "View Code" is clicked.
 const COLLAPSED_LINES: usize = 3;
 
@@ -37,7 +37,7 @@ impl Docs {
         };
         markup! {
             <div flex flex_col overflow_hidden rounded_2xl border_1 border_color={border}>
-                {preview_area(layout).child(preview)}
+                {preview_area(ix, layout).child(preview)}
                 <div border_t_1 border_color={border} bg={background}>
                     {source}
                 </div>
@@ -89,12 +89,27 @@ impl Docs {
     }
 }
 
-/// The area that centers the example horizontally and places it vertically.
-fn preview_area(layout: PreviewLayout) -> Div {
-    let area = div().flex().justify_center().w_full().p_10();
-    let area = match layout.min_height {
-        Some(height) => area.min_h(px(height)),
-        None => area,
+/// Text in the preview inherits the size of the shadcn docs article (`sm:text-[15px]`).
+const PREVIEW_TEXT_SIZE: f32 = 15.;
+
+/// The area that centers the example horizontally and places it vertically. Its id keeps
+/// the element state of an example apart when the page shows it more than once.
+fn preview_area(ix: usize, layout: PreviewLayout) -> Stateful<Div> {
+    let [top, right, bottom, left] = layout.padding.map(px);
+    let area = div()
+        .id(("preview", ix))
+        .flex()
+        .justify_center()
+        .w_full()
+        .pt(top)
+        .pr(right)
+        .pb(bottom)
+        .pl(left)
+        .text_size(px(PREVIEW_TEXT_SIZE));
+    let area = match layout.height {
+        PreviewHeight::Fit => area,
+        PreviewHeight::Exact(height) => area.h(px(height)),
+        PreviewHeight::AtLeast(height) => area.min_h(px(height)),
     };
     match layout.align {
         PreviewAlign::Start => area.items_start(),

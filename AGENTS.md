@@ -92,7 +92,7 @@ with existing components; their page is `docs/ai-<element>.md`.
 
    | Markdown | Shown as |
    |---|---|
-   | `<ComponentPreview name="alert_demo" />` on its own line | The live example `alert_demo` with its code |
+   | `<ComponentPreview name="alert_demo" />` on its own line | The live example `alert_demo` with its code. When shadcn shows the same example on several pages, or twice on one page, name the same example again: do not copy it. |
    | `## Heading` | A section heading, also listed in "On This Page" |
    | A paragraph | Text. Inline code in backticks is shown as code. |
    | A fenced code block with `rust` as its language | A code block with syntax highlighting and a copy button |
@@ -106,11 +106,14 @@ with existing components; their page is `docs/ai-<element>.md`.
    | shadcn | Attribute | Preview area |
    |---|---|---|
    | `previewClassName="h-auto"` | `compact` | Fits the example, without the 288px minimum |
-   | `previewClassName="h-56"`, `min-h-[560px]` | `height="224"`, `height="560"` | At least that many pixels high (the desktop value) |
+   | `previewClassName="h-56"` | `height="224"` | Exactly that many pixels high, so an example with `h_full` fills it |
+   | `previewClassName="min-h-[560px]"` | `min-height="560"` | At least that many pixels high |
+   | `p-0`, `p-6`, `px-10 pt-16 pb-8` in `previewClassName` | `padding="0"`, `padding="24"`, `padding="64 40 32"` | That padding in pixels, like the CSS shorthand, instead of 40 on every side |
    | `align="start"` or `align="end"` | `align="start"` or `align="end"` | The example at the top or the bottom |
    | `theme-blue` in `previewClassName` | `theme="blue"` | The example with the blue primary, chart and sidebar primary colors |
 
-   For example `<ComponentPreview name="bubble_demo" compact theme="blue" />`.
+   Use the desktop value of responsive classes (`h-auto sm:h-72 p-6` is the default height with
+   `padding="24"`). For example `<ComponentPreview name="bubble_demo" compact theme="blue" />`.
 
    Inside a table cell, escape a pipe as a backslash followed by a pipe, also in inline code.
 
@@ -148,7 +151,7 @@ with existing components; their page is `docs/ai-<element>.md`.
    ```
 
    The tests parse every page, render it in light and dark mode, expand the code of every
-   example, and check that every registered example is shown exactly once. A page that does
+   example, and check that every registered example is shown. A page that does
    not parse fails with its file name and the reason. Then run `cargo run -p rustcn_demo`
    and compare the page with the shadcn page side by side.
    `cargo run -p rustcn_demo -- <page> [light|dark] [section]` opens the page
@@ -156,8 +159,10 @@ with existing components; their page is `docs/ai-<element>.md`.
 
 ### Porting tips
 
-- The preview area centers the example and is at least 288px high, unless its
-  `<ComponentPreview>` sets `compact`, `height` or `align`. Translate the shadcn
+- The preview area centers the example, is at least 288px high, has 40px padding and a
+  15px text size, unless its `<ComponentPreview>` sets `compact`, `height`, `min-height`,
+  `padding` or `align`. Do not set `text_sm` on an example only to shrink inherited text:
+  shadcn previews inherit 15px too. Translate the shadcn
   width classes to `max_w`: `max-w-xs` is `px(320.)`, `max-w-sm` is `px(384.)`,
   `max-w-md` is `px(448.)`.
 - Tailwind classes map to GPUI style methods: `flex gap-2` becomes `flex gap_2`,
