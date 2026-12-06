@@ -45,11 +45,12 @@ impl Sidebar07 {
     }
 
     /// The header: the trigger, a vertical separator and the breadcrumb, 64px high, 48px when
-    /// the sidebar is collapsed.
+    /// the sidebar is collapsed to its icons (never below `md:`, where it is a sheet).
     fn header(&self, window: &Window) -> impl IntoElement {
         let wide = window.viewport_size().width >= MD;
+        let icons = wide && !self.open;
         markup! {
-            <div flex flex_none items_center gap_2 h={if self.open { px(64.) } else { px(48.) }}>
+            <div flex flex_none items_center gap_2 h={if icons { px(48.) } else { px(64.) }}>
                 <div flex items_center gap_2 px_4>
                     <SidebarTrigger ml={px(-4.)} />
                     {header_separator()}
@@ -94,9 +95,12 @@ impl Sidebar07 {
         }
     }
 
-    /// The width of the body content: the window minus the sidebar and the 16px padding.
+    /// The width of the body content: the window minus the sidebar (none below `md:`, where it
+    /// is a sheet) and the 16px padding.
     fn content_width(&self, window_width: Pixels) -> Pixels {
-        let sidebar = if self.open {
+        let sidebar = if window_width < MD {
+            px(0.)
+        } else if self.open {
             SIDEBAR_WIDTH
         } else {
             SIDEBAR_ICON_WIDTH
@@ -108,6 +112,7 @@ impl Sidebar07 {
 impl Render for Sidebar07 {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
+        let expanded = self.open || window.viewport_size().width < MD;
         markup! {
             <SidebarProvider
                 size_full
@@ -120,7 +125,7 @@ impl Render for Sidebar07 {
                     <SidebarHeader>{team_switcher::team_switcher(self, cx)}</SidebarHeader>
                     <SidebarContent>
                         {nav_main::nav_main(self, cx)}
-                        if self.open {
+                        if expanded {
                             {nav_projects::nav_projects(self, cx)}
                         }
                     </SidebarContent>

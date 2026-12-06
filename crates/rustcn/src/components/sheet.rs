@@ -53,6 +53,7 @@ pub struct Sheet {
     description: Option<AnyElement>,
     footer: Option<SheetFooter>,
     on_close: Option<CloseHandler>,
+    in_place: bool,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -80,9 +81,18 @@ impl Sheet {
             description: None,
             footer: None,
             on_close: None,
+            in_place: false,
             style: StyleRefinement::default(),
             children: Vec::new(),
         }
+    }
+
+    /// Paints the sheet where it is in the tree instead of in GPUI's deferred pass, so a popup
+    /// inside it (a `DropdownMenu`) can open: GPUI panics on a deferred draw inside another.
+    /// The caller must paint the sheet after the content it covers.
+    pub(crate) fn in_place(mut self) -> Self {
+        self.in_place = true;
+        self
     }
 
     /// Overrides the element id, which keys the sheet state and its animations.
@@ -147,6 +157,7 @@ impl RenderOnce for Sheet {
         let handle = state.read(cx).handle.clone();
         let viewport = window.viewport_size();
         let id = self.id.clone();
+        let in_place = self.in_place;
         let on_close = self.on_close.clone().filter(|_| interactive);
         let panel = self.panel(interactive, &handle, viewport, inset, cx.theme());
         let backdrop = fade(
@@ -154,9 +165,11 @@ impl RenderOnce for Sheet {
             backdrop(viewport, interactive, on_close).child(panel),
             phase,
         );
-        deferred(anchored().position(point(px(0.), px(0.))).child(backdrop))
-            .with_priority(1)
-            .into_any_element()
+        let overlay = anchored().position(point(px(0.), px(0.))).child(backdrop);
+        if in_place {
+            return overlay.into_any_element();
+        }
+        deferred(overlay).with_priority(1).into_any_element()
     }
 }
 

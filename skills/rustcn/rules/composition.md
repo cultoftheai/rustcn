@@ -170,7 +170,8 @@ A popup that opens inside the panel (`Select`, `NativeSelect`, `Combobox`, `Drop
 `Popover`, `HoverCard`, `Tooltip`) asks for another deferred pass, and GPUI panics:
 `cannot call defer_draw during deferred drawing`. In an overlay, use controls that do not
 pop up: `RadioGroup`, `ToggleGroup`, `Checkbox`, `Switch`, `Input`. Or move the choice out
-of the overlay.
+of the overlay. The sheet of a `Sidebar` below 768px is the exception: it is painted in place,
+so the `DropdownMenu`s of the sidebar open in it.
 
 **Incorrect:**
 

@@ -184,7 +184,11 @@ markup! {
 Any app with navigation on the side uses `SidebarProvider`. Start from the sidebar-07 or
 dashboard-01 block ([Start from a block](#start-from-a-block)). It is a full-size row: the
 `Sidebar` passed in `sidebar=` and the children (a `SidebarInset`) beside it. The view owns
-`open`; cmd-b / ctrl-b and `SidebarTrigger` toggle it.
+`open`; cmd-b / ctrl-b and `SidebarTrigger` toggle it. Below 768px of window width the sidebar
+takes no space and the inset fills the window: the trigger opens the sidebar as a 288px sheet,
+whose open state the provider keeps itself (`open` does not change). Widths you compute from
+the sidebar (see [Responsive layouts](#responsive-layouts)) leave it out there, and content you
+hide while the sidebar shows only icons shows in the sheet.
 
 **Incorrect:**
 
@@ -397,15 +401,15 @@ fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoEl
 }
 ```
 
-The same applies to showing a `Sidebar` or a `Sheet` for navigation, or a `Dialog` or a
-`Drawer` for a form: decide from the width.
+The same applies to showing a `Dialog` or a `Drawer` for a form: decide from the width. A
+`Sidebar` does it itself: below 768px it is a sheet that `SidebarTrigger` opens.
 
 A shadcn container query (`@container`, `@xl/main:`, `@[540px]/card:`) depends on the width
 of a box, not of the window. Get that width one of two ways:
 
 - **Compute it** when the widths around the box are known. dashboard-01's `layout.rs`
-  subtracts the sidebar and the inset margin from the window width, and derives the card
-  columns and the card width from the result.
+  subtracts the sidebar and the inset margin from the window width (nothing below 768px), and
+  derives the card columns and the card width from the result.
 - **Measure it** when they are not. Keep the width in the view, read it from the bounds of
   the children after layout, and draw again when it changes. The first frame uses the window
   width. The data table of dashboard-01 and login-04 do this.

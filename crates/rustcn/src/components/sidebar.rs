@@ -7,9 +7,10 @@ use std::{
 };
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, Entity, FocusHandle,
-    FontWeight, Hsla, KeyBinding, MouseButton, Pixels, SharedString, Stateful, StyleRefinement,
-    TextStyleRefinement, Window, deferred, div, point, prelude::*, px, relative, transparent_black,
+    AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, Empty, Entity,
+    FocusHandle, FontWeight, Hsla, KeyBinding, MouseButton, Pixels, SharedString, Stateful,
+    StyleRefinement, TextStyleRefinement, Window, deferred, div, point, prelude::*, px, relative,
+    transparent_black,
 };
 
 use crate::{
@@ -17,6 +18,7 @@ use crate::{
         button::{Button, ButtonSize, ButtonVariant},
         input::{Input, InputState},
         separator::Separator,
+        sheet::{Sheet, SheetSide},
         skeleton::Skeleton,
         tooltip::{Tooltip, TooltipAlign, TooltipSide},
     },
@@ -32,6 +34,12 @@ gpui::actions!(sidebar, [ToggleSidebar]);
 
 /// The key context of a [`SidebarProvider`].
 const KEY_CONTEXT: &str = "Sidebar";
+
+/// Below this window width the sidebar is a sheet (shadcn `useIsMobile`).
+const MOBILE_BREAKPOINT: Pixels = px(768.);
+
+/// The width of the sheet of the mobile sidebar (`--sidebar-width-mobile`).
+const MOBILE_WIDTH: Pixels = px(288.);
 
 /// The hover group of a [`SidebarRail`], which shows its line.
 const RAIL_GROUP: &str = "sidebar-rail";
@@ -111,6 +119,11 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// The root of a sidebar layout: a full-size row with the [`Sidebar`] on its side and the
 /// children (usually a [`SidebarInset`]) next to it. It holds the open state that the view
 /// passes with [`SidebarProvider::open`] and shares it with every part inside.
+///
+/// Below 768px of window width the sidebar takes no space: it is a 288px [`Sheet`] that
+/// the trigger and the keyboard shortcut open and close. Like shadcn's
+/// `openMobile`, the provider keeps that open state itself, apart from `open`, which the
+/// mobile sheet never changes.
 #[derive(IntoElement)]
 pub struct SidebarProvider {
     id: ElementId,
@@ -139,7 +152,8 @@ pub struct SidebarTrigger {
     style: StyleRefinement,
 }
 
-/// A 16px strip on the inner edge of the sidebar that toggles it on click.
+/// A 16px strip on the inner edge of the sidebar that toggles it on click. It is hidden below
+/// 768px, where the sidebar is a sheet.
 #[derive(IntoElement)]
 pub struct SidebarRail {
     id: ElementId,
@@ -874,11 +888,11 @@ impl RenderOnce for SidebarProvider {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let scope = self.scope();
-        let mut root = provider_frame(self.id, &handle)
-            .when(scope.variant == SidebarVariant::Inset, |root| {
-                root.bg(cx.theme().sidebar)
-            });
+        let scope = self.scope(window, cx);
+        let mut root = provider_frame(self.id, &handle).when(
+            scope.variant == SidebarVariant::Inset && !scope.mobile,
+            |root| root.bg(cx.theme().sidebar),
+        );
         root.style().refine(&self.style);
         let root = shortcut(focus_on_press(root, handle), scope.clone());
         let sidebar = self
@@ -888,17 +902,19 @@ impl RenderOnce for SidebarProvider {
             .children
             .into_iter()
             .map(|child| Scoped::new(scope.clone(), child));
-        match scope.side {
-            SidebarSide::Left => root.children(sidebar).children(children),
-            SidebarSide::Right => root.children(children).children(sidebar),
+        match (scope.mobile, scope.side) {
+            (false, SidebarSide::Left) => root.children(sidebar).children(children),
+            _ => root.children(children).children(sidebar),
         }
     }
 }
 
 impl SidebarProvider {
-    /// The state that the parts read: the open state and the settings of the sidebar.
-    fn scope(&self) -> Scope {
+    /// The state that the parts read: the open states and the settings of the sidebar.
+    fn scope(&self, window: &mut Window, cx: &mut App) -> Scope {
         let sidebar = self.sidebar.as_ref();
+        let open_mobile =
+            window.use_keyed_state(child_id(&self.id, "open-mobile"), cx, |_, _| false);
         Scope {
             open: self.open,
             side: sidebar.map(|sidebar| sidebar.side).unwrap_or_default(),
@@ -907,16 +923,28 @@ impl SidebarProvider {
                 .map(|sidebar| sidebar.collapsible)
                 .unwrap_or_default(),
             on_open_change: self.on_open_change.clone(),
+            mobile: window.viewport_size().width < MOBILE_BREAKPOINT,
+            open_mobile: *open_mobile.read(cx),
+            on_open_mobile_change: Some(Rc::new(move |open, _, cx| {
+                open_mobile.update(cx, |state, cx| {
+                    *state = open;
+                    cx.notify();
+                })
+            })),
         }
     }
 }
 
 impl RenderOnce for Sidebar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let open = current_scope(cx).is_none_or(|scope| scope.open);
+        let scope = current_scope(cx);
+        let open = scope.as_ref().is_none_or(|scope| scope.open);
         let theme = cx.theme();
         if self.collapsible == SidebarCollapsible::None {
             return self.fixed(theme);
+        }
+        if let Some(scope) = scope.filter(|scope| scope.mobile) {
+            return self.mobile_sheet(scope, theme);
         }
         let Some(width) = sidebar_width(self.width, self.variant, self.collapsible, open) else {
             return div().hidden().into_any_element();
@@ -942,6 +970,24 @@ impl Sidebar {
         root.style().refine(&self.style);
         root.children(self.children).into_any_element()
     }
+
+    /// The sidebar below 768px: a [`Sheet`] on its side, open while the provider's mobile
+    /// state is. It is painted in place, so the menus of the sidebar can open inside it. Like
+    /// shadcn, it ignores the style of the sidebar, which sizes the wide-window panel.
+    fn mobile_sheet(self, scope: Scope, theme: &Theme) -> AnyElement {
+        Sheet::new()
+            .in_place()
+            .open(scope.open_mobile)
+            .side(sheet_side(self.side))
+            .show_close_button(false)
+            .on_close(move |window, cx| scope.set_open_mobile(false, window, cx))
+            .w(MOBILE_WIDTH)
+            .p_0()
+            .bg(theme.sidebar)
+            .text_color(theme.sidebar_foreground)
+            .child(div().flex().flex_col().size_full().children(self.children))
+            .into_any_element()
+    }
 }
 
 impl RenderOnce for SidebarTrigger {
@@ -963,6 +1009,9 @@ impl RenderOnce for SidebarTrigger {
 impl RenderOnce for SidebarRail {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let scope = current_scope(cx);
+        if scope.as_ref().is_some_and(|scope| scope.mobile) {
+            return Empty.into_any_element();
+        }
         let side = scope.as_ref().map_or(SidebarSide::Left, |scope| scope.side);
         let open = scope.as_ref().is_none_or(|scope| scope.open);
         let mut rail = rail_strip(self.id, side, open);
@@ -972,7 +1021,7 @@ impl RenderOnce for SidebarRail {
                 rail.on_click(move |_, window, cx| scope.toggle(window, cx))
             })
             .child(rail_line(cx.theme().sidebar_border));
-        deferred(rail)
+        deferred(rail).into_any_element()
     }
 }
 
@@ -981,7 +1030,7 @@ impl RenderOnce for SidebarInset {
         let scope = current_scope(cx);
         let inset_variant = scope
             .as_ref()
-            .is_some_and(|scope| scope.variant == SidebarVariant::Inset);
+            .is_some_and(|scope| scope.variant == SidebarVariant::Inset && !scope.mobile);
         let open = scope.is_none_or(|scope| scope.open);
         let theme = cx.theme();
         let mut root = div()
@@ -1163,9 +1212,11 @@ impl RenderOnce for SidebarMenuButton {
 
 impl RenderOnce for SidebarMenuAction {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let hidden_until_hover = self.show_on_hover && !self.expanded;
+        let show_on_hover =
+            self.show_on_hover && !current_scope(cx).is_some_and(|scope| scope.mobile);
+        let hidden_until_hover = show_on_hover && !self.expanded;
         let mut root = action_button(self.id, cx.theme())
-            .opacity(resting_opacity(self.show_on_hover, self.expanded))
+            .opacity(resting_opacity(show_on_hover, self.expanded))
             .when(hidden_until_hover, |root| {
                 root.group_hover(MENU_ITEM_GROUP, |style| style.opacity(1.))
             });
@@ -1300,6 +1351,14 @@ fn focus_on_press(root: Stateful<Div>, handle: FocusHandle) -> Stateful<Div> {
 /// Toggles the sidebar on [`ToggleSidebar`].
 fn shortcut(root: Stateful<Div>, scope: Scope) -> Stateful<Div> {
     root.on_action(move |_: &ToggleSidebar, window, cx| scope.toggle(window, cx))
+}
+
+/// The edge of the window where the mobile sheet of a sidebar on `side` appears.
+fn sheet_side(side: SidebarSide) -> SheetSide {
+    match side {
+        SidebarSide::Left => SheetSide::Left,
+        SidebarSide::Right => SheetSide::Right,
+    }
 }
 
 /// The width of the sidebar, or None when it takes no space (collapsed off the window).
@@ -1698,7 +1757,10 @@ mod tests {
         assert_eq!(provider.id, ElementId::Name("app".into()));
         assert!(!provider.open);
         assert!(provider.on_open_change.is_some());
-        assert_eq!(provider.scope().side, SidebarSide::Right);
+        assert_eq!(
+            provider.sidebar.map(|sidebar| sidebar.side),
+            Some(SidebarSide::Right)
+        );
     }
 
     #[test]
