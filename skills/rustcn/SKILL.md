@@ -85,7 +85,6 @@ These rules are always enforced. Each links to a file with Incorrect/Correct pai
   A container query (`@container`) uses the width of the box: computed or measured.
 - **A row that must stay on one line gets `flex_nowrap`.** GPUI measures a wrapping row at its
   narrowest: a `Breadcrumb` in a header breaks onto two lines without it.
-- **A vertical `Separator` in a header goes in a `flex h_4` box**, or it sits at the top of the row.
 - **Use `ResizablePanelGroup`** for split panes the user can drag.
 
 ### Styling → [styling.md](./rules/styling.md)

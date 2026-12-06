@@ -26,6 +26,7 @@ blocks! {
     "login-04" => login_04::Login04,
     "login-05" => login_05::Login05,
     "placeholder" => placeholder::Placeholder,
+    "settings" => settings::Settings,
     "sidebar-07" => sidebar_07::Sidebar07,
     "signup-01" => signup_01::Signup01,
 }
