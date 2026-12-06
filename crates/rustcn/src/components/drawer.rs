@@ -8,12 +8,13 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Div, ElementId, Empty, FocusHandle, FontWeight, MouseButton, Pixels, Size,
-    Stateful, StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
+    Stateful, StyleRefinement, Window, anchored, black, div, point, prelude::*, px,
 };
 
 use crate::components::alert_dialog::lifecycle::{
     DialogState, Phase, fade, sync_phase, tab_bindings, trap_focus,
 };
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 use swipe::Swipe;
@@ -204,7 +205,7 @@ impl RenderOnce for Drawer {
         let id = self.id.clone();
         let layer = swipe.measure(self.layer(viewport, interactive, swipe.overlay_opacity()));
         let panel = self.panel(swipe, interactive, &handle, viewport, offset, cx.theme());
-        deferred(anchored().position(point(px(0.), px(0.))).child(fade(
+        top_layer(anchored().position(point(px(0.), px(0.))).child(fade(
             &id,
             layer.child(panel),
             phase,

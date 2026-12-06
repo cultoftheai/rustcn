@@ -8,7 +8,7 @@ use std::{cell::RefCell, panic::Location, rc::Rc};
 use gpui::{
     AbsoluteLength, AnyElement, App, Bounds, DefiniteLength, Div, ElementId, Entity, Focusable,
     FontWeight, Hsla, InteractiveElement, KeyBinding, Length, MouseButton, Pixels, SharedString,
-    Stateful, StyleRefinement, Window, anchored, deferred, div, prelude::*, px,
+    Stateful, StyleRefinement, Window, anchored, div, prelude::*, px,
 };
 
 use crate::{
@@ -22,6 +22,7 @@ use crate::{
         native_select::{invalid_ring, list_shadow},
     },
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme},
 };
 use placement::{Placement, content_width, placement};
@@ -986,7 +987,7 @@ impl Shared {
             })
             .child(list.element);
         Some(
-            deferred(
+            top_layer(
                 anchored()
                     .position(placed.origin)
                     .snap_to_window_with_margin(px(5.))

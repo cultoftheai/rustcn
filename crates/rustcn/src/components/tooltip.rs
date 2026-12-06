@@ -5,11 +5,12 @@ use std::{cell::Cell, panic::Location, rc::Rc, time::Duration};
 
 use gpui::{
     AnyElement, App, Bounds, Canvas, Div, ElementId, Entity, Hsla, PathBuilder, Pixels, Point,
-    Size, Stateful, StyleRefinement, Window, anchored, canvas, deferred, div, prelude::*, px,
+    Size, Stateful, StyleRefinement, Window, anchored, canvas, div, prelude::*, px,
 };
 
 use crate::components::hover_card::{bounds_changed, size_changed};
 use crate::flip::MARGIN;
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 mod lifecycle;
@@ -328,7 +329,7 @@ fn paint_triangle(corners: [Point<Pixels>; 3], color: Hsla, window: &mut Window)
 /// Draws the popup above the rest of the window at `position`, kept 5px inside the window
 /// like Base UI's `collisionPadding`.
 fn above_page(position: Point<Pixels>, popup: AnyElement) -> AnyElement {
-    deferred(
+    top_layer(
         anchored()
             .position(position)
             .snap_to_window_with_margin(MARGIN)

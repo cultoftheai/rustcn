@@ -18,6 +18,7 @@ mod hover;
 mod icon;
 mod oklch;
 mod one_line;
+mod overlay;
 mod shimmer;
 mod theme;
 

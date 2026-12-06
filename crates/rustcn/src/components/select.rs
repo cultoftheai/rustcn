@@ -4,8 +4,7 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Div, ElementId, Entity, FocusHandle, Hsla, KeyBinding, MouseButton, Pixels,
-    SharedString, Size, Stateful, StyleRefinement, Window, anchored, deferred, div, point,
-    prelude::*, px,
+    SharedString, Size, Stateful, StyleRefinement, Window, anchored, div, point, prelude::*, px,
 };
 
 use crate::{
@@ -14,6 +13,7 @@ use crate::{
         native_select::{NativeSelectColors, colors, invalid_ring, list_shadow},
     },
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme},
 };
 
@@ -571,7 +571,7 @@ impl List {
         self.remember_rows(tops, list_height.min(placed.max_height), cx);
         vec![
             catcher,
-            deferred(
+            top_layer(
                 anchored()
                     .position(placed.origin)
                     .snap_to_window_with_margin(px(5.))
@@ -733,7 +733,7 @@ fn outside_click_catcher(state: &Entity<PopupState>, viewport: Size<Pixels>) -> 
         .occlude()
         .on_mouse_down(MouseButton::Left, close(state.clone()))
         .on_mouse_down(MouseButton::Right, close(state.clone()));
-    deferred(anchored().position(point(px(0.), px(0.))).child(layer))
+    top_layer(anchored().position(point(px(0.), px(0.))).child(layer))
         .with_priority(1)
         .into_any_element()
 }

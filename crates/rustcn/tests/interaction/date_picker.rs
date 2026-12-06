@@ -7,7 +7,7 @@ use gpui::{
     AnyElement, Bounds, Modifiers, Pixels, Point, TestAppContext, VisualTestContext, div, point,
     prelude::*, px,
 };
-use rustcn::{Calendar, Popover, PopoverAlign, PopoverContent};
+use rustcn::{Calendar, CalendarCaptionLayout, Popover, PopoverAlign, PopoverContent};
 
 use crate::support::{Log, open_window, rerender, target};
 
@@ -98,6 +98,29 @@ fn picking_a_day_reports_it_and_keeps_the_popover_open(cx: &mut TestAppContext) 
     let calendar = bounds(cx, "calendar");
     click_at(cx, day_center(calendar, 3, 3));
     assert_eq!(*days.borrow(), vec![Some(date(2026, 1, 21))]);
+    assert!(changes.borrow().is_empty());
+}
+
+#[gpui::test]
+fn picking_a_month_from_the_dropdown_keeps_the_popover_open(cx: &mut TestAppContext) {
+    let months: Log<NaiveDate> = Log::default();
+    let log = months.clone();
+    let (cx, changes) = date_picker_window(cx, move || {
+        let log = log.clone();
+        january()
+            .caption_layout(CalendarCaptionLayout::Dropdown)
+            .on_month_change(move |month, _, _| log.borrow_mut().push(month))
+    });
+    let calendar = bounds(cx, "calendar");
+    let caption = point(calendar.center().x - px(12.), calendar.top() + px(22.));
+    let march = point(
+        caption.x,
+        calendar.top() + px(22. + 12. + 4. + 4. + 28. * 2. + 14.),
+    );
+    click_at(cx, caption);
+    render_placed_panel(cx);
+    click_at(cx, march);
+    assert_eq!(*months.borrow(), vec![date(2026, 3, 1)]);
     assert!(changes.borrow().is_empty());
 }
 

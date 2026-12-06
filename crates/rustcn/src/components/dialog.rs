@@ -4,7 +4,7 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Div, ElementId, Empty, FocusHandle, FontWeight, MouseButton, Pixels, Size,
-    StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px, relative,
+    StyleRefinement, Window, anchored, black, div, point, prelude::*, px, relative,
 };
 
 use crate::components::alert_dialog::{
@@ -13,6 +13,7 @@ use crate::components::alert_dialog::{
 };
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::icon::{Icon, IconName};
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 gpui::actions!(dialog, [Close]);
@@ -132,7 +133,7 @@ impl RenderOnce for Dialog {
             backdrop(viewport, interactive, on_close).child(panel),
             phase,
         );
-        deferred(anchored().position(point(px(0.), px(0.))).child(backdrop))
+        top_layer(anchored().position(point(px(0.), px(0.))).child(backdrop))
             .with_priority(1)
             .into_any_element()
     }

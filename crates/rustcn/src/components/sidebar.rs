@@ -9,7 +9,7 @@ use std::{
 use gpui::{
     AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, Empty, Entity,
     FocusHandle, FontWeight, Hsla, KeyBinding, MouseButton, Pixels, SharedString, Stateful,
-    StyleRefinement, TextStyleRefinement, Window, deferred, div, point, prelude::*, px, relative,
+    StyleRefinement, TextStyleRefinement, Window, div, point, prelude::*, px, relative,
     transparent_black,
 };
 
@@ -23,6 +23,7 @@ use crate::{
         tooltip::{Tooltip, TooltipAlign, TooltipSide},
     },
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme},
 };
 
@@ -1021,7 +1022,7 @@ impl RenderOnce for SidebarRail {
                 rail.on_click(move |_, window, cx| scope.toggle(window, cx))
             })
             .child(rail_line(cx.theme().sidebar_border));
-        deferred(rail).into_any_element()
+        top_layer(rail).into_any_element()
     }
 }
 
