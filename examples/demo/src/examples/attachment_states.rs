@@ -18,7 +18,7 @@ pub fn attachment_states() -> impl IntoElement {
                 state={AttachmentState::Uploading}
                 w_full
                 media={AttachmentMedia::Spinner}
-                title="design-system.zip"
+                title={Shimmer::new("design-system.zip")}
                 description="Uploading · 64%"
             >
                 <AttachmentAction icon={IconName::X} />
@@ -27,7 +27,7 @@ pub fn attachment_states() -> impl IntoElement {
                 state={AttachmentState::Processing}
                 w_full
                 media={AttachmentMedia::Icon(IconName::FileText)}
-                title="market-research.pdf"
+                title={Shimmer::new("market-research.pdf")}
                 description="Processing document"
             >
                 <AttachmentAction icon={IconName::X} />

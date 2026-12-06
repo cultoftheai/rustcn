@@ -44,7 +44,7 @@ AttachmentGroup::new().child(
 ## Features
 
 - Icon and image media through `AttachmentMedia`
-- Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling
+- Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling, and a `Shimmer` title while in progress
 - Three sizes and horizontal or vertical orientation
 - A full-card `on_click` while the actions stay independently clickable
 - A scrollable `AttachmentGroup`
@@ -58,7 +58,7 @@ Set `media={AttachmentMedia::Image(...)}` to show an image. Use `orientation={At
 
 ## States
 
-Set `state` to reflect the upload lifecycle. `Uploading` and `Processing` dim an image, and `Error` switches to a destructive treatment.
+Set `state` to reflect the upload lifecycle. `Uploading` and `Processing` dim an image, and a `Shimmer` as their title shimmers it. `Error` switches to a destructive treatment.
 
 <ComponentPreview name="attachment_states" compact theme="blue" />
 
@@ -79,6 +79,24 @@ Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollab
 Set `on_click` to make the whole card open a dialog. The actions stay clickable: a click on an action does not reach `on_click`.
 
 <ComponentPreview name="attachment_trigger" compact theme="blue" />
+
+```rust
+markup! {
+    <div>
+        <Attachment
+            media={AttachmentMedia::Icon(IconName::FileSearch)}
+            title="research-summary.pdf"
+            on_click={cx.listener(|this, _, _, cx| {
+                this.open = true;
+                cx.notify();
+            })}
+        >
+            <AttachmentAction icon={IconName::X} />
+        </Attachment>
+        <Dialog open={self.open} on_close={on_close} />
+    </div>
+}
+```
 
 ## API Reference
 

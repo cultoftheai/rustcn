@@ -15,7 +15,7 @@ use crate::{
     },
     cover::cover_image,
     icon::{Icon, IconName},
-    one_line::one_line,
+    one_line::{fit_line, one_line},
     theme::{ActiveTheme, Theme},
 };
 
@@ -645,21 +645,34 @@ fn content(
     };
     let line_id = |part: &'static str| ElementId::NamedChild(Box::new(id.clone()), part.into());
     let title = title.map(|title| {
-        one_line(line_id("title"), title, title_height, window, cx).font_weight(FontWeight::MEDIUM)
+        let line = (line_id("title"), title, title_height);
+        text_line(line, look.orientation, window, cx).font_weight(FontWeight::MEDIUM)
     });
     let description = description.map(|description| {
-        one_line(
-            line_id("description"),
-            description,
-            description_height,
-            window,
-            cx,
-        )
-        .mt_0p5()
-        .text_size(theme.text_xs)
-        .text_color(look.colors.description)
+        let line = (line_id("description"), description, description_height);
+        text_line(line, look.orientation, window, cx)
+            .mt_0p5()
+            .text_size(theme.text_xs)
+            .text_color(look.colors.description)
     });
     column.children(title).children(description)
+}
+
+/// A line of the content, cut with an ellipsis when it does not fit. In a horizontal card it is
+/// as wide as its text, so a card without a width fits its texts; in a vertical card it fills
+/// the column.
+fn text_line(
+    (id, text, line_height): (ElementId, AnyElement, Pixels),
+    orientation: AttachmentOrientation,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
+    match orientation {
+        AttachmentOrientation::Horizontal => {
+            fit_line(id, vec![text], line_height, window, cx).max_w_full()
+        }
+        AttachmentOrientation::Vertical => one_line(id, text, line_height, window, cx),
+    }
 }
 
 /// The actions: at the end of a horizontal row, or floating at the top right corner of a
