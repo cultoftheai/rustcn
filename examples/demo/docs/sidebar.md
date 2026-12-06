@@ -123,6 +123,8 @@ Sidebar::new().width(px(320.))
 
 To toggle the sidebar, use the `cmd+b` keyboard shortcut on Mac and `ctrl+b` on Windows and Linux, after a click inside the provider.
 
+When the window is narrower than 768px, the sidebar takes no space beside the inset. The trigger and the keyboard shortcut then open it as a 288px `Sheet` from its side, which Escape and a click on the backdrop close. The provider keeps that open state itself and never calls `on_open_change` for it, so `open` keeps the state of the wide window. Menus such as a `DropdownMenu` in the sidebar also open inside the sheet. The rail is hidden there. A sidebar with `SidebarCollapsible::None` stays beside the inset.
+
 ## Sidebar
 
 The main `Sidebar` component used to render a collapsible sidebar.
@@ -433,7 +435,7 @@ We use the following theme colors to theme the sidebar.
 
 Here are some tips for styling the sidebar based on different states.
 
-To hide a group while the sidebar is collapsed to icons, render it only while `open` is true.
+To hide a group while the sidebar is collapsed to icons, render it only while `open` is true. Below 768px the sidebar never collapses to icons, so also render it there.
 
 ```rust
 markup! {

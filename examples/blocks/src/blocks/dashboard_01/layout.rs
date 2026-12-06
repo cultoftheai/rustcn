@@ -19,17 +19,21 @@ pub(super) struct Layout {
 }
 
 impl Layout {
-    /// The layout of a window `viewport` wide, beside an open or collapsed sidebar.
+    /// The layout of a window `viewport` wide, beside an open or collapsed sidebar. Below
+    /// 768px the sidebar is a sheet and the inset has no margin, so the main column fills the
+    /// window.
     pub(super) fn new(viewport: Pixels, sidebar_open: bool) -> Self {
         let sidebar = if sidebar_open {
             SIDEBAR_WIDTH
         } else {
             INSET_MARGIN
         };
-        Self {
-            viewport,
-            main: viewport - sidebar - INSET_MARGIN,
-        }
+        let main = if viewport < px(768.) {
+            viewport
+        } else {
+            viewport - sidebar - INSET_MARGIN
+        };
+        Self { viewport, main }
     }
 
     /// `md:`: the window is at least 768px wide.
@@ -93,6 +97,13 @@ mod tests {
         let layout = Layout::new(px(768.), true);
         assert!(layout.medium() && !layout.large());
         assert_eq!(layout.section_width(), px(440.));
+        assert_eq!(layout.card_columns(), 1);
+    }
+
+    #[test]
+    fn mobile_window_gives_the_whole_width_to_the_main_column() {
+        let layout = Layout::new(px(480.), true);
+        assert_eq!(layout.section_width(), px(448.));
         assert_eq!(layout.card_columns(), 1);
     }
 

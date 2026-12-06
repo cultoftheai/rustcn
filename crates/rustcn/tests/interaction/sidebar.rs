@@ -1,18 +1,21 @@
 //! Window tests of `Sidebar`.
 
+use std::{cell::Cell, rc::Rc, time::Duration};
+
 use gpui::{
     AnyElement, Bounds, Div, IntoElement, Modifiers, Pixels, TestAppContext, VisualTestContext,
-    div, point, prelude::*, px,
+    canvas, div, point, prelude::*, px,
 };
 use rustcn::{
-    Sidebar, SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction,
-    SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction,
-    SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize, SidebarMenuItem,
-    SidebarMenuSkeleton, SidebarMenuSubButton, SidebarProvider, SidebarRail, SidebarSeparator,
-    SidebarSide, SidebarTrigger, SidebarVariant,
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, Sidebar, SidebarCollapsible,
+    SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupLabel,
+    SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge,
+    SidebarMenuButton, SidebarMenuButtonSize, SidebarMenuItem, SidebarMenuSkeleton,
+    SidebarMenuSubButton, SidebarProvider, SidebarRail, SidebarSeparator, SidebarSide,
+    SidebarTrigger, SidebarVariant,
 };
 
-use crate::support::{Log, click, measure, open_window, target};
+use crate::support::{Log, click, measure, open_window, rerender, target};
 
 /// Opens an 800 x 600 window with the element built by `build`.
 fn open_800(
@@ -473,4 +476,187 @@ fn trigger_outside_a_provider_does_nothing(cx: &mut TestAppContext) {
     });
     click(cx, "trigger");
     assert_eq!(bounds(cx, "trigger").size, gpui::size(px(28.), px(28.)));
+}
+
+/// Opens a window `width` x 600 with a provider that fills it: a sidebar with a rail, the
+/// probe "sidebar" and a canvas that sets `painted`, and an inset with a trigger and the probe
+/// "inset". It logs the values the provider reports to `on_open_change`.
+fn open_sized(
+    cx: &mut TestAppContext,
+    width: f32,
+    variant: SidebarVariant,
+    reported: Log<bool>,
+    painted: Rc<Cell<bool>>,
+) -> &mut VisualTestContext {
+    let cx = open_window(cx, move |_, _| {
+        let (log, painted) = (reported.clone(), painted.clone());
+        SidebarProvider::new()
+            .on_open_change(move |open, _, _| log.borrow_mut().push(open))
+            .sidebar(
+                Sidebar::new()
+                    .variant(variant)
+                    .child(SidebarRail::new())
+                    .child(canvas(|_, _, _| (), move |_, _, _, _| painted.set(true)))
+                    .child(probe("sidebar")),
+            )
+            .child(
+                SidebarInset::new()
+                    .child(tight("trigger", SidebarTrigger::new()))
+                    .child(probe("inset")),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(width), px(600.)));
+    settle(cx);
+    cx
+}
+
+/// Opens a window `width` x 600 with [`open_sized`], ignoring what the provider reports.
+fn open_mobile(cx: &mut TestAppContext, painted: Rc<Cell<bool>>) -> &mut VisualTestContext {
+    open_sized(cx, 480., SidebarVariant::Sidebar, Log::default(), painted)
+}
+
+/// Lets the slide and the fade of a sheet end.
+fn settle(cx: &mut VisualTestContext) {
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_millis(500));
+    cx.run_until_parked();
+    rerender(cx);
+}
+
+/// Whether the next frame paints the sidebar.
+fn paints(cx: &mut VisualTestContext, painted: &Cell<bool>) -> bool {
+    painted.set(false);
+    rerender(cx);
+    painted.get()
+}
+
+#[gpui::test]
+fn sidebar_is_hidden_and_takes_no_space_below_768px(cx: &mut TestAppContext) {
+    for variant in [SidebarVariant::Sidebar, SidebarVariant::Inset] {
+        let painted = Rc::new(Cell::new(false));
+        let cx = open_sized(cx, 767., variant, Log::default(), painted.clone());
+        let inset = bounds(cx, "inset");
+        assert_eq!(
+            (inset.left(), inset.right()),
+            (px(0.), px(767.)),
+            "{variant:?}"
+        );
+        assert_eq!(inset.bottom(), px(600.), "{variant:?}");
+        assert!(!paints(cx, &painted), "{variant:?}");
+    }
+}
+
+/// The sheet is 288px wide, with a 1px border on its inner edge.
+#[gpui::test]
+fn trigger_opens_a_288px_sheet_below_768px(cx: &mut TestAppContext) {
+    let reported: Log<bool> = Log::default();
+    let painted = Rc::new(Cell::new(false));
+    let cx = open_sized(
+        cx,
+        480.,
+        SidebarVariant::Sidebar,
+        reported.clone(),
+        painted.clone(),
+    );
+    click(cx, "trigger");
+    settle(cx);
+    assert!(paints(cx, &painted));
+    let sidebar = bounds(cx, "sidebar");
+    assert_eq!(sidebar.origin, point(px(0.), px(0.)));
+    assert_eq!(sidebar.size, gpui::size(px(287.), px(600.)));
+    assert_eq!(bounds(cx, "inset").left(), px(0.));
+    assert!(reported.borrow().is_empty());
+}
+
+#[gpui::test]
+fn secondary_b_opens_the_sheet_below_768px(cx: &mut TestAppContext) {
+    let reported: Log<bool> = Log::default();
+    let painted = Rc::new(Cell::new(false));
+    let cx = open_sized(
+        cx,
+        480.,
+        SidebarVariant::Sidebar,
+        reported.clone(),
+        painted.clone(),
+    );
+    click(cx, "inset");
+    cx.simulate_keystrokes("secondary-b");
+    settle(cx);
+    assert!(paints(cx, &painted));
+    assert!(reported.borrow().is_empty());
+}
+
+#[gpui::test]
+fn escape_closes_the_mobile_sheet(cx: &mut TestAppContext) {
+    let painted = Rc::new(Cell::new(false));
+    let cx = open_mobile(cx, painted.clone());
+    click(cx, "trigger");
+    settle(cx);
+    assert!(paints(cx, &painted));
+    cx.simulate_keystrokes("escape");
+    settle(cx);
+    assert!(!paints(cx, &painted));
+}
+
+#[gpui::test]
+fn backdrop_click_closes_the_mobile_sheet(cx: &mut TestAppContext) {
+    let painted = Rc::new(Cell::new(false));
+    let cx = open_mobile(cx, painted.clone());
+    click(cx, "trigger");
+    settle(cx);
+    assert!(paints(cx, &painted));
+    cx.simulate_click(point(px(400.), px(300.)), Modifiers::none());
+    settle(cx);
+    assert!(!paints(cx, &painted));
+}
+
+#[gpui::test]
+fn sidebar_stays_beside_the_inset_from_768px(cx: &mut TestAppContext) {
+    let reported: Log<bool> = Log::default();
+    let painted = Rc::new(Cell::new(false));
+    let cx = open_sized(
+        cx,
+        768.,
+        SidebarVariant::Sidebar,
+        reported.clone(),
+        painted.clone(),
+    );
+    assert!(paints(cx, &painted));
+    let (sidebar, inset) = (bounds(cx, "sidebar"), bounds(cx, "inset"));
+    assert_eq!(sidebar.left(), px(0.));
+    assert_eq!((inset.left(), inset.right()), (px(256.), px(768.)));
+    click(cx, "trigger");
+    assert_eq!(*reported.borrow(), vec![false]);
+}
+
+#[gpui::test]
+fn mobile_sheet_shows_an_open_dropdown_menu(cx: &mut TestAppContext) {
+    let painted = Rc::new(Cell::new(false));
+    let flag = painted.clone();
+    let cx = open_window(cx, move |_, _| {
+        let flag = flag.clone();
+        SidebarProvider::new()
+            .sidebar(
+                Sidebar::new().child(
+                    DropdownMenu::new()
+                        .open(true)
+                        .trigger(SidebarMenuButton::new().child("Account"))
+                        .child(
+                            DropdownMenuContent::new().child(
+                                DropdownMenuItem::new()
+                                    .child(canvas(|_, _, _| (), move |_, _, _, _| flag.set(true))),
+                            ),
+                        ),
+                ),
+            )
+            .child(SidebarInset::new().child(tight("trigger", SidebarTrigger::new())))
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(480.), px(600.)));
+    settle(cx);
+    assert!(!paints(cx, &painted));
+    click(cx, "trigger");
+    settle(cx);
+    assert!(paints(cx, &painted));
 }
