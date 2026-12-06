@@ -7,7 +7,7 @@ use std::panic::Location;
 
 use gpui::{
     AnyElement, App, ClickEvent, CursorStyle, Div, Edges, ElementId, Entity, FocusHandle,
-    Focusable, FontWeight, MouseButton, Pixels, SharedString, StyleRefinement, Window, div,
+    Focusable, FontWeight, Hsla, MouseButton, Pixels, SharedString, StyleRefinement, Window, div,
     prelude::*, px,
 };
 
@@ -409,15 +409,17 @@ impl RenderOnce for InputGroupButton {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         report(cx, AddonChild::Button);
         let metrics = metrics(self.size, cx.theme());
-        let mut button = sized(
-            Button::new()
-                .id(self.id)
-                .variant(self.variant)
-                .disabled(self.disabled)
-                .expanded(self.expanded)
-                .on_click(prevent_focus(self.on_click)),
-            &metrics,
-        );
+        let button = Button::new()
+            .id(self.id)
+            .variant(self.variant)
+            .disabled(self.disabled)
+            .expanded(self.expanded)
+            .on_click(prevent_focus(self.on_click));
+        let button = match inherited_foreground(self.variant, cx.theme()) {
+            Some(foreground) => button.idle_foreground(foreground),
+            None => button,
+        };
+        let mut button = sized(button, &metrics);
         button.style().refine(&self.style);
         button.children(self.children)
     }
@@ -713,6 +715,13 @@ fn metrics(size: InputGroupButtonSize, theme: &Theme) -> GroupButtonMetrics {
     }
 }
 
+/// The addon text color that a nova ghost or outline button inherits: those variants have no
+/// text color of their own until they are hovered.
+fn inherited_foreground(variant: ButtonVariant, theme: &Theme) -> Option<Hsla> {
+    matches!(variant, ButtonVariant::Ghost | ButtonVariant::Outline)
+        .then_some(theme.muted_foreground)
+}
+
 fn sized(button: Button, metrics: &GroupButtonMetrics) -> Button {
     button
         .h(metrics.height)
@@ -824,6 +833,24 @@ mod tests {
             );
         }
         assert_eq!(dark.mode(), ThemeMode::Dark);
+    }
+
+    #[test]
+    fn ghost_and_outline_buttons_inherit_the_muted_addon_color() {
+        let theme = Theme::light();
+        let cases = [
+            (ButtonVariant::Ghost, Some(theme.muted_foreground)),
+            (ButtonVariant::Outline, Some(theme.muted_foreground)),
+            (ButtonVariant::Secondary, None),
+            (ButtonVariant::Primary, None),
+        ];
+        for (variant, foreground) in cases {
+            assert_eq!(
+                inherited_foreground(variant, &theme),
+                foreground,
+                "{variant:?}"
+            );
+        }
     }
 
     #[test]

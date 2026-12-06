@@ -52,6 +52,7 @@ pub struct Button {
     size: ButtonSize,
     disabled: bool,
     expanded: bool,
+    idle_foreground: Option<Hsla>,
     icon_start: Option<IconName>,
     icon_end: Option<IconName>,
     spinner_start: Option<Spinner>,
@@ -81,6 +82,7 @@ impl Button {
             size: ButtonSize::default(),
             disabled: false,
             expanded: false,
+            idle_foreground: None,
             icon_start: None,
             icon_end: None,
             spinner_start: None,
@@ -118,6 +120,15 @@ impl Button {
     /// Shows the button as the trigger of an open popup (aria-expanded).
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = expanded;
+        self
+    }
+
+    /// Sets the text color while the button is neither hovered nor expanded; hovering turns
+    /// it to the variant color. A nova ghost button has no text color of its own: inside an
+    /// input group addon it inherits `text-muted-foreground` and turns `text-foreground` on
+    /// hover.
+    pub(crate) fn idle_foreground(mut self, foreground: Hsla) -> Self {
+        self.idle_foreground = Some(foreground);
         self
     }
 
@@ -164,10 +175,10 @@ impl RenderOnce for Button {
             .is_some_and(|handle| shows_ring(handle, window, cx));
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
-        let colors = if self.expanded {
-            colors.expanded(self.variant, theme)
-        } else {
-            colors
+        let colors = match (self.expanded, self.idle_foreground) {
+            (true, _) => colors.expanded(self.variant, theme),
+            (false, Some(idle)) => colors.idle(idle),
+            (false, None) => colors,
         };
         let metrics = metrics(self.size, theme);
         let sides = padding(
@@ -202,6 +213,7 @@ struct ButtonColors {
     foreground: Hsla,
     border: Hsla,
     hover_background: Hsla,
+    hover_foreground: Option<Hsla>,
     hover_underline: bool,
 }
 
@@ -213,6 +225,7 @@ impl ButtonColors {
             foreground,
             border: transparent_black(),
             hover_background,
+            hover_foreground: None,
             hover_underline: false,
         };
         match variant {
@@ -274,6 +287,16 @@ impl ButtonColors {
         Self {
             background,
             foreground,
+            ..self
+        }
+    }
+
+    /// The colors with `foreground` as the text color at rest and the variant text color
+    /// on hover.
+    fn idle(self, foreground: Hsla) -> Self {
+        Self {
+            foreground,
+            hover_foreground: Some(self.foreground),
             ..self
         }
     }
@@ -452,9 +475,15 @@ fn interactive(
     colors: &ButtonColors,
     on_click: Option<ClickHandler>,
 ) -> Stateful<Div> {
-    let hover_background = colors.hover_background;
+    let (hover_background, hover_foreground) = (colors.hover_background, colors.hover_foreground);
     focusable(button, handle)
-        .hover(move |style| style.bg(hover_background))
+        .hover(move |style| {
+            let style = style.bg(hover_background);
+            match hover_foreground {
+                Some(color) => style.text_color(color),
+                None => style,
+            }
+        })
         .active(|style| style.top(px(1.)))
         .when_some(on_click, clickable)
 }
@@ -602,6 +631,16 @@ mod tests {
             );
             assert_eq!(colors.hover_underline, variant == ButtonVariant::Link);
         }
+    }
+
+    #[test]
+    fn idle_colors_turn_to_the_variant_foreground_on_hover() {
+        let theme = Theme::light();
+        let colors = ButtonColors::new(ButtonVariant::Ghost, &theme).idle(theme.muted_foreground);
+        assert_eq!(
+            (colors.foreground, colors.hover_foreground),
+            (theme.muted_foreground, Some(theme.foreground))
+        );
     }
 
     #[test]
