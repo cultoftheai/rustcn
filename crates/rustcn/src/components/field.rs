@@ -73,8 +73,9 @@ pub struct FieldContent {
     children: Vec<AnyElement>,
 }
 
-/// The label of a field: a [`Label`](crate::Label) on a 14px line. shadcn `cn-label` comes
-/// after `cn-field-label` in the nova styles, so its `leading-none` wins over `leading-snug`.
+/// The label of a field: a [`Label`](crate::Label) on a `leading-snug` line, 19.25px high. shadcn
+/// passes `cn-field-label` as the class name of its `Label`, so `leading-snug` wins over the
+/// `leading-none` of `cn-label`.
 /// A label that wraps a [`Field`] becomes a bordered choice card. Its id defaults to the call
 /// site of [`FieldLabel::new`].
 #[derive(IntoElement)]
@@ -341,6 +342,7 @@ impl RenderOnce for FieldLabel {
         let theme = cx.theme();
         let card = has_field(&mut self.children);
         let mut root = label::base(self.id, theme)
+            .line_height(relative(1.375))
             .when(card, |root| {
                 as_card(root, card_colors(self.checked, theme), theme)
             })
