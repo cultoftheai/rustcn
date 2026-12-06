@@ -24,7 +24,7 @@ impl Render for TraceTurn {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
         markup! {
-            <div w_full max_w={px(384.)} text_size={cx.theme().text_sm}>
+            <div w_full max_w={px(384.)}>
                 <TraceCollapsible
                     open={self.turn}
                     on_open_change={set_open(view.clone(), |this| &mut this.turn)}
