@@ -259,13 +259,11 @@ dashboard-01 block ([Start from a block](#start-from-a-block)). It is a full-siz
 
 The header of the inset is a fixed-height row: the trigger, a vertical `Separator`, a
 `Breadcrumb` or a title, and actions pushed right with `ml_auto`. Copy it from sidebar-07
-(breadcrumb) or dashboard-01 (title). Two GPUI pitfalls:
+(breadcrumb) or dashboard-01 (title). The vertical `Separator` gets `h_4`: with a height of its
+own it is centered by the row's `items_center`; without one it stretches to the row's height.
 
-- GPUI measures a row that can wrap at its narrowest width. `Breadcrumb` wraps (`flex-wrap`,
-  like shadcn's), so inside a header it breaks onto two lines. Give it `flex_nowrap`.
-- A vertical `Separator` stretches to the height of its row. With `h_4` in a taller row it
-  sits at the top instead of in the middle. Put it in a `flex h_4` box, which the row
-  centers.
+GPUI pitfall: GPUI measures a row that can wrap at its narrowest width. `Breadcrumb` wraps
+(`flex-wrap`, like shadcn's), so inside a header it breaks onto two lines. Give it `flex_nowrap`.
 
 **Incorrect:**
 
@@ -289,9 +287,7 @@ The header of the inset is a fixed-height row: the trigger, a vertical `Separato
 <div flex flex_none items_center h={px(64.)} border_b_1 border_color={theme.border}>
     <div flex flex_1 items_center gap_2 px_4>
         <SidebarTrigger ml={px(-4.)} />
-        <div flex h_4 mr_2>
-            <Separator orientation={SeparatorOrientation::Vertical} />
-        </div>
+        <Separator orientation={SeparatorOrientation::Vertical} h_4 mr_2 />
         <Breadcrumb flex_nowrap>
             <BreadcrumbItem><BreadcrumbLink>"Building Your Application"</BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />

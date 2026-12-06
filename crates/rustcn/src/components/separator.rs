@@ -36,7 +36,8 @@ impl Separator {
 
 impl RenderOnce for Separator {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let mut root = oriented(base(cx.theme()), self.orientation);
+        let has_length = self.style.size.height.is_some();
+        let mut root = oriented(base(cx.theme()), self.orientation, has_length);
         root.style().refine(&self.style);
         root
     }
@@ -47,13 +48,17 @@ fn base(theme: &Theme) -> Div {
     div().flex_none().bg(theme.border)
 }
 
-/// Sets the 1px thickness and the full length of an orientation.
-fn oriented(root: Div, orientation: SeparatorOrientation) -> Div {
+/// Sets the 1px thickness and the full length of an orientation. A vertical line stretches to
+/// the height of its row, unless `has_length` says it has a height of its own: then it follows
+/// the row's alignment, so `h_4` in an `items_center` row is centered, not pinned to the top.
+fn oriented(root: Div, orientation: SeparatorOrientation, has_length: bool) -> Div {
     match orientation {
         SeparatorOrientation::Horizontal => root.h(px(1.)).w_full(),
         SeparatorOrientation::Vertical => {
             let mut root = root.w(px(1.));
-            root.style().align_self = Some(AlignSelf::Stretch);
+            if !has_length {
+                root.style().align_self = Some(AlignSelf::Stretch);
+            }
             root
         }
     }
@@ -85,17 +90,24 @@ mod tests {
 
     #[test]
     fn horizontal_separator_fills_width() {
-        let mut root = oriented(div(), SeparatorOrientation::Horizontal);
+        let mut root = oriented(div(), SeparatorOrientation::Horizontal, false);
         assert_eq!(root.style().size.height, Some(px(1.).into()));
         assert_eq!(root.style().size.width, Some(relative(1.).into()));
     }
 
     #[test]
     fn vertical_separator_stretches() {
-        let mut root = oriented(div(), SeparatorOrientation::Vertical);
+        let mut root = oriented(div(), SeparatorOrientation::Vertical, false);
         assert_eq!(root.style().align_self, Some(AlignSelf::Stretch));
         assert_eq!(root.style().size.width, Some(px(1.).into()));
         assert_eq!(root.style().size.height, None);
+    }
+
+    #[test]
+    fn vertical_separator_with_a_height_follows_the_row_alignment() {
+        let mut root = oriented(div(), SeparatorOrientation::Vertical, true);
+        assert_eq!(root.style().align_self, None);
+        assert_eq!(root.style().size.width, Some(px(1.).into()));
     }
 
     #[test]
