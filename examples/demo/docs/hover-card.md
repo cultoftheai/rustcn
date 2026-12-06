@@ -57,9 +57,11 @@ markup! {
 }
 ```
 
-## Sides
+## Basic
 
-Use the `side` attribute to open the card on the left, top, bottom or right of the trigger.
+<ComponentPreview name="hover_card_basic" />
+
+## Sides
 
 <ComponentPreview name="hover_card_sides" height="352" />
 
