@@ -61,7 +61,7 @@ Place an `Input` and a `Button` in a row to create a search input with a button.
 
 Use a row of equal columns to place multiple inputs side by side.
 
-<ComponentPreview name="input_grid" />
+<ComponentPreview name="input_grid" padding="24" />
 
 ## Required
 

@@ -3,7 +3,7 @@ title: Field
 description: Combine labels, controls, and help text to compose accessible form fields and grouped inputs.
 ---
 
-<ComponentPreview name="field_demo" />
+<ComponentPreview name="field_demo" padding="24" />
 
 ## Usage
 

@@ -3,7 +3,7 @@ title: Breadcrumb
 description: Displays the path to the current resource using a hierarchy of links.
 ---
 
-<ComponentPreview name="breadcrumb_demo" />
+<ComponentPreview name="breadcrumb_demo" padding="8" />
 
 ## Usage
 
@@ -64,7 +64,7 @@ You can compose `BreadcrumbItem` with a `DropdownMenu` to create a dropdown in t
 
 We provide a `BreadcrumbEllipsis` component to show a collapsed state when the breadcrumb is too long.
 
-<ComponentPreview name="breadcrumb_ellipsis" />
+<ComponentPreview name="breadcrumb_ellipsis" padding="8" />
 
 ## API Reference
 

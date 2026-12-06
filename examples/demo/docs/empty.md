@@ -3,7 +3,7 @@ title: Empty
 description: Use the Empty component to display an empty state.
 ---
 
-<ComponentPreview name="empty_demo" />
+<ComponentPreview name="empty_demo" height="384" padding="0" />
 
 ## Usage
 
@@ -50,31 +50,31 @@ Empty::new()
 
 Use the `border_1` attribute to create an outline empty state. The border is dashed.
 
-<ComponentPreview name="empty_outline" />
+<ComponentPreview name="empty_outline" height="384" />
 
 ## Background
 
 Use the `bg` attribute to add a background to the empty state.
 
-<ComponentPreview name="empty_background" />
+<ComponentPreview name="empty_background" height="384" padding="0" />
 
 ## Avatar
 
 Use the `EmptyMedia` component to display an avatar in the empty state.
 
-<ComponentPreview name="empty_avatar" />
+<ComponentPreview name="empty_avatar" height="384" padding="0" />
 
 ## Avatar Group
 
 Use the `EmptyMedia` component to display an avatar group in the empty state.
 
-<ComponentPreview name="empty_avatar_group" />
+<ComponentPreview name="empty_avatar_group" height="384" padding="0" />
 
 ## InputGroup
 
 You can add an `InputGroup` component to the `EmptyContent` component.
 
-<ComponentPreview name="empty_input_group" />
+<ComponentPreview name="empty_input_group" height="384" padding="0" />
 
 ## API Reference
 

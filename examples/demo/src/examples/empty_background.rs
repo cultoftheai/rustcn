@@ -4,7 +4,7 @@ use rustcn::prelude::*;
 
 pub fn empty_background(cx: &App) -> impl IntoElement {
     markup! {
-        <Empty bg={cx.theme().muted.opacity(0.3)}>
+        <Empty h_full bg={cx.theme().muted.opacity(0.3)}>
             <EmptyHeader>
                 <EmptyMedia variant={EmptyMediaVariant::Icon}>
                     {Icon::new(IconName::Bell)}
