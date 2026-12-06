@@ -74,6 +74,24 @@ fn click_inside_first_word_and_type(
 }
 
 #[gpui::test]
+fn input_keeps_its_text_left_in_a_centered_parent(cx: &mut TestAppContext) {
+    let state = new_state(cx);
+    let input_state = state.clone();
+    let cx = open_window(cx, move |_, _| {
+        div()
+            .text_center()
+            .child(target("input", Input::new().state(&input_state)))
+            .into_any_element()
+    });
+    cx.update(|_, cx| state.update(cx, |state, cx| state.set_text("hi", cx)));
+    rerender(cx);
+    let bounds = cx.debug_bounds("input").expect("input was not rendered");
+    multi_click(cx, point(bounds.left() + px(19.), bounds.center().y), 1);
+    cx.simulate_input("x");
+    assert_eq!(text(cx, &state), "hxi");
+}
+
+#[gpui::test]
 fn double_click_selects_the_word_under_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(
         click_inside_first_word_and_type(cx, InputType::Text, 2),

@@ -702,7 +702,7 @@ pub fn all() -> Vec<Example> {
         element_example!(empty_avatar_group, cx),
         element_example!(empty_background, cx),
         element_example!(empty_demo, cx),
-        element_example!(empty_input_group),
+        element_example!(empty_input_group, cx),
         element_example!(empty_outline),
         view_example!(field_checkbox, FieldCheckbox),
         view_example!(field_choice_card, FieldChoiceCard),

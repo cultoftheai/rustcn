@@ -242,6 +242,7 @@ impl Input {
             .rounded(theme.radius_lg)
             .text_size(theme.text_sm)
             .line_height(px(20.))
+            .text_left()
             .text_color(theme.foreground)
             .when(self.disabled, |root| root.opacity(0.5).cursor_default())
     }
