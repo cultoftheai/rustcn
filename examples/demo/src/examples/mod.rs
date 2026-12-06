@@ -57,6 +57,7 @@ mod bubble_popover;
 mod bubble_reactions;
 mod bubble_tooltip;
 mod bubble_variants;
+mod button_button_group;
 mod button_default;
 mod button_demo;
 mod button_destructive;
@@ -556,6 +557,7 @@ pub fn all() -> Vec<Example> {
         element_example!(bubble_reactions),
         element_example!(bubble_tooltip),
         element_example!(bubble_variants, cx),
+        view_example!(button_button_group, ButtonButtonGroup),
         element_example!(button_default),
         element_example!(button_demo),
         element_example!(button_destructive),
