@@ -107,7 +107,7 @@ impl Theme {
             card_foreground: hsl(0., 0., 0.),
             popover: hsl(0., 0., 100.),
             popover_foreground: hsl(0., 0., 0.),
-            primary: hsl(0., 0., 0.),
+            primary: hsl(0., 0., 9.1),
             primary_foreground: hsl(0., 0., 98.),
             secondary: hsl(0., 0., 96.1),
             secondary_foreground: hsl(0., 0., 9.1),
@@ -251,7 +251,7 @@ mod tests {
     fn light_tokens_match_shadcn_v4() {
         let theme = Theme::light();
         assert_eq!(theme.background, hsla(0., 0., 1., 1.));
-        assert_eq!(theme.primary, hsl(0., 0., 0.));
+        assert_eq!(theme.primary, hsl(0., 0., 9.1));
         assert_eq!(theme.destructive, hsl(357.2, 100., 45.3));
         assert_eq!(theme.muted_foreground, hsl(0., 0., 45.2));
         assert_eq!(theme.selection, hsl(0., 0., 0.));
