@@ -52,7 +52,6 @@ pub struct Button {
     size: ButtonSize,
     disabled: bool,
     expanded: bool,
-    idle_foreground: Option<Hsla>,
     icon_start: Option<IconName>,
     icon_end: Option<IconName>,
     spinner_start: Option<Spinner>,
@@ -82,7 +81,6 @@ impl Button {
             size: ButtonSize::default(),
             disabled: false,
             expanded: false,
-            idle_foreground: None,
             icon_start: None,
             icon_end: None,
             spinner_start: None,
@@ -120,15 +118,6 @@ impl Button {
     /// Shows the button as the trigger of an open popup (aria-expanded).
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = expanded;
-        self
-    }
-
-    /// Sets the text color while the button is neither hovered nor expanded; hovering turns
-    /// it to the variant color. A nova ghost button has no text color of its own: inside an
-    /// input group addon it inherits `text-muted-foreground` and turns `text-foreground` on
-    /// hover.
-    pub(crate) fn idle_foreground(mut self, foreground: Hsla) -> Self {
-        self.idle_foreground = Some(foreground);
         self
     }
 
@@ -175,10 +164,10 @@ impl RenderOnce for Button {
             .is_some_and(|handle| shows_ring(handle, window, cx));
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
-        let colors = match (self.expanded, self.idle_foreground) {
-            (true, _) => colors.expanded(self.variant, theme),
-            (false, Some(idle)) => colors.idle(idle),
-            (false, None) => colors,
+        let colors = if self.expanded {
+            colors.expanded(self.variant, theme)
+        } else {
+            colors
         };
         let metrics = metrics(self.size, theme);
         let sides = padding(
@@ -207,10 +196,11 @@ impl RenderOnce for Button {
     }
 }
 
-/// Colors of a button variant.
+/// Colors of a button variant. A `None` foreground inherits the text color of the parent,
+/// like the nova outline and ghost variants, which set a text color only on hover.
 struct ButtonColors {
     background: Hsla,
-    foreground: Hsla,
+    foreground: Option<Hsla>,
     border: Hsla,
     hover_background: Hsla,
     hover_foreground: Option<Hsla>,
@@ -222,7 +212,7 @@ impl ButtonColors {
         let dark = theme.mode() == ThemeMode::Dark;
         let filled = |background: Hsla, foreground: Hsla, hover_background: Hsla| Self {
             background,
-            foreground,
+            foreground: Some(foreground),
             border: transparent_black(),
             hover_background,
             hover_foreground: None,
@@ -249,15 +239,11 @@ impl ButtonColors {
             }
             ButtonVariant::Outline if dark => Self {
                 border: theme.input,
-                ..filled(
-                    theme.input.opacity(0.3),
-                    theme.foreground,
-                    theme.input.opacity(0.5),
-                )
+                ..inheriting(theme.input.opacity(0.3), theme.input.opacity(0.5), theme)
             },
             ButtonVariant::Outline => Self {
                 border: theme.border,
-                ..filled(theme.background, theme.foreground, theme.muted)
+                ..inheriting(theme.background, theme.muted, theme)
             },
             ButtonVariant::Ghost => {
                 let hover = if dark {
@@ -265,7 +251,7 @@ impl ButtonColors {
                 } else {
                     theme.muted
                 };
-                filled(transparent_black(), theme.foreground, hover)
+                inheriting(transparent_black(), hover, theme)
             }
             ButtonVariant::Link => Self {
                 hover_underline: true,
@@ -275,30 +261,35 @@ impl ButtonColors {
     }
 
     /// The colors while the button is the trigger of an open popup: outline (light only) and
-    /// ghost buttons turn muted, secondary buttons keep their colors.
+    /// ghost buttons turn muted, outline and ghost text turns foreground, secondary buttons
+    /// keep their colors.
     fn expanded(self, variant: ButtonVariant, theme: &Theme) -> Self {
         let dark = theme.mode() == ThemeMode::Dark;
         let (background, foreground) = match variant {
             ButtonVariant::Ghost => (theme.muted, theme.foreground),
-            ButtonVariant::Outline if !dark => (theme.muted, theme.foreground),
+            ButtonVariant::Outline if dark => (self.background, theme.foreground),
+            ButtonVariant::Outline => (theme.muted, theme.foreground),
             ButtonVariant::Secondary => (theme.secondary, theme.secondary_foreground),
             _ => return self,
         };
         Self {
             background,
-            foreground,
+            foreground: Some(foreground),
             ..self
         }
     }
+}
 
-    /// The colors with `foreground` as the text color at rest and the variant text color
-    /// on hover.
-    fn idle(self, foreground: Hsla) -> Self {
-        Self {
-            foreground,
-            hover_foreground: Some(self.foreground),
-            ..self
-        }
+/// Colors with no text color of their own: the button inherits the text color of its parent
+/// and turns foreground on hover.
+fn inheriting(background: Hsla, hover_background: Hsla, theme: &Theme) -> ButtonColors {
+    ButtonColors {
+        background,
+        foreground: None,
+        border: transparent_black(),
+        hover_background,
+        hover_foreground: Some(theme.foreground),
+        hover_underline: false,
     }
 }
 
@@ -416,7 +407,7 @@ fn base(id: ElementId, colors: &ButtonColors) -> Stateful<Div> {
         .border_1()
         .border_color(colors.border)
         .bg(colors.background)
-        .text_color(colors.foreground)
+        .when_some(colors.foreground, |button, color| button.text_color(color))
         .font_weight(FontWeight::MEDIUM)
 }
 
@@ -554,7 +545,7 @@ mod tests {
                 &light,
                 ButtonVariant::Primary,
                 light.primary,
-                light.primary_foreground,
+                Some(light.primary_foreground),
                 none,
                 light.primary.opacity(0.8),
             ),
@@ -562,7 +553,7 @@ mod tests {
                 &light,
                 ButtonVariant::Secondary,
                 light.secondary,
-                light.secondary_foreground,
+                Some(light.secondary_foreground),
                 none,
                 light.secondary.blend(light.foreground.opacity(0.05)),
             ),
@@ -570,7 +561,7 @@ mod tests {
                 &light,
                 ButtonVariant::Destructive,
                 light.destructive.opacity(0.1),
-                light.destructive,
+                Some(light.destructive),
                 none,
                 light.destructive.opacity(0.2),
             ),
@@ -578,7 +569,7 @@ mod tests {
                 &dark,
                 ButtonVariant::Destructive,
                 dark.destructive.opacity(0.2),
-                dark.destructive,
+                Some(dark.destructive),
                 none,
                 dark.destructive.opacity(0.3),
             ),
@@ -586,7 +577,7 @@ mod tests {
                 &light,
                 ButtonVariant::Outline,
                 light.background,
-                light.foreground,
+                None,
                 light.border,
                 light.muted,
             ),
@@ -594,27 +585,27 @@ mod tests {
                 &dark,
                 ButtonVariant::Outline,
                 dark.input.opacity(0.3),
-                dark.foreground,
+                None,
                 dark.input,
                 dark.input.opacity(0.5),
             ),
-            (
-                &light,
-                ButtonVariant::Ghost,
-                none,
-                light.foreground,
-                none,
-                light.muted,
-            ),
+            (&light, ButtonVariant::Ghost, none, None, none, light.muted),
             (
                 &dark,
                 ButtonVariant::Ghost,
                 none,
-                dark.foreground,
+                None,
                 none,
                 dark.muted.opacity(0.5),
             ),
-            (&light, ButtonVariant::Link, none, light.primary, none, none),
+            (
+                &light,
+                ButtonVariant::Link,
+                none,
+                Some(light.primary),
+                none,
+                none,
+            ),
         ];
         for (theme, variant, background, foreground, border, hover) in cases {
             let colors = ButtonColors::new(variant, theme);
@@ -634,13 +625,26 @@ mod tests {
     }
 
     #[test]
-    fn idle_colors_turn_to_the_variant_foreground_on_hover() {
-        let theme = Theme::light();
-        let colors = ButtonColors::new(ButtonVariant::Ghost, &theme).idle(theme.muted_foreground);
-        assert_eq!(
-            (colors.foreground, colors.hover_foreground),
-            (theme.muted_foreground, Some(theme.foreground))
-        );
+    fn outline_and_ghost_inherit_the_text_color_and_turn_foreground_on_hover() {
+        for theme in [Theme::light(), Theme::dark()] {
+            for variant in [
+                ButtonVariant::Primary,
+                ButtonVariant::Secondary,
+                ButtonVariant::Destructive,
+                ButtonVariant::Outline,
+                ButtonVariant::Ghost,
+                ButtonVariant::Link,
+            ] {
+                let colors = ButtonColors::new(variant, &theme);
+                let inherits = matches!(variant, ButtonVariant::Outline | ButtonVariant::Ghost);
+                assert_eq!(colors.foreground.is_none(), inherits, "{variant:?}");
+                assert_eq!(
+                    colors.hover_foreground,
+                    inherits.then_some(theme.foreground),
+                    "{variant:?}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -679,7 +683,7 @@ mod tests {
             let colors = ButtonColors::new(variant, theme).expanded(variant, theme);
             assert_eq!(
                 (colors.background, colors.foreground),
-                (background, foreground),
+                (background, Some(foreground)),
                 "{variant:?} {:?}",
                 theme.mode()
             );
