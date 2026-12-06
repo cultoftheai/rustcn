@@ -211,7 +211,6 @@ impl Textarea {
             .id(self.id.clone())
             .relative()
             .flex()
-            .flex_col()
             .w_full()
             .min_h(px(64.))
             .px_2p5()

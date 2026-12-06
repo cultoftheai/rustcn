@@ -80,8 +80,6 @@ impl Element for Lines {
         let line_height = window.line_height();
         let mut style = Style::default();
         style.size.width = relative(1.).into();
-        style.flex_grow = 1.;
-        style.min_size.height = px(0.).into();
         let layout_id =
             window.request_measured_layout(style, move |known, available, window, _| {
                 let width = known.width.or(match available.width {
