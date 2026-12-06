@@ -1,15 +1,16 @@
 //! shadcn `<Trace>`.
 
-use std::{panic::Location, rc::Rc};
+use std::{any::Any, panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, Hsla, Stateful, StyleRefinement, Window, div,
-    prelude::*, px, relative,
+    AnyElement, App, ClickEvent, Div, ElementId, Hsla, SharedString, Stateful, StyleRefinement,
+    Window, div, prelude::*, px, relative,
 };
 
 use crate::{
     icon::{Icon, IconName},
     one_line::fit_line,
+    shimmer::Shimmer,
     theme::{ActiveTheme, Theme},
 };
 
@@ -69,10 +70,14 @@ pub struct TraceIcon {
     children: Vec<AnyElement>,
 }
 
-/// The title of a line, on one line. It truncates with an ellipsis.
+/// The title of a line, on one line. It truncates with an ellipsis. A title made of text
+/// shimmers while its line is [`TraceStatus::Running`].
 #[derive(IntoElement, Default)]
 pub struct TraceTitle {
     id: Option<ElementId>,
+    running: bool,
+    text: Vec<SharedString>,
+    has_element: bool,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -123,13 +128,14 @@ impl_styled!(
     TraceCollapsibleTrigger,
     TraceCollapsibleContent,
 );
-impl_parent_element!(
-    Trace,
-    TraceIcon,
-    TraceTitle,
-    TraceDescription,
-    TraceCollapsibleContent
-);
+impl_parent_element!(Trace, TraceIcon, TraceDescription, TraceCollapsibleContent);
+
+impl ParentElement for TraceTitle {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.has_element = true;
+        self.children.extend(elements);
+    }
+}
 
 impl From<TraceIcon> for TraceLineChild {
     fn from(icon: TraceIcon) -> Self {
@@ -246,6 +252,25 @@ impl TraceTitle {
     pub fn new() -> Self {
         Self::default()
     }
+
+    /// Adds a child. A text child (`&'static str`, `String` or `SharedString`) is also kept
+    /// as text, so the title can shimmer while its line runs.
+    pub fn child(mut self, child: impl IntoElement + 'static) -> Self {
+        match text_of(&child) {
+            Some(text) => {
+                self.text.push(text);
+                self.children.push(child.into_any_element());
+            }
+            None => self.extend([child.into_any_element()]),
+        }
+        self
+    }
+
+    /// The text of the title while its line runs and it holds only text.
+    fn shimmer_text(&self) -> Option<SharedString> {
+        (self.running && !self.has_element && !self.text.is_empty())
+            .then(|| self.text.concat().into())
+    }
 }
 
 impl TraceDescription {
@@ -351,7 +376,7 @@ impl RenderOnce for TraceLine {
             self.on_click,
         );
         root.style().refine(&self.style);
-        root.children(line_children(&line_id, self.children))
+        root.children(line_children(&line_id, self.status, self.children))
     }
 }
 
@@ -371,9 +396,13 @@ impl RenderOnce for TraceIcon {
 
 impl RenderOnce for TraceTitle {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let children = match (self.shimmer_text(), &self.id) {
+            (Some(text), Some(id)) => vec![shimmer(id, text)],
+            _ => self.children,
+        };
         let mut root = match self.id {
-            Some(id) => fit_line(id, self.children, px(20.), window, cx),
-            None => div().min_w_0().truncate().children(self.children),
+            Some(id) => fit_line(id, children, px(20.), window, cx),
+            None => div().min_w_0().truncate().children(children),
         };
         root.style().refine(&self.style);
         root
@@ -442,8 +471,8 @@ impl TraceLine {
 
 impl TraceLineChild {
     /// The element of the child. An icon after a title sits 4px closer to it. A title gets
-    /// `id`, which keeps the widths that cut it with an ellipsis.
-    fn into_element(self, after_title: bool, id: ElementId) -> AnyElement {
+    /// `id`, which keeps the widths that cut it with an ellipsis, and shimmers when `running`.
+    fn into_element(self, after_title: bool, running: bool, id: ElementId) -> AnyElement {
         match self {
             Self::Icon(mut icon) => {
                 icon.after_title = after_title;
@@ -451,6 +480,7 @@ impl TraceLineChild {
             }
             Self::Title(mut title) => {
                 title.id = Some(id);
+                title.running = running;
                 title.into_any_element()
             }
             Self::Description(description) => description.into_any_element(),
@@ -573,9 +603,14 @@ fn interactive(
     })
 }
 
-/// The children of a line, with each icon that follows a title marked, and each child
-/// identified within the line `line_id`.
-fn line_children(line_id: &ElementId, children: Vec<TraceLineChild>) -> Vec<AnyElement> {
+/// The children of a line, with each icon that follows a title marked, each title told whether
+/// the line runs, and each child identified within the line `line_id`.
+fn line_children(
+    line_id: &ElementId,
+    status: TraceStatus,
+    children: Vec<TraceLineChild>,
+) -> Vec<AnyElement> {
+    let running = status == TraceStatus::Running;
     let mut after_title = false;
     children
         .into_iter()
@@ -583,11 +618,34 @@ fn line_children(line_id: &ElementId, children: Vec<TraceLineChild>) -> Vec<AnyE
         .map(|(ix, child)| {
             let is_title = matches!(child, TraceLineChild::Title(_));
             let id = ElementId::NamedChild(Box::new(line_id.clone()), format!("child-{ix}").into());
-            let element = child.into_element(after_title, id);
+            let element = child.into_element(after_title, running, id);
             after_title |= is_title;
             element
         })
         .collect()
+}
+
+/// The text of a child, when it is a `&'static str`, a `String` or a `SharedString`.
+fn text_of(child: &dyn Any) -> Option<SharedString> {
+    child
+        .downcast_ref::<&'static str>()
+        .map(|text| SharedString::from(*text))
+        .or_else(|| {
+            child
+                .downcast_ref::<String>()
+                .map(|text| text.clone().into())
+        })
+        .or_else(|| child.downcast_ref::<SharedString>().cloned())
+}
+
+/// The shimmering text of the title `id`.
+fn shimmer(id: &ElementId, text: SharedString) -> AnyElement {
+    Shimmer::new(text)
+        .id(ElementId::NamedChild(
+            Box::new(id.clone()),
+            "shimmer".into(),
+        ))
+        .into_any_element()
 }
 
 /// The row of a trigger: its line and the chevron, 4px apart, in the trigger colors.
@@ -735,6 +793,27 @@ mod tests {
             panic!("the second child is not the content");
         };
         assert_eq!(content.children.len(), 1);
+    }
+
+    #[test]
+    fn running_title_of_text_shimmers() {
+        let running = |title: TraceTitle| TraceTitle {
+            running: true,
+            ..title
+        };
+        let title = running(
+            TraceTitle::new()
+                .child("Running ")
+                .child(String::from("pnpm")),
+        );
+        assert_eq!(title.shimmer_text(), Some("Running pnpm".into()));
+        assert_eq!(title.children.len(), 2);
+        assert_eq!(TraceTitle::new().child("Ran pnpm").shimmer_text(), None);
+        let with_element = running(TraceTitle::new().child("Running").child(div()));
+        assert_eq!(with_element.shimmer_text(), None);
+        let extended = running(TraceTitle::new().child("Running").children([div()]));
+        assert_eq!(extended.shimmer_text(), None);
+        assert_eq!(running(TraceTitle::new()).shimmer_text(), None);
     }
 
     #[test]
