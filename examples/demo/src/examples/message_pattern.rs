@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use gpui::{
-    App, ClipboardItem, Context, Font, FontWeight, IntoElement, Render, StyledText, Task, TextRun,
-    Window, div, font, prelude::*, px,
+    AnyElement, App, ClipboardItem, Context, FontWeight, IntoElement, Render, Task, Window, div,
+    prelude::*, px,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
@@ -23,6 +23,7 @@ enum Feedback {
     Dislike,
 }
 
+#[derive(Clone, Copy)]
 enum Span {
     Text,
     Code,
@@ -190,32 +191,58 @@ fn message_action(id: &'static str, label: &'static str, button: Button) -> Tool
         .child(label)
 }
 
-fn rich_text(spans: &[(Span, &'static str)], cx: &App) -> StyledText {
-    let theme = cx.theme();
-    let text: String = spans.iter().map(|(_, text)| *text).collect();
-    let runs = spans
-        .iter()
-        .map(|(span, text)| {
-            let family = match span {
-                Span::Code => theme.font_mono.clone(),
-                Span::Text | Span::Bold => theme.font_sans.clone(),
-            };
-            let weight = match span {
-                Span::Bold => FontWeight::SEMIBOLD,
-                Span::Text | Span::Code => FontWeight::NORMAL,
-            };
-            TextRun {
-                len: text.len(),
-                font: Font {
-                    weight,
-                    ..font(family)
-                },
-                color: theme.foreground,
-                background_color: matches!(span, Span::Code).then_some(theme.muted),
-                underline: None,
-                strikethrough: None,
+fn rich_text(spans: &[(Span, &'static str)], cx: &App) -> impl IntoElement {
+    markup! {
+        <div flex flex_wrap items_center gap_x={px(3.5)}>
+            for word in words(spans) {
+                <div flex items_center>
+                    for (span, text) in word {
+                        {piece(span, text, cx)}
+                    }
+                </div>
             }
-        })
-        .collect();
-    StyledText::new(text).with_runs(runs)
+        </div>
+    }
+}
+
+fn words(spans: &[(Span, &'static str)]) -> Vec<Vec<(Span, &'static str)>> {
+    let mut words = Vec::new();
+    let mut word = Vec::new();
+    for &(span, text) in spans {
+        let parts = match span {
+            Span::Text => text.split(' ').collect(),
+            _ => vec![text],
+        };
+        for (ix, part) in parts.into_iter().enumerate() {
+            if ix > 0 && !word.is_empty() {
+                words.push(std::mem::take(&mut word));
+            }
+            if !part.is_empty() {
+                word.push((span, part));
+            }
+        }
+    }
+    words.push(word);
+    words
+}
+
+fn piece(span: Span, text: &'static str, cx: &App) -> AnyElement {
+    let theme = cx.theme();
+    match span {
+        Span::Text => div().child(text).into_any_element(),
+        Span::Bold => div()
+            .font_weight(FontWeight::SEMIBOLD)
+            .child(text)
+            .into_any_element(),
+        Span::Code => div()
+            .px_1()
+            .py_0p5()
+            .rounded(theme.radius_sm)
+            .bg(theme.muted)
+            .font_family(theme.font_mono.clone())
+            .text_size(px(12.6))
+            .line_height(px(16.))
+            .child(text)
+            .into_any_element(),
+    }
 }
