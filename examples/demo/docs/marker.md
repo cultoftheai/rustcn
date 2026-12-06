@@ -34,6 +34,7 @@ Marker::new()
 - Inline marker, bordered row, and labeled separator variants
 - An icon slot in front of the content
 - Clickable markers with `on_click`, and link markers with `link`
+- Pairs with `Shimmer` for streaming status text
 - Custom styles through the `Styled` attributes of the marker
 
 ## Variants
@@ -53,6 +54,18 @@ Use `variant` to switch between an inline marker, bordered row, and labeled sepa
 Put a `Spinner` in the `icon` attribute for streaming or in-progress markers.
 
 <ComponentPreview name="marker_status" compact theme="blue" />
+
+## Shimmer
+
+Put a `Shimmer` in the marker for an animated streaming-text effect. A highlight derived from the text color sweeps across the text every 2 seconds.
+
+<ComponentPreview name="marker_shimmer" compact theme="blue" />
+
+```rust
+markup! {
+    <Marker>{Shimmer::new("Thinking...")}</Marker>
+}
+```
 
 ## Separator
 

@@ -276,6 +276,7 @@ mod marker_demo;
 mod marker_icon;
 mod marker_link_button;
 mod marker_separator;
+mod marker_shimmer;
 mod marker_status;
 mod marker_variants;
 mod menubar_checkbox;
@@ -777,6 +778,7 @@ pub fn all() -> Vec<Example> {
         element_example!(marker_icon),
         element_example!(marker_link_button),
         element_example!(marker_separator),
+        element_example!(marker_shimmer),
         element_example!(marker_status),
         element_example!(marker_variants),
         view_example!(menubar_checkbox, MenubarCheckbox),
