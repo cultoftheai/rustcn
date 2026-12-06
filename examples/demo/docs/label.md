@@ -32,6 +32,8 @@ markup! {
 }
 ```
 
+<ComponentPreview name="field_demo" />
+
 ## API Reference
 
 The `Label` component takes the style attributes, such as `font_weight` and `text_color`, and any children.

@@ -77,7 +77,7 @@ Render a `Spinner` inside the button to show a loading state. Use the `spinner_s
 
 To create a button group, use the `ButtonGroup` component. See the Button Group page for more details.
 
-<ComponentPreview name="button_button_group" />
+<ComponentPreview name="button_group_demo" />
 
 ## API Reference
 

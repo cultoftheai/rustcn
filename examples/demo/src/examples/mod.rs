@@ -57,7 +57,6 @@ mod bubble_popover;
 mod bubble_reactions;
 mod bubble_tooltip;
 mod bubble_variants;
-mod button_button_group;
 mod button_default;
 mod button_demo;
 mod button_destructive;
@@ -216,7 +215,6 @@ mod field_slider;
 mod field_switch;
 mod field_textarea;
 mod file_tree_demo;
-mod hover_card_basic;
 mod hover_card_demo;
 mod hover_card_sides;
 mod inline_citation_demo;
@@ -561,7 +559,6 @@ pub fn all() -> Vec<Example> {
         element_example!(bubble_reactions),
         element_example!(bubble_tooltip),
         element_example!(bubble_variants, cx),
-        view_example!(button_button_group, ButtonButtonGroup),
         element_example!(button_default),
         element_example!(button_demo),
         element_example!(button_destructive),
@@ -720,7 +717,6 @@ pub fn all() -> Vec<Example> {
         view_example!(field_switch, FieldSwitch),
         view_example!(field_textarea, FieldTextarea),
         view_example!(file_tree_demo, FileTreeDemo),
-        element_example!(hover_card_basic, cx),
         element_example!(hover_card_demo, cx),
         element_example!(hover_card_sides),
         element_example!(inline_citation_demo, cx),

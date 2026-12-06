@@ -59,7 +59,7 @@ markup! {
 
 ## Basic
 
-<ComponentPreview name="hover_card_basic" />
+<ComponentPreview name="hover_card_demo" height="320" />
 
 ## Sides
 
