@@ -133,6 +133,12 @@ Use the `content` attribute of `QuestionnaireProgress` to build a custom progres
 
 <ComponentPreview name="questionnaire_progress" height="520" align="end" />
 
+## Animated Items
+
+Animate the active item while keeping progress and navigation stationary. Set `animated=true` on each `QuestionnaireItem`: it fades in and slides up each time it becomes active.
+
+<ComponentPreview name="questionnaire_animated" />
+
 ## Card
 
 Compose Questionnaire with a `Card`: each item shows its question in the card header and its answers in the card content.
@@ -174,6 +180,7 @@ Compose Questionnaire inside a Dialog while keeping cancellation and dismissal h
 | `QuestionnaireItem::title` | `impl IntoElement` | - |
 | `QuestionnaireItem::description` | `impl IntoElement` | - |
 | `QuestionnaireItem::invalid` | `bool` | `false` |
+| `QuestionnaireItem::animated` | `bool` | `false` |
 | `QuestionnaireChoice::value` | `impl Into<SharedString>` | Empty |
 | `QuestionnaireChoice::description` | `impl IntoElement` | - |
 | `QuestionnaireInput::placeholder` | `impl Into<SharedString>` | Empty |
