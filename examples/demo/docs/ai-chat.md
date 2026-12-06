@@ -4,7 +4,7 @@ description: The thread. Message Scroller keeps your place while the reply strea
 group: ai-elements
 ---
 
-<ComponentPreview name="chat_demo" compact padding="64 40 32" theme="blue" />
+<ComponentPreview name="chat_demo" compact padding="0" theme="blue" />
 
 Chat is the thread of a conversation with the agent. Each turn is a `Message` inside `MessageScroller`. The person's message is the scroll anchor, so a new question settles near the top and the reply streams in under it. The field is a Prompt Input.
 
