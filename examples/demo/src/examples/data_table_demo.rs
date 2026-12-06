@@ -308,7 +308,7 @@ impl DataTableDemo {
                     size={ButtonSize::IconExtraSmall}
                     expanded={open}
                 >
-                    {Icon::new(IconName::Ellipsis)}
+                    {Icon::new(IconName::Ellipsis).size_3()}
                 </Button>
             >
                 <DropdownMenuContent align={DropdownMenuAlign::End} w={px(176.)}>
