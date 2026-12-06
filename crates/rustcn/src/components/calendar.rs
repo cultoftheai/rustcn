@@ -20,7 +20,7 @@ use crate::{
 mod grid;
 mod selection;
 
-use grid::{add_months, dropdown_bounds, first_of_month, last_of_month, month_weeks, week_number};
+use grid::{add_months, dropdown_bounds, first_of_month, last_of_month, month_weeks, week_label};
 use selection::{DaySelection, add_to_range, day_selection, toggle_single};
 
 /// What a click on a day selects: one day or a range. shadcn `mode`.
@@ -225,13 +225,14 @@ impl Calendar {
         self
     }
 
-    /// Days that cannot be clicked: muted at half opacity.
+    /// Days that cannot be clicked: muted, the cell and its button each at half opacity.
     pub fn disabled_dates(mut self, dates: impl IntoIterator<Item = NaiveDate>) -> Self {
         self.disabled_dates.extend(dates);
         self
     }
 
-    /// Days whose number has a line through it, at full opacity even when disabled.
+    /// Days whose number has a line through it. Their cell stays opaque even when disabled; a
+    /// disabled button is still half transparent.
     pub fn line_through_dates(mut self, dates: impl IntoIterator<Item = NaiveDate>) -> Self {
         self.line_through_dates.extend(dates);
         self
@@ -527,7 +528,7 @@ impl Calendar {
             .justify_center()
             .text_size(px(12.8))
             .text_color(theme.muted_foreground)
-            .child(week_number(sunday).to_string())
+            .child(week_label(sunday))
     }
 
     /// A day cell: the day button on the cell background, or an empty cell past the bounds.
@@ -585,6 +586,7 @@ impl Calendar {
             .text_size(theme.text_sm)
             .line_height(relative(1.))
             .text_color(style.foreground)
+            .opacity(style.button_opacity)
             .when_some(style.background, |button, background| button.bg(background))
             .child(number)
             .when_some(text, |button, text| {
@@ -707,6 +709,7 @@ struct DayStyle {
     corners: Corners<Pixels>,
     hover_background: Option<Hsla>,
     opacity: f32,
+    button_opacity: f32,
     line_through: bool,
 }
 
@@ -732,6 +735,7 @@ fn day_style(day: DayState, theme: &Theme) -> DayStyle {
         } else {
             1.
         },
+        button_opacity: if day.disabled { 0.5 } else { 1. },
         line_through: day.line_through,
     }
 }
@@ -984,6 +988,8 @@ mod tests {
         };
         assert_eq!(day_style(disabled, &theme).hover_background, None);
         assert_eq!(day_style(disabled, &theme).opacity, 0.5);
+        assert_eq!(day_style(disabled, &theme).button_opacity, 0.5);
+        assert_eq!(idle.button_opacity, 1.);
         assert_eq!(
             day_style(disabled, &theme).foreground,
             theme.muted_foreground
@@ -1031,7 +1037,7 @@ mod tests {
     }
 
     #[test]
-    fn day_style_draws_line_through_at_full_opacity() {
+    fn day_style_draws_line_through_in_an_opaque_cell() {
         let theme = Theme::light();
         let booked = DayState {
             disabled: true,
@@ -1041,5 +1047,6 @@ mod tests {
         let style = day_style(booked, &theme);
         assert!(style.line_through);
         assert_eq!(style.opacity, 1.);
+        assert_eq!(style.button_opacity, 0.5);
     }
 }

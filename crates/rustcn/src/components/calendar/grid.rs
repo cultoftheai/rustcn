@@ -43,6 +43,12 @@ pub(super) fn week_number(sunday: NaiveDate) -> u32 {
     ((sunday - first).num_days() / 7 + 1) as u32
 }
 
+/// The week number of the week that starts on `sunday`, with two digits: react-day-picker
+/// `formatWeekNumber`.
+pub(super) fn week_label(sunday: NaiveDate) -> String {
+    format!("{:02}", week_number(sunday))
+}
+
 /// The first days of the first and the last month the dropdowns reach: January a hundred
 /// years ago and December of this year.
 pub(super) fn dropdown_bounds(today: NaiveDate) -> (NaiveDate, NaiveDate) {
@@ -93,6 +99,12 @@ mod tests {
         assert_eq!(week_number(date(2026, 1, 4)), 2);
         assert_eq!(week_number(date(2026, 12, 27)), 1);
         assert_eq!(week_number(date(2026, 12, 20)), 52);
+    }
+
+    #[test]
+    fn week_labels_have_two_digits() {
+        assert_eq!(week_label(date(2025, 12, 28)), "01");
+        assert_eq!(week_label(date(2026, 12, 20)), "52");
     }
 
     #[test]
