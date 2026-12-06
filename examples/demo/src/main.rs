@@ -339,7 +339,7 @@ mod tests {
                 content
                     .blocks
                     .iter()
-                    .position(|block| matches!(block, model::Block::Preview(example) if example.name == name))
+                    .position(|block| matches!(block, model::Block::Preview(example, _) if example.name == name))
                     .map(|block| (page, block))
             })
             .expect("example exists")

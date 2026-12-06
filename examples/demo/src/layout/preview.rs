@@ -1,18 +1,16 @@
 //! A live example above its source code, like `<ComponentPreview>` in the shadcn docs.
 
 use gpui::{
-    AnyElement, Context, Div, IntoElement, ScrollHandle, Window, div, linear_color_stop,
-    linear_gradient, prelude::*, px,
+    Context, Div, IntoElement, ScrollHandle, Window, div, linear_color_stop, linear_gradient,
+    prelude::*, px,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
 use super::code::{code_background, code_text, contain_scroll, copy_button, scrolling_code};
+use super::scoped_theme::{BuildChild, ScopedTheme, blue_theme};
 use crate::docs::Docs;
-use crate::model::{Example, Preview};
-
-/// Height of the preview area and of the expanded source.
-const PREVIEW_HEIGHT: f32 = 288.;
+use crate::model::{Example, PREVIEW_HEIGHT, Preview, PreviewAlign, PreviewLayout};
 /// Lines of source shown before "View Code" is clicked.
 const COLLAPSED_LINES: usize = 3;
 
@@ -21,21 +19,25 @@ impl Docs {
         &self,
         ix: usize,
         example: &Example,
+        layout: PreviewLayout,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
         let border = cx.theme().border;
         let background = code_background(cx.theme());
-        let preview = self.render_example(example, window, cx);
+        let build = self.example_builder(example);
+        let preview = if layout.blue {
+            ScopedTheme::new(blue_theme(cx.theme()), build).into_any_element()
+        } else {
+            build(window, cx)
+        };
         let source = match self.expanded.get(example.name) {
             Some(scroll) => full_source(ix, example, scroll, cx.theme()),
             None => self.render_source_preview(ix, example, cx),
         };
         markup! {
             <div flex flex_col overflow_hidden rounded_2xl border_1 border_color={border}>
-                <div flex items_center justify_center w_full min_h={px(PREVIEW_HEIGHT)} p_10>
-                    {preview}
-                </div>
+                {preview_area(layout).child(preview)}
                 <div border_t_1 border_color={border} bg={background}>
                     {source}
                 </div>
@@ -43,15 +45,13 @@ impl Docs {
         }
     }
 
-    fn render_example(
-        &self,
-        example: &Example,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
+    fn example_builder(&self, example: &Example) -> BuildChild {
         match example.preview {
-            Preview::Element(render) => render(window, cx),
-            Preview::View(_) => self.views[example.name].clone().into_any_element(),
+            Preview::Element(render) => Box::new(render),
+            Preview::View(_) => {
+                let view = self.views[example.name].clone();
+                Box::new(move |_, _| view.into_any_element())
+            }
         }
     }
 
@@ -86,6 +86,20 @@ impl Docs {
                 </div>
             </div>
         }
+    }
+}
+
+/// The area that centers the example horizontally and places it vertically.
+fn preview_area(layout: PreviewLayout) -> Div {
+    let area = div().flex().justify_center().w_full().p_10();
+    let area = match layout.min_height {
+        Some(height) => area.min_h(px(height)),
+        None => area,
+    };
+    match layout.align {
+        PreviewAlign::Start => area.items_start(),
+        PreviewAlign::Center => area.items_center(),
+        PreviewAlign::End => area.items_end(),
     }
 }
 

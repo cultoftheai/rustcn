@@ -5,5 +5,6 @@ mod header;
 mod highlight;
 mod page;
 mod preview;
+mod scoped_theme;
 mod sidebar;
 mod toc;

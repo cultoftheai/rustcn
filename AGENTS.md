@@ -97,10 +97,25 @@ with existing components; their page is `docs/ai-<element>.md`.
    | A paragraph | Text. Inline code in backticks is shown as code. |
    | A fenced code block with `rust` as its language | A code block with syntax highlighting and a copy button |
    | A table | A table, used for the API reference |
+   | A `-` list, one line of text per item | A bulleted list. Items support inline code. |
+   | `<Callout>`, one paragraph, `</Callout>`, each on its own lines, without blank lines | A note on a muted surface. `<Callout title="...">` adds a title. |
+
+   Copy the layout of each shadcn preview into attributes of `<ComponentPreview>`, on the
+   same line:
+
+   | shadcn | Attribute | Preview area |
+   |---|---|---|
+   | `previewClassName="h-auto"` | `compact` | Fits the example, without the 288px minimum |
+   | `previewClassName="h-56"`, `min-h-[560px]` | `height="224"`, `height="560"` | At least that many pixels high (the desktop value) |
+   | `align="start"` or `align="end"` | `align="start"` or `align="end"` | The example at the top or the bottom |
+   | `theme-blue` in `previewClassName` | `theme="blue"` | The example with the blue primary, chart and sidebar primary colors |
+
+   For example `<ComponentPreview name="bubble_demo" compact theme="blue" />`.
 
    Inside a table cell, escape a pipe as a backslash followed by a pipe, also in inline code.
 
-   Anything else is an error: `###` headings, lists, links, emphasis, images and other HTML.
+   Anything else is an error: `###` headings, numbered and nested lists, links, emphasis,
+   images and other HTML.
    Rewrite the text without them. To support more, extend `src/markdown.rs` and its tests.
 
    Keep this order: the demo `<ComponentPreview>`, `## Usage` (one code block with the `use`
@@ -141,7 +156,8 @@ with existing components; their page is `docs/ai-<element>.md`.
 
 ### Porting tips
 
-- The preview area centers the example and is at least 288px high. Translate the shadcn
+- The preview area centers the example and is at least 288px high, unless its
+  `<ComponentPreview>` sets `compact`, `height` or `align`. Translate the shadcn
   width classes to `max_w`: `max-w-xs` is `px(320.)`, `max-w-sm` is `px(384.)`,
   `max-w-md` is `px(448.)`.
 - Tailwind classes map to GPUI style methods: `flex gap-2` becomes `flex gap_2`,

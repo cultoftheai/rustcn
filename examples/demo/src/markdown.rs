@@ -1,13 +1,14 @@
 //! Parses the markdown pages in `docs/` into [`Page`]s.
 //!
 //! A page starts with a frontmatter block (`title`, `description` and an optional `group`)
-//! and supports a subset of markdown: `##` headings, paragraphs with inline code, code
-//! blocks, tables, and the `<ComponentPreview name="..." />` and `<ComponentsList />`
-//! directives on their own lines. Anything else is an error, so nothing is silently dropped.
+//! and supports a subset of markdown: `##` headings, paragraphs and bulleted lists with inline
+//! code, code blocks, tables, and the `<ComponentPreview name="..." />`, `<ComponentsList />`
+//! and `<Callout>` directives on their own lines. Anything else is an error, so nothing is
+//! silently dropped.
 
 use pulldown_cmark::{Event, HeadingLevel, MetadataBlockKind, Options, Parser, Tag, TagEnd};
 
-use crate::model::{Block, Example, Group, Page, Span, Table};
+use crate::model::{Block, Example, Group, Page, PreviewAlign, PreviewLayout, Span, Table};
 
 /// Parses a page; `examples` are the examples `<ComponentPreview>` can name.
 pub fn parse_page(source: &str, examples: &[Example]) -> Result<Page, String> {
@@ -86,6 +87,7 @@ fn parse_block<'a>(
             Ok(Block::Heading(plain_text(&spans).into()))
         }
         Event::Start(Tag::Paragraph) => parse_inline(events, TagEnd::Paragraph).map(Block::Text),
+        Event::Start(Tag::List(None)) => parse_list(events).map(Block::List),
         Event::Start(Tag::CodeBlock(_)) => {
             let code = collect_text(events, TagEnd::CodeBlock)?;
             Ok(Block::Code(code.trim_end().to_string().into()))
@@ -148,6 +150,19 @@ fn collect_text<'a>(
     Err(format!("missing the end of {end:?}"))
 }
 
+/// The items of a bulleted list, each one line of text and inline code.
+fn parse_list<'a>(events: &mut impl Iterator<Item = Event<'a>>) -> Result<Vec<Vec<Span>>, String> {
+    let mut items = Vec::new();
+    while let Some(event) = events.next() {
+        match event {
+            Event::Start(Tag::Item) => items.push(parse_inline(events, TagEnd::Item)?),
+            Event::End(TagEnd::List(false)) => return Ok(items),
+            other => return Err(format!("unexpected {other:?} in a list")),
+        }
+    }
+    Err("missing the end of a list".into())
+}
+
 fn parse_table<'a>(events: &mut impl Iterator<Item = Event<'a>>) -> Result<Table, String> {
     let mut rows: Vec<Vec<Vec<Span>>> = Vec::new();
     while let Some(event) = events.next() {
@@ -174,22 +189,135 @@ fn parse_table<'a>(events: &mut impl Iterator<Item = Event<'a>>) -> Result<Table
     Err("missing the end of a table".into())
 }
 
-/// `<ComponentPreview name="..." />` or `<ComponentsList />`, alone in an HTML block.
+/// `<ComponentPreview name="..." />`, `<ComponentsList />` or a `<Callout>`, alone in an
+/// HTML block.
 fn parse_directive(html: &str, examples: &[Example]) -> Result<Block, String> {
+    if let Some(callout) = html.trim().strip_prefix("<Callout") {
+        return parse_callout(callout);
+    }
     let tag = html.split_whitespace().collect::<Vec<_>>().join(" ");
     if tag == "<ComponentsList />" {
         return Ok(Block::ComponentsList);
     }
-    let name = tag
-        .strip_prefix("<ComponentPreview name=\"")
-        .and_then(|rest| rest.strip_suffix("\" />"))
+    let attributes = tag
+        .strip_prefix("<ComponentPreview ")
+        .and_then(|rest| rest.strip_suffix(" />"))
         .ok_or_else(|| format!("unsupported HTML `{tag}`"))?;
+    parse_preview(attributes, examples)
+}
+
+/// The attributes of `<ComponentPreview>`: the example `name`, and `compact`, `height`,
+/// `align` and `theme` for the layout of its area.
+fn parse_preview(attributes: &str, examples: &[Example]) -> Result<Block, String> {
+    let mut name = None;
+    let mut layout = PreviewLayout::default();
+    for (key, value) in parse_attributes(attributes)? {
+        match (key, value) {
+            ("name", Some(value)) => name = Some(value),
+            ("compact", None) => layout.min_height = None,
+            ("height", Some(value)) => layout.min_height = Some(parse_height(value)?),
+            ("align", Some(value)) => layout.align = parse_align(value)?,
+            ("theme", Some("blue")) => layout.blue = true,
+            _ => return Err(unsupported_attribute("ComponentPreview", key, value)),
+        }
+    }
+    let name = name.ok_or("a `<ComponentPreview>` needs a `name`")?;
     examples
         .iter()
         .find(|example| example.name == name)
-        .copied()
-        .map(Block::Preview)
+        .map(|example| Block::Preview(*example, layout))
         .ok_or_else(|| format!("no example is named `{name}`"))
+}
+
+fn parse_height(value: &str) -> Result<f32, String> {
+    value
+        .parse()
+        .map_err(|_| format!("`height=\"{value}\"` is not a number of pixels"))
+}
+
+fn parse_align(value: &str) -> Result<PreviewAlign, String> {
+    match value {
+        "start" => Ok(PreviewAlign::Start),
+        "center" => Ok(PreviewAlign::Center),
+        "end" => Ok(PreviewAlign::End),
+        other => Err(format!(
+            "unknown align `{other}`, use `start`, `center` or `end`"
+        )),
+    }
+}
+
+/// `<Callout>` or `<Callout title="...">`, one paragraph, and `</Callout>`, after `<Callout`.
+fn parse_callout(html: &str) -> Result<Block, String> {
+    let (attributes, rest) = html
+        .split_once('>')
+        .ok_or("the `<Callout>` tag is not closed")?;
+    let text = rest
+        .trim_end()
+        .strip_suffix("</Callout>")
+        .ok_or("a `<Callout>` must end with `</Callout>` on its own line")?;
+    let mut title = None;
+    for (key, value) in parse_attributes(attributes)? {
+        match (key, value) {
+            ("title", Some(value)) => title = Some(value.to_string().into()),
+            _ => return Err(unsupported_attribute("Callout", key, value)),
+        }
+    }
+    Ok(Block::Callout {
+        title,
+        text: parse_paragraph(text)?,
+    })
+}
+
+/// The spans of `text`, which must be a single paragraph.
+fn parse_paragraph(text: &str) -> Result<Vec<Span>, String> {
+    let text = text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    let mut events = Parser::new(&text);
+    let Some(Event::Start(Tag::Paragraph)) = events.next() else {
+        return Err(format!("`{text}` is not a paragraph"));
+    };
+    let spans = parse_inline(&mut events, TagEnd::Paragraph)?;
+    match events.next() {
+        None => Ok(spans),
+        Some(_) => Err(format!("`{text}` is more than one paragraph")),
+    }
+}
+
+/// The `key="value"` and bare `key` attributes of an HTML tag.
+fn parse_attributes(mut rest: &str) -> Result<Vec<(&str, Option<&str>)>, String> {
+    let mut attributes = Vec::new();
+    loop {
+        rest = rest.trim_start();
+        if rest.is_empty() {
+            return Ok(attributes);
+        }
+        let end = rest
+            .find(|c: char| c.is_whitespace() || c == '=')
+            .unwrap_or(rest.len());
+        let (key, tail) = rest.split_at(end);
+        if key.is_empty() {
+            return Err(format!("`{rest}` is not an attribute"));
+        }
+        rest = match tail.strip_prefix("=\"") {
+            Some(quoted) => {
+                let (value, tail) = quoted
+                    .split_once('"')
+                    .ok_or_else(|| format!("the value of `{key}` has no closing quote"))?;
+                attributes.push((key, Some(value)));
+                tail
+            }
+            None => {
+                attributes.push((key, None));
+                tail
+            }
+        };
+    }
+}
+
+fn unsupported_attribute(tag: &str, key: &str, value: Option<&str>) -> String {
+    match value {
+        Some(value) => format!("unsupported `<{tag}>` attribute `{key}=\"{value}\"`"),
+        None => format!("unsupported `<{tag}>` attribute `{key}`"),
+    }
 }
 
 #[cfg(test)]
@@ -247,7 +375,7 @@ use rustcn::Alert;
         assert_eq!(
             page.blocks,
             [
-                Block::Preview(EXAMPLE),
+                Block::Preview(EXAMPLE, PreviewLayout::default()),
                 Block::Heading("Usage".into()),
                 Block::Text(vec![
                     span("Use ", false),
@@ -277,6 +405,96 @@ use rustcn::Alert;
         assert_eq!(page.group, Group::AiElements);
     }
 
+    fn body(body: &str) -> Result<Vec<Block>, String> {
+        parse(&format!("---\ntitle: T\ndescription: D\n---\n\n{body}\n")).map(|page| page.blocks)
+    }
+
+    #[test]
+    fn parses_a_bulleted_list() {
+        assert_eq!(
+            body("- Use `ButtonGroup` for actions.\n- Use `ToggleGroup`\n  for states.").unwrap(),
+            [Block::List(vec![
+                vec![
+                    span("Use ", false),
+                    span("ButtonGroup", true),
+                    span(" for actions.", false),
+                ],
+                vec![
+                    span("Use ", false),
+                    span("ToggleGroup", true),
+                    span(" for states.", false),
+                ],
+            ])]
+        );
+    }
+
+    #[test]
+    fn parses_a_callout_with_an_optional_title() {
+        assert_eq!(
+            body("<Callout>\n  For form fields, use the `Field`\n  component.\n</Callout>")
+                .unwrap(),
+            [Block::Callout {
+                title: None,
+                text: vec![
+                    span("For form fields, use the ", false),
+                    span("Field", true),
+                    span(" component.", false),
+                ],
+            }]
+        );
+        assert_eq!(
+            body("<Callout title=\"Focus Navigation\">\n  Place the addon after the input.\n</Callout>")
+                .unwrap(),
+            [Block::Callout {
+                title: Some("Focus Navigation".into()),
+                text: vec![span("Place the addon after the input.", false)],
+            }]
+        );
+    }
+
+    #[test]
+    fn parses_the_preview_layout() {
+        let layout = |tag: &str| match body(tag).unwrap().as_slice() {
+            [Block::Preview(_, layout)] => *layout,
+            other => panic!("not a preview: {other:?}"),
+        };
+        assert_eq!(
+            layout("<ComponentPreview name=\"alert_demo\" />").min_height,
+            Some(288.)
+        );
+        assert_eq!(
+            layout("<ComponentPreview name=\"alert_demo\" compact />"),
+            PreviewLayout {
+                min_height: None,
+                ..PreviewLayout::default()
+            }
+        );
+        assert_eq!(
+            layout(
+                "<ComponentPreview name=\"alert_demo\" height=\"560\" align=\"end\" theme=\"blue\" />"
+            ),
+            PreviewLayout {
+                min_height: Some(560.),
+                align: PreviewAlign::End,
+                blue: true,
+            }
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_directive_attributes() {
+        let error = |tag: &str| body(tag).unwrap_err();
+        assert!(
+            error("<ComponentPreview name=\"alert_demo\" theme=\"red\" />")
+                .contains("theme=\"red\"")
+        );
+        assert!(error("<ComponentPreview name=\"alert_demo\" height=\"tall\" />").contains("tall"));
+        assert!(error("<ComponentPreview name=\"alert_demo\" align=\"top\" />").contains("top"));
+        assert!(error("<ComponentPreview compact />").contains("name"));
+        assert!(error("<Callout icon=\"info\">\n  Text.\n</Callout>").contains("icon"));
+        assert!(error("<Callout>\n  One.\n\n  Two.\n</Callout>").contains("</Callout>"));
+    }
+
     #[test]
     fn rejects_what_it_cannot_render() {
         let page = |body: &str| parse(&format!("---\ntitle: T\ndescription: D\n---\n\n{body}\n"));
@@ -285,7 +503,11 @@ use rustcn::Alert;
                 .unwrap_err()
                 .contains("missing")
         );
-        assert!(page("- a list").unwrap_err().contains("unsupported"));
+        assert!(
+            page("1. an ordered list")
+                .unwrap_err()
+                .contains("unsupported")
+        );
         assert!(
             page("Some *emphasis*.")
                 .unwrap_err()
