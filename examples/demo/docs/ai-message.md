@@ -4,7 +4,7 @@ description: One turn. The person's message, and the agent's reply with its acti
 group: ai-elements
 ---
 
-<ComponentPreview name="message_pattern" />
+<ComponentPreview name="message_pattern" compact />
 
 Use Message for one turn in a thread. The person's text is a `Bubble` on a `Message` with `align={MessageAlign::End}`. The agent's reply is markdown on a `Message`, with actions under it. A thread of these turns is Chat.
 

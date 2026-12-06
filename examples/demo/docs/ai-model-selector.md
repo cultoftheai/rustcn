@@ -4,7 +4,7 @@ description: Two menus. One picks the model the agent runs, the other picks how 
 group: ai-elements
 ---
 
-<ComponentPreview name="model_selector_demo" />
+<ComponentPreview name="model_selector_demo" compact />
 
 Model Selector is built with the `DropdownMenu` and `InputGroup` components.
 

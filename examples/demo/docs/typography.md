@@ -5,7 +5,7 @@ description: Styles for headings, paragraphs, lists, etc.
 
 rustcn ships the styles of this page as the `Typography` component. Pick a style with the `variant` attribute, and add spacing and width with the style attributes.
 
-<ComponentPreview name="typography_demo" />
+<ComponentPreview name="typography_demo" compact />
 
 ## Usage
 

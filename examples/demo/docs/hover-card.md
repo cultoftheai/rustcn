@@ -3,7 +3,7 @@ title: Hover Card
 description: For sighted users to preview content available behind a link.
 ---
 
-<ComponentPreview name="hover_card_demo" />
+<ComponentPreview name="hover_card_demo" height="320" />
 
 ## Usage
 
@@ -61,7 +61,7 @@ markup! {
 
 Use the `side` attribute to open the card on the left, top, bottom or right of the trigger.
 
-<ComponentPreview name="hover_card_sides" />
+<ComponentPreview name="hover_card_sides" height="352" />
 
 ## API Reference
 

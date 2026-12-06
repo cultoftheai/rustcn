@@ -3,7 +3,7 @@ title: Message Scroller
 description: A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
 ---
 
-<ComponentPreview name="message_scroller_demo" />
+<ComponentPreview name="message_scroller_demo" compact theme="blue" />
 
 ## What Makes a Great Streaming Chat Experience
 
@@ -121,7 +121,7 @@ Scroll anchors are not tied to message role. You can turn any row into an anchor
 
 In the following example, the user's message is anchored. When you send a new message, the viewport anchors it near the top and appends the assistant reply below it. Toggle the anchor to the assistant's message to see the difference.
 
-<ComponentPreview name="message_scroller_anchoring" />
+<ComponentPreview name="message_scroller_anchoring" compact theme="blue" />
 
 ## Group Chat
 
@@ -140,7 +140,7 @@ MessageScrollerItem::new()
     )
 ```
 
-<ComponentPreview name="message_scroller_group_chat" />
+<ComponentPreview name="message_scroller_group_chat" compact theme="blue" />
 
 ## Keeping Context Visible
 
@@ -152,7 +152,7 @@ MessageScrollerState::new().scroll_previous_item_peek(px(64.))
 
 Adjust the peek amount in the example below to see how it affects the conversation.
 
-<ComponentPreview name="message_scroller_previous_context" />
+<ComponentPreview name="message_scroller_previous_context" compact theme="blue" />
 
 ## Following the Live Edge
 
@@ -164,7 +164,7 @@ When the reader is at the live edge, either because they stayed there or returne
 MessageScrollerState::new().auto_scroll(true)
 ```
 
-<ComponentPreview name="message_scroller_streaming" />
+<ComponentPreview name="message_scroller_streaming" compact theme="blue" />
 
 Calling `scroll_to_end`, or pressing `MessageScrollerButton`, re-engages follow-output when `auto_scroll` is enabled, so a reader who scrolled away can return to the live edge and keep following.
 
@@ -178,7 +178,7 @@ That gives the reader an immediate place in the thread. They can see what they a
 MessageScrollerState::new().default_scroll_position(MessageScrollerPosition::LastAnchor)
 ```
 
-<ComponentPreview name="message_scroller_opening_position" />
+<ComponentPreview name="message_scroller_opening_position" compact theme="blue" />
 
 `MessageScrollerPosition::LastAnchor` is keyed on `scroll_anchor`, not message role. If no anchor exists, or the last anchored turn already fits in the viewport, it falls back to `MessageScrollerPosition::End`.
 
@@ -190,7 +190,7 @@ Loading earlier messages should not move the conversation the reader is already 
 
 This is enabled by default through `preserve_scroll_on_prepend`.
 
-<ComponentPreview name="message_scroller_load_history" />
+<ComponentPreview name="message_scroller_load_history" compact theme="blue" />
 
 Use stable `message_id` values for message rows. That gives the scroller a specific row to preserve instead of guessing from whichever pixel happens to sit at the viewport edge.
 
@@ -204,7 +204,7 @@ state.update(cx, |state, cx| state.scroll_to_end(cx));
 state.update(cx, |state, cx| state.scroll_to_start(cx));
 ```
 
-<ComponentPreview name="message_scroller_commands" />
+<ComponentPreview name="message_scroller_commands" compact theme="blue" />
 
 `scroll_to_message` targets the `message_id` of `MessageScrollerItem`, so rows that need to be addressable should have stable ids. `scroll_to_message` returns `false` when the target is not mounted and cannot be queued.
 
@@ -219,7 +219,7 @@ let current = state.read(cx).current_anchor_id();
 let visible = state.read(cx).visible_message_ids();
 ```
 
-<ComponentPreview name="message_scroller_visibility" />
+<ComponentPreview name="message_scroller_visibility" compact theme="blue" />
 
 `current_anchor_id` answers "where am I" by reporting the current anchored turn, and it stays set after that anchor scrolls above the viewport. `visible_message_ids` answers "what is on screen", in document order.
 
@@ -233,7 +233,7 @@ Use `scrollable` of `MessageScrollerState` when you need the scroll state, such 
 let MessageScrollerScrollable { start, end } = state.read(cx).scrollable();
 ```
 
-<ComponentPreview name="message_scroller_scrollable" />
+<ComponentPreview name="message_scroller_scrollable" compact theme="blue" />
 
 ## API Reference
 

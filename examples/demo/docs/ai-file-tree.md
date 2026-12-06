@@ -4,7 +4,7 @@ description: The files the agent changed, as a folder tree.
 group: ai-elements
 ---
 
-<ComponentPreview name="file_tree_demo" />
+<ComponentPreview name="file_tree_demo" compact />
 
 File Tree is the files the agent changed, shown as folders you can open. A folder is a `Collapsible`. A file is a `Button`. For a single file the agent read or edited, use a Tool line instead.
 

@@ -4,7 +4,7 @@ description: Displays the links the agent used for a reply.
 group: ai-elements
 ---
 
-<ComponentPreview name="sources_demo" />
+<ComponentPreview name="sources_demo" compact />
 
 Sources is a line that lists the links the agent used for a reply. It says how many there are, like "Used 3 sources", and opens into a link for each one.
 

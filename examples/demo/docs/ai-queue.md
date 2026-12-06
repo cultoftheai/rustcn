@@ -4,7 +4,7 @@ description: Displays the agent's todo list, split into what is left and what is
 group: ai-elements
 ---
 
-<ComponentPreview name="queue_demo" />
+<ComponentPreview name="queue_demo" compact />
 
 Queue is the agent's todo list. Todos sit in two sections, To do and Completed, and the icon on each todo shows its status. The agent updates the list as it works, so a todo moves from one section to the other when it is done.
 
@@ -80,7 +80,7 @@ Keep `open` of each section in your view. Start it at `true` to start the sectio
 
 A todo with a description is a `TraceCollapsible` that opens to show it. A todo without one stays a `TraceLine`.
 
-<ComponentPreview name="queue_descriptions" />
+<ComponentPreview name="queue_descriptions" compact />
 
 ```rust
 markup! {

@@ -3,7 +3,7 @@ title: Alert
 description: Displays a callout for user attention.
 ---
 
-<ComponentPreview name="alert_demo" />
+<ComponentPreview name="alert_demo" compact />
 
 ## Usage
 
@@ -38,25 +38,25 @@ Alert::new()
 
 A basic alert with a title and description.
 
-<ComponentPreview name="alert_basic" />
+<ComponentPreview name="alert_basic" compact />
 
 ## Destructive
 
 Use `variant={AlertVariant::Destructive}` to create a destructive alert.
 
-<ComponentPreview name="alert_destructive" />
+<ComponentPreview name="alert_destructive" compact />
 
 ## Action
 
 Use `action` to add a button or other action element to the alert.
 
-<ComponentPreview name="alert_action" />
+<ComponentPreview name="alert_action" compact />
 
 ## Custom Colors
 
 You can customize the alert colors with the `bg`, `border_color` and `text_color` attributes.
 
-<ComponentPreview name="alert_colors" />
+<ComponentPreview name="alert_colors" compact />
 
 ## API Reference
 

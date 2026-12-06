@@ -3,7 +3,7 @@ title: Message
 description: Displays a message in a conversation, with optional avatar, header, footer, and alignment.
 ---
 
-<ComponentPreview name="message_demo" />
+<ComponentPreview name="message_demo" compact theme="blue" />
 
 The `Message` component lays out a single message in a conversation. It handles the avatar, alignment, header, and footer around the message surface.
 
@@ -55,7 +55,7 @@ Start and end alignment for sender and receiver rows with the `align` attribute.
 
 Use the `avatar` attribute to render an avatar next to the message. Set `align={MessageAlign::End}` on the message to align the avatar to the end of the message.
 
-<ComponentPreview name="message_avatar" />
+<ComponentPreview name="message_avatar" compact theme="blue" />
 
 | align | Description |
 | --- | --- |
@@ -68,23 +68,23 @@ A `Bubble` does not read the `align` of its message: set `align={BubbleAlign::En
 
 Use `MessageGroup` to stack consecutive messages from the same sender. Pass an empty `div()` as the `avatar` of the earlier messages to keep them aligned with the avatar on the last one.
 
-<ComponentPreview name="message_group" />
+<ComponentPreview name="message_group" compact theme="blue" />
 
 ## Header and Footer
 
 Use the `header` attribute for a sender name and the `footer` attribute for metadata such as a delivery or read status.
 
-<ComponentPreview name="message_header_footer" />
+<ComponentPreview name="message_header_footer" compact theme="blue" />
 
 ## Actions
 
 Place message-level actions in the `footer`, such as copy, retry, or feedback buttons.
 
-<ComponentPreview name="message_actions" />
+<ComponentPreview name="message_actions" compact theme="blue" />
 
 ## Attachment
 
-<ComponentPreview name="message_attachment" />
+<ComponentPreview name="message_attachment" compact theme="blue" />
 
 ## API Reference
 

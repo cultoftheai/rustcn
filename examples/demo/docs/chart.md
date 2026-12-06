@@ -3,7 +3,7 @@ title: Chart
 description: Beautiful charts. Built with GPUI. Copy and paste into your apps.
 ---
 
-<ComponentPreview name="chart_demo" />
+<ComponentPreview name="chart_demo" compact theme="blue" />
 
 Introducing Charts. A collection of chart components that you can copy and paste into your apps.
 

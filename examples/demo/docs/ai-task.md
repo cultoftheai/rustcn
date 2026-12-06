@@ -4,7 +4,7 @@ description: Displays the steps the agent takes, as it takes them.
 group: ai-elements
 ---
 
-<ComponentPreview name="task_demo" />
+<ComponentPreview name="task_demo" compact />
 
 Task is a piece of work the agent is doing, such as finding the project files or updating a page. Each step, like a search, a read or an edit, appears under the task when the agent takes it.
 

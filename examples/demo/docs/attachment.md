@@ -3,7 +3,7 @@ title: Attachment
 description: Displays a file or image attachment with media, metadata, upload state, and actions.
 ---
 
-<ComponentPreview name="attachment_demo" />
+<ComponentPreview name="attachment_demo" compact theme="blue" />
 
 The `Attachment` component displays a file or image attachment, its media, name, and metadata, with optional actions and upload state. Use it for files and images in chat composers, message threads, and upload lists.
 
@@ -49,31 +49,31 @@ Icon and image media through `AttachmentMedia`. Upload states `Idle`, `Uploading
 
 Set `media={AttachmentMedia::Image(...)}` to show an image. Use `orientation={AttachmentOrientation::Vertical}` to stack the media above the content.
 
-<ComponentPreview name="attachment_image" />
+<ComponentPreview name="attachment_image" compact theme="blue" />
 
 ## States
 
 Set `state` to reflect the upload lifecycle. `Uploading` and `Processing` dim an image, and `Error` switches to a destructive treatment.
 
-<ComponentPreview name="attachment_states" />
+<ComponentPreview name="attachment_states" compact theme="blue" />
 
 ## Sizes
 
 Use `size` to switch between `AttachmentSize::Default`, `Small`, and `ExtraSmall`.
 
-<ComponentPreview name="attachment_sizes" />
+<ComponentPreview name="attachment_sizes" compact theme="blue" />
 
 ## Group
 
 Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollable row.
 
-<ComponentPreview name="attachment_group" />
+<ComponentPreview name="attachment_group" compact theme="blue" />
 
 ## Trigger
 
 Set `on_click` to make the whole card open a dialog. The actions stay clickable: a click on an action does not reach `on_click`.
 
-<ComponentPreview name="attachment_trigger" />
+<ComponentPreview name="attachment_trigger" compact theme="blue" />
 
 ## API Reference
 

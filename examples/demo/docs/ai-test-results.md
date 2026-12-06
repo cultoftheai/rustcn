@@ -4,7 +4,7 @@ description: Displays a test run by the agent, with its suites and failures.
 group: ai-elements
 ---
 
-<ComponentPreview name="test_results_demo" />
+<ComponentPreview name="test_results_demo" compact />
 
 Test Results is a test run by the agent. The summary line counts what passed and failed. Open it to see each suite, its tests, and the error for each failure.
 
@@ -68,7 +68,7 @@ markup! {
 
 Group tests by file. Each suite is a collapsible line with a `Trace` of its tests. Open the suites that have a failure: start their `open` at `true`.
 
-<ComponentPreview name="test_results_suites" />
+<ComponentPreview name="test_results_suites" compact />
 
 ```rust
 markup! {

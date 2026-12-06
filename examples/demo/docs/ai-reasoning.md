@@ -4,7 +4,7 @@ description: Displays the agent's thinking as it streams.
 group: ai-elements
 ---
 
-<ComponentPreview name="reasoning_demo" />
+<ComponentPreview name="reasoning_demo" compact />
 
 Reasoning is a line for the agent's thinking. It reads "Thinking" and opens while the model thinks, then reads "Thought" and closes when it is done. The thinking itself sits inside, and the line can show how long it took.
 
@@ -45,7 +45,7 @@ markup! {
 
 Measure how long the model thinks and show it in a `TraceDescription` after the title.
 
-<ComponentPreview name="reasoning_duration" />
+<ComponentPreview name="reasoning_duration" compact />
 
 ```rust
 markup! {

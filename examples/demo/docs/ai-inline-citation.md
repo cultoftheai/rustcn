@@ -4,7 +4,7 @@ description: A source in the sentence that opens on hover.
 group: ai-elements
 ---
 
-<ComponentPreview name="inline_citation_demo" />
+<ComponentPreview name="inline_citation_demo" compact />
 
 Inline Citation is a source that sits in the sentence it supports. It is a `HoverCard` on a `Button`.
 

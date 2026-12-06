@@ -3,7 +3,7 @@ title: Questionnaire
 description: A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
 ---
 
-<ComponentPreview name="questionnaire_demo" />
+<ComponentPreview name="questionnaire_demo" height="560" align="end" />
 
 ## Usage
 
@@ -77,73 +77,73 @@ Questionnaire owns the ordered items, active item, answer state, validation, pro
 
 Use `multiple` on the item definition for an item that accepts more than one fixed answer.
 
-<ComponentPreview name="questionnaire_multiple" />
+<ComponentPreview name="questionnaire_multiple" height="420" align="end" />
 
 ## Freeform Answer
 
 Compose `QuestionnaireInput` with fixed choices when the user can provide another answer.
 
-<ComponentPreview name="questionnaire_freeform" />
+<ComponentPreview name="questionnaire_freeform" height="420" align="end" />
 
 ## Explicit Skip
 
 Add `QuestionnaireSkip` when an optional item may be intentionally left unanswered.
 
-<ComponentPreview name="questionnaire_skip" />
+<ComponentPreview name="questionnaire_skip" height="520" align="end" />
 
 ## Shortcuts
 
 Assign a letter or number key to each answer with `shortcuts`.
 
-<ComponentPreview name="questionnaire_shortcuts" />
+<ComponentPreview name="questionnaire_shortcuts" height="480" align="end" />
 
 ## Custom Validation
 
 Combine controlled navigation with your own validation to return to an invalid item and present its error.
 
-<ComponentPreview name="questionnaire_validation" />
+<ComponentPreview name="questionnaire_validation" height="520" align="end" />
 
 ## Controlled
 
 Keep a `QuestionnaireState` in your view to read and set the active item, such as returning to an invalid step.
 
-<ComponentPreview name="questionnaire_controlled" />
+<ComponentPreview name="questionnaire_controlled" height="520" align="end" />
 
 ## Resume
 
 Restore a saved active item and default answers, then reset changes back to that saved state.
 
-<ComponentPreview name="questionnaire_resume" />
+<ComponentPreview name="questionnaire_resume" height="520" align="end" />
 
 ## Conditional Items
 
 Disable items that do not apply to the user's earlier answers.
 
-<ComponentPreview name="questionnaire_conditional" />
+<ComponentPreview name="questionnaire_conditional" height="520" align="end" />
 
 ## Navigation State
 
 Read the item status to disable navigation and restyle an action.
 
-<ComponentPreview name="questionnaire_navigation_state" />
+<ComponentPreview name="questionnaire_navigation_state" height="480" align="end" />
 
 ## Custom Progress
 
 Use the `content` attribute of `QuestionnaireProgress` to build a custom progress indicator.
 
-<ComponentPreview name="questionnaire_progress" />
+<ComponentPreview name="questionnaire_progress" height="520" align="end" />
 
 ## Card
 
 Compose Questionnaire with a `Card`: each item shows its question in the card header and its answers in the card content.
 
-<ComponentPreview name="questionnaire_card" />
+<ComponentPreview name="questionnaire_card" height="560" align="end" />
 
 ## Dialog
 
 Compose Questionnaire inside a Dialog while keeping cancellation and dismissal host-owned.
 
-<ComponentPreview name="questionnaire_dialog" />
+<ComponentPreview name="questionnaire_dialog" height="320" align="end" />
 
 ## API Reference
 

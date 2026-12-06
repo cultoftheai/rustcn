@@ -3,7 +3,7 @@ title: Data Table
 description: Powerful table and datagrids built using the Table component.
 ---
 
-<ComponentPreview name="data_table_demo" />
+<ComponentPreview name="data_table_demo" compact />
 
 ## Introduction
 

@@ -4,7 +4,7 @@ description: Displays a summary that expands into the steps an agent took.
 group: ai-elements
 ---
 
-<ComponentPreview name="chain_of_thought_demo" />
+<ComponentPreview name="chain_of_thought_demo" compact />
 
 Chain of Thought is a summary line that expands into the steps an agent took. The summary says what happened, like "Researched in 3 steps". The steps sit inside it, each one a line of its own.
 

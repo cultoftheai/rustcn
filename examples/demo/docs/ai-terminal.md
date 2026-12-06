@@ -4,7 +4,7 @@ description: Displays a command the agent runs, with its output as it streams.
 group: ai-elements
 ---
 
-<ComponentPreview name="terminal_demo" />
+<ComponentPreview name="terminal_demo" compact />
 
 Terminal is a shell command the agent runs, such as a lint, a test run or a build. The line shows the command, and its output streams in underneath while it runs.
 
@@ -49,7 +49,7 @@ markup! {
 
 A command that exits with any code other than `0` failed. Set `status={TraceStatus::Error}`.
 
-<ComponentPreview name="terminal_error" />
+<ComponentPreview name="terminal_error" compact />
 
 | Command | `status` | Title |
 | --- | --- | --- |
