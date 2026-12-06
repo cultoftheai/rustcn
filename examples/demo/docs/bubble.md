@@ -86,6 +86,12 @@ When building chat interfaces, set `align` on the `Message` component to place t
 
 Use `BubbleGroup` to group consecutive bubbles from the same sender. Note the `align` attribute should be set on the `Bubble` itself, not the `BubbleGroup`.
 
+```rust
+BubbleGroup::new()
+    .child(Bubble::new().child(BubbleContent::new().child("...")))
+    .child(Bubble::new().child(BubbleContent::new().child("...")))
+```
+
 <ComponentPreview name="bubble_group_demo" compact theme="blue" />
 
 ## Links and Buttons
