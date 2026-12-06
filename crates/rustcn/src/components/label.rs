@@ -7,7 +7,10 @@ use gpui::{
     div, prelude::*, relative,
 };
 
-use crate::theme::{ActiveTheme, Theme};
+use crate::{
+    components::field::refine_style,
+    theme::{ActiveTheme, Theme},
+};
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -76,7 +79,7 @@ impl RenderOnce for Label {
         } else {
             base.when_some(self.on_click, |root, handler| root.on_click(handler))
         };
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(self.children)
     }
 }

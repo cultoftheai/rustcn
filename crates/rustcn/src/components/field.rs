@@ -561,11 +561,12 @@ fn legend(variant: FieldLegendVariant, theme: &Theme) -> Div {
         .line_height(line)
 }
 
-/// Applies the user style after the base styles of a [`FieldLabel`] or a [`FieldDescription`].
+/// Applies the user style after the base styles of a [`Label`](crate::Label), a [`FieldLabel`]
+/// or a [`FieldDescription`].
 /// GPUI replaces the whole text style of an element on refine, so a user `font_weight` or
 /// `text_center` would drop the base text size, line height and color: the user text
 /// properties are merged into the base ones instead.
-fn refine_style(root: &mut impl Styled, style: &StyleRefinement) {
+pub(crate) fn refine_style(root: &mut impl Styled, style: &StyleRefinement) {
     let mut text = root.style().text.clone().unwrap_or_default();
     if let Some(user_text) = &style.text {
         text.refine(user_text);

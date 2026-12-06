@@ -1,6 +1,6 @@
 //! Window tests of `Label`.
 
-use gpui::{TestAppContext, div, prelude::*, px, size};
+use gpui::{TestAppContext, div, prelude::*, px, relative, size};
 use rustcn::Label;
 
 use crate::support::{Log, click, measure, open_window, target};
@@ -11,6 +11,17 @@ fn text_label_is_14px_high(cx: &mut TestAppContext) {
         Label::new().child("Your email address").into_any_element()
     });
     assert_eq!(measured.height, px(14.));
+}
+
+#[gpui::test]
+fn user_line_height_keeps_the_14px_text(cx: &mut TestAppContext) {
+    let measured = measure(cx, || {
+        Label::new()
+            .line_height(relative(1.375))
+            .child("Disabled")
+            .into_any_element()
+    });
+    assert!(measured.height < px(20.), "{:?}", measured.height);
 }
 
 #[gpui::test]
