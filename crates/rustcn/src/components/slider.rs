@@ -3,15 +3,22 @@
 use std::{cell::Cell, panic::Location, rc::Rc};
 
 use gpui::{
-    App, Bounds, BoxShadow, Div, DragMoveEvent, ElementId, Empty, EntityId, MouseButton, Pixels,
-    Point, Stateful, StyleRefinement, Window, div, point, prelude::*, px, relative, white,
+    Action, App, Bounds, BoxShadow, Div, DragMoveEvent, ElementId, Empty, EntityId, FocusHandle,
+    MouseButton, Pixels, Point, Stateful, StyleRefinement, Window, div, point, prelude::*, px,
+    relative, white,
 };
 
-use crate::theme::{ActiveTheme, Theme};
+use crate::{
+    focus::{
+        Down, End, Home, Left, PageDown, PageUp, Right, Up, focus_by_pointer, focusable,
+        item_handles, shows_ring,
+    },
+    theme::{ActiveTheme, Theme},
+};
 
 mod values;
 
-use values::{closest_thumb, fraction, move_thumb, pointer_fraction, snap};
+use values::{KeyMove, closest_thumb, fraction, key_target, move_thumb, pointer_fraction, snap};
 
 /// The side of a thumb (`size-3`).
 const THUMB: Pixels = px(12.);
@@ -153,12 +160,18 @@ impl RenderOnce for Slider {
         let SliderState { control, active } = state.read(cx);
         let (bounds, active) = (control.clone(), active.clone());
         let values = self.shown_values();
+        let handles = item_handles(&self.id, values.len(), window, cx);
+        let rings: Vec<bool> = handles
+            .iter()
+            .map(|handle| shows_ring(handle, window, cx))
+            .collect();
         let theme = cx.theme();
         let mut root = self.root(bounds.clone());
         root.style().refine(&self.style);
-        let parts = self.parts(&values, theme);
-        let pointer = self.pointer(values);
-        root.child(self.interactive(parts, pointer, slider, bounds, active))
+        let pointer = self.pointer(values.clone());
+        let thumbs = self.thumbs(&values, &handles, &rings, &pointer, theme);
+        let parts = self.parts(&values, thumbs, theme);
+        root.child(self.interactive(parts, pointer, handles, slider, bounds, active))
     }
 }
 
@@ -189,20 +202,47 @@ impl Slider {
         }
     }
 
-    /// The control with its track, its range and one thumb per value.
-    fn parts(&self, values: &[f32], theme: &Theme) -> Stateful<Div> {
+    /// One thumb per value. Unless the slider is disabled, each thumb is focusable, moved by
+    /// the keys and ringed while the keyboard focuses it.
+    fn thumbs(
+        &self,
+        values: &[f32],
+        handles: &[FocusHandle],
+        rings: &[bool],
+        pointer: &Pointer,
+        theme: &Theme,
+    ) -> Vec<Stateful<Div>> {
+        values
+            .iter()
+            .enumerate()
+            .map(|(index, value)| {
+                let id = ElementId::NamedChild(
+                    Box::new(self.id.clone()),
+                    format!("thumb-{index}").into(),
+                );
+                let thumb = thumb(
+                    id,
+                    theme,
+                    self.orientation,
+                    fraction(*value, self.min, self.max),
+                );
+                let thumb = hoverable(thumb, theme, self.disabled);
+                if self.disabled {
+                    return thumb;
+                }
+                keyed(
+                    focusable(thumb, &handles[index].clone().tab_stop(true)),
+                    pointer,
+                    index,
+                )
+                .when(rings[index], |thumb| thumb.shadow(ring(theme)))
+            })
+            .collect()
+    }
+
+    /// The control with its track, its range and the thumbs.
+    fn parts(&self, values: &[f32], thumbs: Vec<Stateful<Div>>, theme: &Theme) -> Stateful<Div> {
         let span = range_span(values, self.min, self.max);
-        let thumbs = values.iter().enumerate().map(|(index, value)| {
-            let id =
-                ElementId::NamedChild(Box::new(self.id.clone()), format!("thumb-{index}").into());
-            let thumb = thumb(
-                id,
-                theme,
-                self.orientation,
-                fraction(*value, self.min, self.max),
-            );
-            hoverable(thumb, theme, self.disabled)
-        });
         control(self.orientation, self.disabled)
             .id(ElementId::NamedChild(
                 Box::new(self.id.clone()),
@@ -223,12 +263,13 @@ impl Slider {
         }
     }
 
-    /// The control that moves the closest thumb on a press and the pressed thumb on a drag,
-    /// unless the slider is disabled.
+    /// The control that moves and focuses the closest thumb on a press and moves the pressed
+    /// thumb on a drag, unless the slider is disabled.
     fn interactive(
         &self,
         control: Stateful<Div>,
         pointer: Pointer,
+        handles: Vec<FocusHandle>,
         slider: EntityId,
         bounds: Rc<Cell<Bounds<Pixels>>>,
         active: Rc<Cell<usize>>,
@@ -239,7 +280,8 @@ impl Slider {
         let dragged = (pointer.clone(), active.clone());
         control
             .on_mouse_down(MouseButton::Left, move |event, window, cx| {
-                pointer.press(event.position, bounds.get(), &active, window, cx)
+                pointer.press(event.position, bounds.get(), &active, window, cx);
+                focus_by_pointer(&handles[active.get()], window, cx);
             })
             .on_drag(SliderDrag { slider }, |_, _, _, cx| cx.new(|_| Empty))
             .on_drag_move::<SliderDrag>(move |event, window, cx| {
@@ -275,6 +317,12 @@ impl Pointer {
         self.move_to(index, target, window, cx);
     }
 
+    /// Moves the thumb `index` by a key.
+    fn key_move(&self, index: usize, movement: KeyMove, window: &mut Window, cx: &mut App) {
+        let target = key_target(self.values[index], movement, self.min, self.max, self.step);
+        self.move_to(index, target, window, cx);
+    }
+
     /// Reports the values with the thumb `index` at `target` when they changed.
     fn move_to(&self, index: usize, target: f32, window: &mut Window, cx: &mut App) {
         let moved = move_thumb(&self.values, index, target);
@@ -285,6 +333,29 @@ impl Pointer {
             handler(moved, window, cx);
         }
     }
+}
+
+/// The keys of a focused thumb: the arrows move it by a step, Page Up and Page Down by ten
+/// steps, Home and End to the ends.
+fn keyed(thumb: Stateful<Div>, pointer: &Pointer, index: usize) -> Stateful<Div> {
+    let thumb = on_key::<Left>(thumb, pointer, index, KeyMove::Steps(-1.));
+    let thumb = on_key::<Down>(thumb, pointer, index, KeyMove::Steps(-1.));
+    let thumb = on_key::<Right>(thumb, pointer, index, KeyMove::Steps(1.));
+    let thumb = on_key::<Up>(thumb, pointer, index, KeyMove::Steps(1.));
+    let thumb = on_key::<PageDown>(thumb, pointer, index, KeyMove::Steps(-10.));
+    let thumb = on_key::<PageUp>(thumb, pointer, index, KeyMove::Steps(10.));
+    let thumb = on_key::<Home>(thumb, pointer, index, KeyMove::Min);
+    on_key::<End>(thumb, pointer, index, KeyMove::Max)
+}
+
+fn on_key<A: Action>(
+    thumb: Stateful<Div>,
+    pointer: &Pointer,
+    index: usize,
+    movement: KeyMove,
+) -> Stateful<Div> {
+    let pointer = pointer.clone();
+    thumb.on_action(move |_: &A, window, cx| pointer.key_move(index, movement, window, cx))
 }
 
 /// Moves the pressed thumb to the pointer when the drag belongs to this slider.

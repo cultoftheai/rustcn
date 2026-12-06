@@ -240,3 +240,37 @@ fn vertical_wheel_over_a_horizontal_area_scrolls_the_page(cx: &mut TestAppContex
     wheel(cx, center, 3., -50.);
     assert_eq!(page.offset().y, px(-50.));
 }
+
+/// A mouse wheel scrolls by lines. The page's line height differs from the window's, so the
+/// area must turn lines into pixels with the page's, as GPUI does, to see that it is at its edge.
+#[gpui::test]
+fn line_wheel_over_an_area_at_its_edge_scrolls_the_page(cx: &mut TestAppContext) {
+    let page = ScrollHandle::new();
+    let outer = page.clone();
+    let cx = open_window(cx, move |_, _| {
+        div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&outer)
+            .line_height(px(20.))
+            .child(
+                div().debug_selector(|| "area".into()).w(px(200.)).child(
+                    ScrollArea::new()
+                        .horizontal_scrollbar(true)
+                        .child(tall_child(50.)),
+                ),
+            )
+            .child(div().flex_none().h(px(2000.)))
+            .into_any_element()
+    });
+    rerender(cx);
+    let center = bounds(cx, "area").center();
+    cx.simulate_event(ScrollWheelEvent {
+        position: center,
+        delta: ScrollDelta::Lines(point(0., -3.)),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    assert_eq!(page.offset().y, px(-60.));
+}

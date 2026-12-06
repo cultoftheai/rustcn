@@ -5,8 +5,8 @@ use std::{ops::Range, panic::Location};
 use gpui::{
     Action, App, Bounds, ClipboardItem, Context, CursorStyle, Div, ElementId, Entity,
     EntityInputHandler, EventEmitter, FocusHandle, Focusable, KeyBinding, MouseButton,
-    MouseDownEvent, MouseMoveEvent, Pixels, Point, SharedString, Stateful, StyleRefinement,
-    UTF16Selection, Window, WrappedLine, div, point, prelude::*, px, size,
+    MouseDownEvent, MouseMoveEvent, Pixels, Point, ScrollWheelEvent, SharedString, Stateful,
+    StyleRefinement, UTF16Selection, Window, WrappedLine, div, point, prelude::*, px, size,
 };
 
 use crate::{
@@ -79,13 +79,16 @@ pub struct TextareaState {
     disabled: bool,
     submit_on_enter: bool,
     selecting: bool,
+    scroll: Pixels,
+    reveal_caret: bool,
     last_bounds: Option<Bounds<Pixels>>,
     last_lines: Vec<WrappedLine>,
     last_line_height: Pixels,
 }
 
-/// A multi-line text field that grows with its text. Without [`Textarea::state`] it keeps its
-/// own text, keyed by its id, which defaults to the call site of [`Textarea::new`].
+/// A multi-line text field that grows with its text. With a max height it scrolls its text
+/// and keeps the caret in view. Without [`Textarea::state`] it keeps its own text, keyed by
+/// its id, which defaults to the call site of [`Textarea::new`].
 #[derive(IntoElement)]
 pub struct Textarea {
     id: ElementId,
@@ -233,7 +236,18 @@ fn interactive(root: Stateful<Div>, state: &Entity<TextareaState>, cx: &App) -> 
         .on_action(|_: &FocusNext, window, _| window.focus_next())
         .on_action(|_: &FocusPrevious, window, _| window.focus_prev());
     let root = editing_actions(mouse_handlers(root, state, handle), state);
-    line_actions(root, state)
+    line_actions(scroll_handler(root, state), state)
+}
+
+/// A wheel over a textarea whose text overflows its max height scrolls the text, not the
+/// page.
+fn scroll_handler(root: Stateful<Div>, state: &Entity<TextareaState>) -> Stateful<Div> {
+    let state = state.clone();
+    root.on_scroll_wheel(move |event, _, cx| {
+        if state.update(cx, |state, cx| state.scroll_by(event, cx)) {
+            cx.stop_propagation();
+        }
+    })
 }
 
 /// A mouse down focuses the textarea and places the caret, a drag selects, and a mouse down
@@ -342,6 +356,8 @@ impl TextareaState {
             disabled: false,
             submit_on_enter: false,
             selecting: false,
+            scroll: px(0.),
+            reveal_caret: false,
             last_bounds: None,
             last_lines: Vec::new(),
             last_line_height: px(0.),
@@ -372,18 +388,38 @@ impl TextareaState {
         self.edit(cx, |buffer| buffer.replace(None, "\n"));
     }
 
-    /// Applies an edit and emits [`TextareaEvent::Change`] when the text changed.
+    /// Applies an edit, emits [`TextareaEvent::Change`] when the text changed, and scrolls to
+    /// the caret.
     fn edit(&mut self, cx: &mut Context<Self>, edit: impl FnOnce(&mut Buffer) -> bool) {
         if edit(&mut self.buffer) {
             cx.emit(TextareaEvent::Change);
         }
+        self.reveal_caret = true;
         cx.notify();
     }
 
-    /// Moves the caret or the selection.
+    /// Moves the caret or the selection, and scrolls to the caret.
     fn navigate(&mut self, cx: &mut Context<Self>, step: impl FnOnce(&mut Buffer)) {
         step(&mut self.buffer);
+        self.reveal_caret = true;
         cx.notify();
+    }
+
+    /// Scrolls the text by the wheel `event`. Returns whether the text overflows its box,
+    /// so that it can scroll.
+    fn scroll_by(&mut self, event: &ScrollWheelEvent, cx: &mut Context<Self>) -> bool {
+        let Some(bounds) = self.last_bounds else {
+            return false;
+        };
+        let overflow = self.content_height() - bounds.size.height;
+        if overflow <= px(0.) {
+            return false;
+        }
+        let delta = event.delta.pixel_delta(self.last_line_height).y;
+        self.scroll = (self.scroll - delta).clamp(px(0.), overflow);
+        self.reveal_caret = false;
+        cx.notify();
+        true
     }
 
     /// Moves the caret one row up or down, or extends the selection with `select`.
@@ -454,10 +490,24 @@ impl TextareaState {
         (!text.is_empty()).then(|| text.to_owned())
     }
 
+    /// A click places the caret, a double click selects the word under the pointer, and a
+    /// triple click selects its line, like a native text view.
     fn mouse_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
-        self.selecting = true;
         let offset = self.offset_for_point(event.position);
-        if event.modifiers.shift {
+        self.selecting = event.click_count < 2;
+        match event.click_count {
+            0 | 1 => self.place_caret(offset, event.modifiers.shift, cx),
+            2 => self.navigate(cx, |buffer| buffer.select_word(offset)),
+            _ => self.navigate(cx, |buffer| {
+                let text = buffer.text();
+                buffer.select_range(line_start(text, offset)..line_end(text, offset))
+            }),
+        }
+    }
+
+    /// Moves the caret to `offset`, or extends the selection to it with `extend`.
+    fn place_caret(&mut self, offset: usize, extend: bool, cx: &mut Context<Self>) {
+        if extend {
             self.navigate(cx, |buffer| buffer.select_to(offset));
         } else {
             self.navigate(cx, |buffer| buffer.move_to(offset));

@@ -115,6 +115,17 @@ fn right_click_opens_the_menu_at_the_pointer(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn right_click_on_the_open_menu_trigger_moves_the_menu(cx: &mut TestAppContext) {
+    let (cx, changes) = menu_window(cx, false, one_item);
+    let origin = bounds(cx, "trigger").origin;
+    right_click(cx, origin + point(px(30.), px(20.)));
+    let pointer = origin + point(px(200.), px(100.));
+    right_click(cx, pointer);
+    assert_eq!(*changes.borrow(), vec![true]);
+    assert_eq!(bounds(cx, "item").origin, pointer + point(px(10.), px(12.)));
+}
+
+#[gpui::test]
 fn side_top_opens_the_menu_above_the_pointer(cx: &mut TestAppContext) {
     let (cx, _) = menu_window(cx, false, || {
         ContextMenuContent::new()

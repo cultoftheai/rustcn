@@ -10,7 +10,9 @@ use gpui::{
     StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
 };
 
-use crate::components::alert_dialog::lifecycle::{DialogState, Phase, fade, sync_phase};
+use crate::components::alert_dialog::lifecycle::{
+    DialogState, Phase, fade, sync_phase, tab_bindings, trap_focus,
+};
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::icon::{Icon, IconName};
 use crate::theme::{ActiveTheme, Theme};
@@ -19,9 +21,10 @@ gpui::actions!(sheet, [Close]);
 
 const KEY_CONTEXT: &str = "Sheet";
 
-/// Binds the Escape key that closes an open [`Sheet`].
+/// Binds the Escape key that closes an open [`Sheet`], and Tab and Shift-Tab inside it.
 pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([gpui::KeyBinding::new("escape", Close, Some(KEY_CONTEXT))]);
+    cx.bind_keys(tab_bindings(KEY_CONTEXT));
 }
 
 type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -182,7 +185,7 @@ impl Sheet {
         let mut panel = placed(base(theme), side, viewport, inset)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .when(interactive, |panel| {
-                panel.occlude().key_context(KEY_CONTEXT).track_focus(handle)
+                trap_focus(panel.occlude().key_context(KEY_CONTEXT), handle)
             })
             .when_some(on_close.clone(), |panel, handler| {
                 panel.on_action(move |_: &Close, window, cx| handler(window, cx))

@@ -2,8 +2,8 @@
 
 use gpui::{Modifiers, TestAppContext, VisualTestContext, div, point, prelude::*, px};
 use rustcn::{
-    Bar, BarChart, ChartConfig, ChartContainer, ChartRow, ChartTooltip, ChartTooltipContent,
-    ChartTooltipItem,
+    Area, AreaChart, Bar, BarChart, ChartConfig, ChartContainer, ChartContainerChild, ChartRow,
+    ChartTooltip, ChartTooltipContent, ChartTooltipItem,
 };
 
 use crate::support::{Log, measure, open_window, rerender};
@@ -54,7 +54,44 @@ fn chart_min_height_wins_over_aspect_ratio(cx: &mut TestAppContext) {
     );
 }
 
+#[gpui::test]
+fn area_chart_fills_its_container_height(cx: &mut TestAppContext) {
+    assert_eq!(
+        chart_height(cx, 640., |chart| {
+            chart.h(px(250.)).child(
+                AreaChart::new()
+                    .data(data())
+                    .child(Area::new().data_key("desktop")),
+            )
+        }),
+        px(250.)
+    );
+}
+
 fn hovered_chart(cx: &mut TestAppContext) -> (&mut VisualTestContext, Log<String>) {
+    hovered(cx, |tooltip| {
+        BarChart::new()
+            .data(data())
+            .child(Bar::new().data_key("desktop"))
+            .child(tooltip)
+            .into()
+    })
+}
+
+fn hovered_area_chart(cx: &mut TestAppContext) -> (&mut VisualTestContext, Log<String>) {
+    hovered(cx, |tooltip| {
+        AreaChart::new()
+            .data(data())
+            .child(Area::new().data_key("desktop"))
+            .child(tooltip)
+            .into()
+    })
+}
+
+fn hovered(
+    cx: &mut TestAppContext,
+    chart: impl Fn(ChartTooltip) -> ChartContainerChild + 'static,
+) -> (&mut VisualTestContext, Log<String>) {
     let log: Log<String> = Default::default();
     let labels = log.clone();
     let cx = open_window(cx, move |_, _| {
@@ -72,12 +109,7 @@ fn hovered_chart(cx: &mut TestAppContext) -> (&mut VisualTestContext, Log<String
                     .config(ChartConfig::new())
                     .w(px(600.))
                     .h(px(300.))
-                    .child(
-                        BarChart::new()
-                            .data(data())
-                            .child(Bar::new().data_key("desktop"))
-                            .child(ChartTooltip::new().content(tooltip)),
-                    ),
+                    .child(chart(ChartTooltip::new().content(tooltip))),
             )
             .into_any_element()
     });
@@ -92,6 +124,16 @@ fn hovering_a_bar_shows_its_tooltip(cx: &mut TestAppContext) {
     cx.simulate_mouse_move(second_band, None, Modifiers::none());
     rerender(cx);
     assert!(log.borrow().iter().any(|label| label == "February"));
+}
+
+#[gpui::test]
+fn hovering_an_area_chart_picks_the_nearest_point(cx: &mut TestAppContext) {
+    let (cx, log) = hovered_area_chart(cx);
+    let chart = cx.debug_bounds("chart").expect("chart was not rendered");
+    let nearer_second_point = chart.origin + point(px(180.), px(150.));
+    cx.simulate_mouse_move(nearer_second_point, None, Modifiers::none());
+    rerender(cx);
+    assert_eq!(log.borrow().last().map(String::as_str), Some("February"));
 }
 
 #[gpui::test]

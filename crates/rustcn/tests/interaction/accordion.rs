@@ -171,3 +171,28 @@ fn closing_item_folds_then_disappears(cx: &mut TestAppContext) {
     rerender(cx);
     assert_eq!(height.get(), full - px(70.));
 }
+
+#[gpui::test]
+fn keys_move_between_enabled_triggers_and_toggle_them(cx: &mut TestAppContext) {
+    let values: Log<Vec<SharedString>> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        let item = |value: &'static str| {
+            AccordionItem::new()
+                .value(value)
+                .trigger(div().debug_selector(move || value.into()).child(value))
+        };
+        Accordion::new()
+            .on_change(move |value, _, _| log.borrow_mut().push(value))
+            .child(item("a"))
+            .child(item("b").disabled(true))
+            .child(item("c"))
+            .into_any_element()
+    });
+    click(cx, "a");
+    values.borrow_mut().clear();
+    cx.simulate_keystrokes("down enter space right home space up enter end space");
+    let expected = ["c", "c", "a", "c", "c"].map(|value| vec![SharedString::from(value)]);
+    assert_eq!(*values.borrow(), expected);
+}

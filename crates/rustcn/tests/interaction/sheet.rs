@@ -12,6 +12,7 @@ use gpui::{
 };
 use rustcn::{Button, Sheet, SheetFooter, SheetSide};
 
+use crate::modal_focus::assert_modal_traps_focus;
 use crate::support::{Log, click, open_window, rerender, target};
 
 fn title() -> impl IntoElement {
@@ -421,4 +422,21 @@ fn max_height_style_limits_a_top_sheet(cx: &mut TestAppContext) {
     });
     settle(cx);
     assert!(bounds(cx, "content").bottom() <= px(100.));
+}
+
+#[gpui::test]
+fn sheet_traps_focus_while_open(cx: &mut TestAppContext) {
+    assert_modal_traps_focus(
+        cx,
+        Box::new(|open, first, second| {
+            Sheet::new()
+                .open(open)
+                .title("Title")
+                .show_close_button(false)
+                .child(first)
+                .child(second)
+                .on_close(|_, _| {})
+                .into_any_element()
+        }),
+    );
 }

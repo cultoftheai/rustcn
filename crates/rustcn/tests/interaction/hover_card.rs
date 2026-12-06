@@ -169,6 +169,29 @@ fn card_is_256px_wide_with_10px_padding(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn card_near_the_window_bottom_opens_above_the_trigger(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .justify_end()
+            .items_center()
+            .pb(px(8.))
+            .child(card())
+            .into_any_element()
+    });
+    open(cx);
+    let trigger = cx
+        .debug_bounds("trigger")
+        .expect("trigger was not rendered");
+    let content = cx
+        .debug_bounds("content")
+        .expect("content was not rendered");
+    assert_eq!(content.bottom(), trigger.top() - px(4.) - px(10.));
+}
+
+#[gpui::test]
 fn card_stays_inside_window(cx: &mut TestAppContext) {
     let cx = open_window(cx, |_, _| {
         div()

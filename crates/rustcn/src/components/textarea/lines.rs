@@ -1,6 +1,6 @@
 //! The lines of a textarea: shapes the wrapped text or placeholder, sizes the textarea to
-//! them, and paints the selection, the text, the marked text underline and the caret,
-//! clipped to its bounds.
+//! them, scrolls them inside a textarea capped by a max height, and paints the selection, the
+//! text, the marked text underline and the caret, clipped to its bounds.
 
 use std::ops::Range;
 
@@ -13,7 +13,11 @@ use gpui::{
 use super::TextareaState;
 use crate::{components::input::line::runs, theme::ActiveTheme};
 
-/// The custom element that draws the text of a [`TextareaState`].
+/// The custom element that draws the text of a [`TextareaState`]. Its height follows the
+/// wrapped rows. Its width never follows the text: GPUI caches the height of a box measured
+/// without a width under the width that box is clamped to, so a textarea measured at the
+/// width of its unwrapped text and clamped by a max width would keep the height of the
+/// unwrapped text.
 pub(super) struct Lines {
     state: Entity<TextareaState>,
     placeholder: SharedString,
@@ -22,6 +26,8 @@ pub(super) struct Lines {
 /// What `prepaint` computes for `paint`.
 pub(super) struct LinesPaint {
     lines: Vec<WrappedLine>,
+    origin: Point<Pixels>,
+    scroll: Pixels,
     selection: Vec<PaintQuad>,
     caret: Option<PaintQuad>,
 }
@@ -81,11 +87,7 @@ impl Element for Lines {
                     _ => None,
                 });
                 let lines = shape(&text, &runs, font_size, width, window);
-                let widest = lines
-                    .iter()
-                    .map(|line| line.width())
-                    .fold(px(0.), Pixels::max);
-                size(width.unwrap_or(widest), height(&lines, line_height))
+                size(width.unwrap_or_default(), height(&lines, line_height))
             });
         (layout_id, shown)
     }
@@ -107,6 +109,8 @@ impl Element for Lines {
             Some(bounds.size.width),
             window,
         );
+        let scroll = self.scroll(&lines, line_height, shown.caret, bounds.size.height, cx);
+        let origin = bounds.origin - point(px(0.), scroll);
         let theme = cx.theme();
         let selection = shown
             .selection
@@ -114,7 +118,7 @@ impl Element for Lines {
             .map(|range| selection_bounds(&lines, line_height, range))
             .unwrap_or_default()
             .into_iter()
-            .map(|quad| fill(quad + bounds.origin, theme.selection))
+            .map(|quad| fill(quad + origin, theme.selection))
             .collect();
         let caret = shown
             .show_caret
@@ -122,12 +126,14 @@ impl Element for Lines {
             .flatten()
             .map(|caret| {
                 fill(
-                    Bounds::new(bounds.origin + caret, size(px(1.), line_height)),
+                    Bounds::new(origin + caret, size(px(1.), line_height)),
                     theme.foreground,
                 )
             });
         LinesPaint {
             lines,
+            origin,
+            scroll,
             selection,
             caret,
         }
@@ -154,7 +160,7 @@ impl Element for Lines {
             for quad in prepaint.selection.drain(..) {
                 window.paint_quad(quad);
             }
-            let mut origin = bounds.origin;
+            let mut origin = prepaint.origin;
             for line in &prepaint.lines {
                 line.paint(origin, line_height, TextAlign::Left, None, window, cx)
                     .ok();
@@ -165,8 +171,11 @@ impl Element for Lines {
             }
         });
         let lines = prepaint.lines.clone();
+        let (origin, scroll) = (prepaint.origin, prepaint.scroll);
         self.state.update(cx, |state, _| {
-            state.last_bounds = Some(bounds);
+            state.last_bounds = Some(Bounds::new(origin, bounds.size));
+            state.scroll = scroll;
+            state.reveal_caret = false;
             state.last_lines = lines;
             state.last_line_height = line_height;
         });
@@ -211,6 +220,41 @@ impl Lines {
             selection,
         }
     }
+
+    /// The scroll offset of this frame: the last one, moved to show the caret at `caret`
+    /// after it moved, inside a box `visible` high.
+    fn scroll(
+        &self,
+        lines: &[WrappedLine],
+        line_height: Pixels,
+        caret: usize,
+        visible: Pixels,
+        cx: &App,
+    ) -> Pixels {
+        let state = self.state.read(cx);
+        let caret_row = state
+            .reveal_caret
+            .then(|| point_in_lines(lines, line_height, caret))
+            .flatten()
+            .map(|caret| caret.y..caret.y + line_height);
+        scroll_offset(state.scroll, caret_row, height(lines, line_height), visible)
+    }
+}
+
+/// The scroll offset of rows `content` high in a box `visible` high: `scroll`, moved just
+/// enough to show `caret_row` when it is given, and kept between 0 and the overflow.
+fn scroll_offset(
+    scroll: Pixels,
+    caret_row: Option<Range<Pixels>>,
+    content: Pixels,
+    visible: Pixels,
+) -> Pixels {
+    let scroll = match caret_row {
+        Some(row) if row.start < scroll => row.start,
+        Some(row) if row.end > scroll + visible => row.end - visible,
+        _ => scroll,
+    };
+    scroll.clamp(px(0.), (content - visible).max(px(0.)))
 }
 
 /// Shapes `text` into one wrapped line per logical line, wrapped at `width` when it is known.
@@ -374,6 +418,28 @@ mod tests {
         assert_eq!(line_end(text, 3), 5);
         assert_eq!(line_end(text, 0), 2);
         assert_eq!(line_end(text, 6), 6);
+    }
+
+    #[test]
+    fn scroll_offset_shows_the_caret_row_and_stays_in_the_overflow() {
+        let row = |top: f32| Some(px(top)..px(top + 20.));
+        let cases = [
+            (0., None, 100., 60., 0.),
+            (30., None, 100., 60., 30.),
+            (90., None, 100., 60., 40.),
+            (10., None, 40., 60., 0.),
+            (0., row(80.), 100., 60., 40.),
+            (40., row(0.), 100., 60., 0.),
+            (20., row(40.), 100., 60., 20.),
+            (20., row(60.), 100., 60., 20.),
+        ];
+        for (scroll, caret_row, content, visible, expected) in cases {
+            assert_eq!(
+                scroll_offset(px(scroll), caret_row.clone(), px(content), px(visible)),
+                px(expected),
+                "scroll {scroll}, caret {caret_row:?}"
+            );
+        }
     }
 
     #[test]

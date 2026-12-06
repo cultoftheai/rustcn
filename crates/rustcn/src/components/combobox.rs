@@ -862,12 +862,28 @@ impl Shared {
             .h(px(20.))
             .px_0()
             .py_0();
-        chips_box(!items.is_empty(), colors.border, colors.background, theme)
+        let chips_box = chips_box(!items.is_empty(), colors.border, colors.background, theme)
             .children(items)
             .child(field)
             .when_some(colors.ring, |chips_box, ring| {
                 chips_box.child(invalid_ring(ring, theme.radius_lg))
-            })
+            });
+        if chips.disabled {
+            return chips_box;
+        }
+        self.backspace_removes_last_chip(chips_box, input)
+    }
+
+    /// Backspace in the empty text input reports the value without its last chip.
+    fn backspace_removes_last_chip(&self, chips_box: Div, field: Entity<InputState>) -> Div {
+        let mut rest = self.value.clone();
+        let removed = rest.pop().is_some();
+        let report = self.reporter();
+        chips_box.capture_action(move |_: &input::Backspace, window, cx| {
+            if removed && field.read(cx).text().is_empty() {
+                report(rest.clone(), window, cx);
+            }
+        })
     }
 
     /// `bg-muted h-[21px] rounded-sm px-1.5 text-xs font-medium`, with the remove button.

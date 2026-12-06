@@ -1,14 +1,16 @@
 //! shadcn `<Button>`.
 
-use std::panic::Location;
+use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, Hsla, Pixels, Stateful,
+    AnyElement, App, ClickEvent, Div, ElementId, FocusHandle, FontWeight, Hsla, Pixels, Stateful,
     StyleRefinement, Window, div, prelude::*, px, transparent_black,
 };
 
 use crate::{
     components::{button_group::take_joint, spinner::Spinner},
+    focus::{Enter, Space, focus_handle, focus_ring, focusable, shows_ring},
+    hover::{hover_state, track_hover},
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -39,7 +41,7 @@ pub enum ButtonSize {
     IconLarge,
 }
 
-type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// A clickable button. Its id defaults to the call site of [`Button::new`];
 /// set [`Button::id`] when creating buttons in a loop.
@@ -148,14 +150,18 @@ impl Button {
         mut self,
         handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.on_click = Some(Box::new(handler));
+        self.on_click = Some(Rc::new(handler));
         self
     }
 }
 
 impl RenderOnce for Button {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let joint = take_joint(cx);
+        let focus = (!self.disabled).then(|| focus_handle(&self.id, window, cx));
+        let ring = focus
+            .as_ref()
+            .is_some_and(|handle| shows_ring(handle, window, cx));
         let theme = cx.theme();
         let colors = ButtonColors::new(self.variant, theme);
         let colors = if self.expanded {
@@ -169,12 +175,16 @@ impl RenderOnce for Button {
             self.icon_start.is_some() || self.spinner_start.is_some(),
             self.icon_end.is_some() || self.spinner_end.is_some(),
         );
+        let id = self.id.clone();
+        let ring = ring.then(|| focus_ring(metrics.radius, theme));
         let base = sized(base(self.id, &colors), &metrics, sides)
             .when_some(joint, |base, joint| joint.apply(base));
-        let mut root = if self.disabled {
-            base.opacity(0.5)
-        } else {
-            interactive(base, &colors, self.on_click)
+        let mut root = match focus {
+            None => base.opacity(0.5),
+            Some(handle) => {
+                let base = underline_on_hover(base, &id, colors.hover_underline, window, cx);
+                interactive(base, &handle, &colors, self.on_click)
+            }
         };
         refine_style(&mut root, &self.style);
         root.children(self.icon_start.map(|icon| sized_icon(icon, &metrics)))
@@ -182,6 +192,7 @@ impl RenderOnce for Button {
             .children(self.children)
             .children(self.spinner_end)
             .children(self.icon_end.map(|icon| sized_icon(icon, &metrics)))
+            .children(ring)
     }
 }
 
@@ -417,24 +428,44 @@ fn sized_icon(icon: IconName, metrics: &ButtonMetrics) -> Icon {
     Icon::new(icon).size(metrics.icon_size)
 }
 
+/// `button`, with the element `id`, underlined while hovered when `hover_underline` is set
+/// (the link variant). The hover is tracked in state: a `hover` style cannot underline text.
+fn underline_on_hover(
+    button: Stateful<Div>,
+    id: &ElementId,
+    hover_underline: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    if !hover_underline {
+        return button;
+    }
+    let state = hover_state(id, window, cx);
+    let hovered = *state.read(cx);
+    track_hover(button, state).when(hovered, |button| button.underline())
+}
+
+/// Focusable with hover and active styles, clicked by the pointer, Enter and Space.
 fn interactive(
     button: Stateful<Div>,
+    handle: &FocusHandle,
     colors: &ButtonColors,
     on_click: Option<ClickHandler>,
 ) -> Stateful<Div> {
     let hover_background = colors.hover_background;
-    let hover_underline = colors.hover_underline;
-    button
-        .hover(move |style| {
-            let style = style.bg(hover_background);
-            if hover_underline {
-                style.underline()
-            } else {
-                style
-            }
-        })
+    focusable(button, handle)
+        .hover(move |style| style.bg(hover_background))
         .active(|style| style.top(px(1.)))
-        .when_some(on_click, |button, handler| button.on_click(handler))
+        .when_some(on_click, clickable)
+}
+
+/// Calls `handler` on a click, and with a keyboard click event on Enter and Space.
+fn clickable(button: Stateful<Div>, handler: ClickHandler) -> Stateful<Div> {
+    let (enter, space) = (handler.clone(), handler.clone());
+    button
+        .on_click(move |event, window, cx| handler(event, window, cx))
+        .on_action(move |_: &Enter, window, cx| enter(&ClickEvent::default(), window, cx))
+        .on_action(move |_: &Space, window, cx| space(&ClickEvent::default(), window, cx))
 }
 
 #[cfg(test)]

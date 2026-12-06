@@ -54,9 +54,11 @@ pub struct TableRow {
     children: Vec<AnyElement>,
 }
 
-/// A header cell: 40px high, medium text in the foreground color, on one line.
-#[derive(IntoElement, Default)]
+/// A header cell: 40px high, medium text in the foreground color, on one line. Without a
+/// width it takes [`TableHead::col_span`] shares of the free width of its row.
+#[derive(IntoElement)]
 pub struct TableHead {
+    col_span: usize,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -83,6 +85,12 @@ impl_parent_element!(Table, TableRow, TableHead, TableCell);
 
 impl Default for TableRow {
     #[track_caller]
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Default for TableHead {
     fn default() -> Self {
         Self::new()
     }
@@ -211,9 +219,19 @@ impl TableRow {
 }
 
 impl TableHead {
-    /// Creates an empty header cell.
+    /// Creates an empty header cell that spans one share of its row.
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            col_span: 1,
+            style: StyleRefinement::default(),
+            children: Vec::new(),
+        }
+    }
+
+    /// Sets the number of shares of the row the header cell takes. 0 counts as 1.
+    pub fn col_span(mut self, span: usize) -> Self {
+        self.col_span = span.max(1);
+        self
     }
 }
 
@@ -312,7 +330,8 @@ impl RenderOnce for TableHead {
             .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap()
             .overflow_hidden();
-        let mut root = cell_sizing(head, &self.style, 1).when(checkbox, |head| head.pr_0());
+        let mut root =
+            cell_sizing(head, &self.style, self.col_span).when(checkbox, |head| head.pr_0());
         root.style().refine(&self.style);
         root.children(self.children)
     }
@@ -430,6 +449,9 @@ mod tests {
         assert_eq!(cell.children.len(), 1);
         assert_eq!(TableCell::new().col_span, 1);
         assert_eq!(TableCell::new().col_span(0).col_span, 1);
+        assert_eq!(TableHead::new().col_span, 1);
+        assert_eq!(TableHead::new().col_span(2).col_span, 2);
+        assert_eq!(TableHead::new().col_span(0).col_span, 1);
     }
 
     #[test]

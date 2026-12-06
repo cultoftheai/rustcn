@@ -346,6 +346,22 @@ fn chip_remove_button_reports_the_value_without_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn backspace_in_the_empty_input_removes_the_last_chip(cx: &mut TestAppContext) {
+    let (cx, values, bounds) = combobox_window(cx, |combobox| {
+        combobox
+            .multiple(true)
+            .value(["a", "b"])
+            .chips(ComboboxChips::new().w(px(240.)))
+    });
+    click_at(cx, point(bounds.right() - px(20.), bounds.center().y));
+    type_text(cx, "x");
+    press(cx, "backspace");
+    assert!(logged(&values).is_empty());
+    press(cx, "backspace");
+    assert_eq!(logged(&values), vec![value(&["a"])]);
+}
+
+#[gpui::test]
 fn disabled_chips_ignore_remove_clicks(cx: &mut TestAppContext) {
     let text = chip_text_width(cx);
     let (cx, values, bounds) = combobox_window(cx, |combobox| {

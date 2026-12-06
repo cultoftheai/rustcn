@@ -1,8 +1,8 @@
 use std::{collections::HashMap, ops::Range, time::Duration};
 
 use gpui::{
-    AnyElement, App, AsyncApp, Context, Div, Entity, FontWeight, HighlightStyle, IntoElement,
-    Render, StyledText, Subscription, Task, WeakEntity, Window, div, prelude::*, px,
+    AnyElement, App, AsyncApp, Context, Div, Entity, Font, FontWeight, IntoElement, Render,
+    StyledText, Subscription, Task, TextRun, WeakEntity, Window, div, font, prelude::*, px,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
@@ -92,6 +92,13 @@ enum Step {
         command: &'static str,
         output: Option<&'static str>,
     },
+}
+
+#[derive(Clone, Copy)]
+enum Span {
+    Text,
+    Code,
+    Bold,
 }
 
 enum Block<'a> {
@@ -558,24 +565,39 @@ fn text_block(lines: Vec<&str>) -> Block<'_> {
 
 fn inline(text: &str, cx: &App) -> StyledText {
     let (plain, marks) = parse_inline(text);
-    let highlights: Vec<(Range<usize>, HighlightStyle)> = marks
-        .into_iter()
-        .map(|(range, code)| (range, mark_style(code, cx)))
-        .collect();
-    StyledText::new(plain).with_highlights(highlights)
+    let mut runs = Vec::new();
+    let mut start = 0;
+    for (range, code) in marks {
+        let span = if code { Span::Code } else { Span::Bold };
+        runs.push(text_run(range.start - start, Span::Text, cx));
+        runs.push(text_run(range.len(), span, cx));
+        start = range.end;
+    }
+    runs.push(text_run(plain.len() - start, Span::Text, cx));
+    runs.retain(|run| run.len > 0);
+    StyledText::new(plain).with_runs(runs)
 }
 
-fn mark_style(code: bool, cx: &App) -> HighlightStyle {
-    if code {
-        HighlightStyle {
-            background_color: Some(cx.theme().muted),
-            ..Default::default()
-        }
-    } else {
-        HighlightStyle {
-            font_weight: Some(FontWeight::SEMIBOLD),
-            ..Default::default()
-        }
+fn text_run(len: usize, span: Span, cx: &App) -> TextRun {
+    let theme = cx.theme();
+    let family = match span {
+        Span::Code => theme.font_mono.clone(),
+        Span::Text | Span::Bold => theme.font_sans.clone(),
+    };
+    let weight = match span {
+        Span::Bold => FontWeight::SEMIBOLD,
+        Span::Text | Span::Code => FontWeight::NORMAL,
+    };
+    TextRun {
+        len,
+        font: Font {
+            weight,
+            ..font(family)
+        },
+        color: theme.foreground,
+        background_color: matches!(span, Span::Code).then_some(theme.muted),
+        underline: None,
+        strikethrough: None,
     }
 }
 

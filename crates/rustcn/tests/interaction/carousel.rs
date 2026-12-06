@@ -1,8 +1,8 @@
 //! Window tests of `Carousel`.
 
 use gpui::{
-    AnyElement, Bounds, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext,
-    div, point, prelude::*, px,
+    AnyElement, Bounds, Modifiers, MouseButton, Pixels, Point, ScrollDelta, ScrollWheelEvent,
+    TestAppContext, TouchPhase, VisualTestContext, div, point, prelude::*, px,
 };
 use rustcn::{
     Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselOrientation, CarouselPrevious,
@@ -84,6 +84,65 @@ fn drag(cx: &mut VisualTestContext, from: Point<Pixels>, to: Point<Pixels>) {
     cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
     cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
     cx.run_until_parked();
+}
+
+/// One trackpad gesture at `position` that moves `deltas`, event by event.
+fn swipe(cx: &mut VisualTestContext, position: Point<Pixels>, deltas: &[Point<Pixels>]) {
+    for (ix, delta) in deltas.iter().enumerate() {
+        cx.simulate_event(ScrollWheelEvent {
+            position,
+            delta: ScrollDelta::Pixels(*delta),
+            touch_phase: if ix == 0 {
+                TouchPhase::Started
+            } else {
+                TouchPhase::Moved
+            },
+            ..Default::default()
+        });
+    }
+    cx.run_until_parked();
+}
+
+/// A horizontal carousel in a box that logs the wheel events reaching it.
+fn in_scrolling_box(cx: &mut TestAppContext) -> (&mut VisualTestContext, Log<usize>, Log<()>) {
+    let (changes, wheels): (Log<usize>, Log<()>) = (Log::default(), Log::default());
+    let (log, page) = (changes.clone(), wheels.clone());
+    let cx = open_window(cx, move |_, _| {
+        let (log, page) = (log.clone(), page.clone());
+        div()
+            .p(px(60.))
+            .on_scroll_wheel(move |_, _, _| page.borrow_mut().push(()))
+            .child(
+                div()
+                    .debug_selector(|| "carousel".into())
+                    .w(px(320.))
+                    .child(
+                        horizontal(0).on_change(move |index, _, _| log.borrow_mut().push(index)),
+                    ),
+            )
+            .into_any_element()
+    });
+    rerender(cx);
+    (cx, changes, wheels)
+}
+
+#[gpui::test]
+fn horizontal_swipe_reports_one_neighbor_and_keeps_the_page_still(cx: &mut TestAppContext) {
+    let (cx, changes, wheels) = in_scrolling_box(cx);
+    let center = bounds(cx, "carousel").center();
+    let left = point(px(-15.), px(1.));
+    swipe(cx, center, &[left, left, left, left]);
+    assert_eq!(*changes.borrow(), vec![1]);
+    assert!(wheels.borrow().is_empty());
+}
+
+#[gpui::test]
+fn vertical_wheel_scrolls_the_page(cx: &mut TestAppContext) {
+    let (cx, changes, wheels) = in_scrolling_box(cx);
+    let center = bounds(cx, "carousel").center();
+    swipe(cx, center, &[point(px(1.), px(-30.))]);
+    assert!(changes.borrow().is_empty());
+    assert_eq!(wheels.borrow().len(), 1);
 }
 
 #[gpui::test]

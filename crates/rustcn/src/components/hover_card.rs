@@ -8,6 +8,7 @@ use gpui::{
     px,
 };
 
+use crate::flip::MARGIN;
 use crate::theme::{ActiveTheme, Theme};
 
 mod lifecycle;
@@ -165,7 +166,7 @@ impl HoverCard {
         let (trigger, measured) = (hover.trigger_bounds.get(), hover.card_size.clone());
         let position = trigger
             .zip(measured.get())
-            .map(|(trigger, card)| origin(self.placement(), trigger, card));
+            .map(|(trigger, card)| origin(self.placement(), trigger, card, window.viewport_size()));
         let id = self.id.clone();
         let card = self
             .card(state, delays, phase.interactive(), cx.theme())
@@ -280,7 +281,7 @@ fn above_page(position: Point<Pixels>, card: AnyElement) -> AnyElement {
     deferred(
         anchored()
             .position(position)
-            .snap_to_window_with_margin(px(5.))
+            .snap_to_window_with_margin(MARGIN)
             .child(card),
     )
     .with_priority(1)

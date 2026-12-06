@@ -3,12 +3,13 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Component, Div, ElementId, FontWeight, Hsla, SharedString, Stateful,
-    StyleRefinement, Window, div, prelude::*, px, relative, transparent_black,
+    AnyElement, App, Component, Div, ElementId, FocusHandle, FontWeight, Hsla, SharedString,
+    Stateful, StyleRefinement, Window, div, prelude::*, px, relative, transparent_black,
 };
 
 use crate::{
     components::{field::FieldContent, native_select::invalid_ring},
+    focus::{Arrows, Roving, focus_ring, focusable, item_handles, on_press, shows_ring, tab_stop},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -102,22 +103,62 @@ impl RadioGroup {
         self
     }
 
-    fn render_item(&self, mut item: RadioGroupItem, theme: &Theme) -> Stateful<Div> {
-        let checked = !item.value.is_empty() && item.value == self.value;
+    fn render_item(
+        &self,
+        mut item: RadioGroupItem,
+        focus: Option<FocusHandle>,
+        ring: bool,
+        theme: &Theme,
+    ) -> Stateful<Div> {
+        let checked = self.checks(&item);
         let content = has_field_content(&mut item.children);
         let base = row(item.value.clone()).when(content, |row| row.items_start());
-        let mut row = if self.disabled || item.disabled {
-            disabled(base)
-        } else {
-            base.when_some(self.change_handler(&item.value, checked), |row, handler| {
-                row.on_click(move |_, window, cx| handler(window, cx))
-            })
+        let mut row = match focus {
+            None => disabled(base),
+            Some(handle) => focusable(base, &handle)
+                .when_some(self.change_handler(&item.value, checked), |row, handler| {
+                    on_press(row, false, handler)
+                }),
         };
         row.style().refine(&item.style);
         row.child(
-            radio(&colors(checked, item.invalid, theme)).when(content, |radio| radio.mt(px(1.))),
+            radio(&colors(checked, item.invalid, theme))
+                .when(content, |radio| radio.mt(px(1.)))
+                .when(ring, |radio| radio.child(focus_ring(px(8.), theme))),
         )
         .children(item.children)
+    }
+
+    /// Whether `item` is the checked item.
+    fn checks(&self, item: &RadioGroupItem) -> bool {
+        !item.value.is_empty() && item.value == self.value
+    }
+
+    /// The arrow keys: they move the focus to an enabled item and check it.
+    fn roving(&self, items: &[RadioGroupItem], handles: Vec<FocusHandle>) -> Roving {
+        Roving {
+            handles,
+            enabled: items.iter().map(|item| self.enables(item)).collect(),
+            arrows: Arrows::Both,
+        }
+    }
+
+    fn enables(&self, item: &RadioGroupItem) -> bool {
+        !self.disabled && !item.disabled
+    }
+
+    /// Reports the value of the item at an index unless it is the checked one.
+    fn check_handler(
+        &self,
+        items: &[RadioGroupItem],
+    ) -> impl Fn(usize, &mut Window, &mut App) + 'static {
+        let values: Vec<SharedString> = items.iter().map(|item| item.value.clone()).collect();
+        let (value, on_change) = (self.value.clone(), self.on_change.clone());
+        move |ix, window, cx| {
+            if let Some(on_change) = on_change.as_ref().filter(|_| values[ix] != value) {
+                on_change(values[ix].clone(), window, cx);
+            }
+        }
     }
 
     fn change_handler(
@@ -132,12 +173,31 @@ impl RadioGroup {
 }
 
 impl RenderOnce for RadioGroup {
-    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = cx.theme();
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let items = std::mem::take(&mut self.items);
+        let handles = item_handles(&self.id, items.len(), window, cx);
+        let roving = self.roving(&items, handles.clone());
+        let stop = tab_stop(
+            &roving.enabled,
+            items.iter().position(|item| self.checks(item)),
+        );
+        let check = self.check_handler(&items);
+        let theme = cx.theme();
         let mut root = frame(self.id.clone(), theme);
         root.style().refine(&self.style);
-        root.children(items.into_iter().map(|item| self.render_item(item, theme)))
+        let rows: Vec<Stateful<Div>> = items
+            .into_iter()
+            .zip(handles)
+            .enumerate()
+            .map(|(ix, (item, handle))| {
+                let focus = roving.enabled[ix].then(|| handle.tab_stop(stop == Some(ix)));
+                let ring = focus
+                    .as_ref()
+                    .is_some_and(|handle| shows_ring(handle, window, cx));
+                self.render_item(item, focus, ring, theme)
+            })
+            .collect();
+        roving.keys(root, check).children(rows)
     }
 }
 

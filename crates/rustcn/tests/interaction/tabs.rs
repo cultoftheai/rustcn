@@ -108,3 +108,46 @@ fn content_sits_8px_below_list(cx: &mut TestAppContext) {
     });
     assert_eq!(size.height, px(60.));
 }
+
+fn values_after_keys(
+    cx: &mut TestAppContext,
+    orientation: TabsOrientation,
+    keys: &str,
+) -> Vec<SharedString> {
+    let values: Log<SharedString> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        Tabs::new()
+            .value("a")
+            .orientation(orientation)
+            .on_change(move |value, _, _| log.borrow_mut().push(value))
+            .child(
+                TabsList::new()
+                    .child(trigger("a"))
+                    .child(trigger("b"))
+                    .child(trigger("c").disabled(true))
+                    .child(trigger("d")),
+            )
+            .into_any_element()
+    });
+    click(cx, "a");
+    cx.simulate_keystrokes(keys);
+    values.borrow().clone()
+}
+
+#[gpui::test]
+fn arrow_home_and_end_keys_activate_enabled_triggers(cx: &mut TestAppContext) {
+    let values = values_after_keys(
+        cx,
+        TabsOrientation::Horizontal,
+        "right right right down end home left",
+    );
+    assert_eq!(values, ["b", "d", "d", "d"].map(SharedString::from));
+}
+
+#[gpui::test]
+fn vertical_tabs_move_with_up_and_down(cx: &mut TestAppContext) {
+    let values = values_after_keys(cx, TabsOrientation::Vertical, "right down");
+    assert_eq!(values, vec![SharedString::from("b")]);
+}

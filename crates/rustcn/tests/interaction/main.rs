@@ -1,5 +1,6 @@
 //! Interaction tests driving components through a GPUI test window, one module per component.
 
+mod modal_focus;
 mod support;
 
 mod accordion;
@@ -37,6 +38,7 @@ mod input_otp;
 mod item;
 mod kbd;
 mod label;
+mod link;
 mod marker;
 mod menubar;
 mod message;

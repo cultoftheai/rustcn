@@ -11,6 +11,7 @@ use gpui::{
 };
 use rustcn::{Button, Dialog, DialogFooter};
 
+use crate::modal_focus::assert_modal_traps_focus;
 use crate::support::{Log, click, open_window, target};
 
 fn title() -> impl IntoElement {
@@ -339,4 +340,21 @@ fn footer_child_receives_clicks(cx: &mut TestAppContext) {
     click(cx, "action");
     assert_eq!(actions.borrow().len(), 1);
     assert!(closes.borrow().is_empty());
+}
+
+#[gpui::test]
+fn dialog_traps_focus_while_open(cx: &mut TestAppContext) {
+    assert_modal_traps_focus(
+        cx,
+        Box::new(|open, first, second| {
+            Dialog::new()
+                .open(open)
+                .title("Title")
+                .show_close_button(false)
+                .child(first)
+                .child(second)
+                .on_close(|_, _| {})
+                .into_any_element()
+        }),
+    );
 }

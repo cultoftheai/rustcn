@@ -100,6 +100,7 @@ mod carousel_plugin;
 mod carousel_size;
 mod carousel_spacing;
 mod chain_of_thought_demo;
+mod chart_area_interactive;
 mod chart_demo;
 mod chart_example;
 mod chart_example_axis;
@@ -266,6 +267,7 @@ mod kbd_group;
 mod kbd_input_group;
 mod kbd_tooltip;
 mod label_demo;
+mod link_demo;
 mod marker_border;
 mod marker_demo;
 mod marker_icon;
@@ -596,6 +598,7 @@ pub fn all() -> Vec<Example> {
         view_example!(carousel_size, CarouselSize),
         view_example!(carousel_spacing, CarouselSpacing),
         view_example!(chain_of_thought_demo, ChainOfThoughtDemo),
+        view_example!(chart_area_interactive, ChartAreaInteractive),
         view_example!(chart_demo, ChartDemo),
         element_example!(chart_example),
         element_example!(chart_example_axis),
@@ -718,7 +721,7 @@ pub fn all() -> Vec<Example> {
         element_example!(input_demo, cx),
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),
-        element_example!(input_fieldgroup, cx),
+        view_example!(input_fieldgroup, InputFieldgroup),
         view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
         element_example!(input_group_block_end),
@@ -762,6 +765,7 @@ pub fn all() -> Vec<Example> {
         element_example!(kbd_input_group),
         element_example!(kbd_tooltip),
         view_example!(label_demo, LabelDemo),
+        element_example!(link_demo, cx),
         element_example!(marker_border),
         element_example!(marker_demo),
         element_example!(marker_icon),

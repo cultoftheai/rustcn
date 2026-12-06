@@ -12,6 +12,7 @@ use gpui::{
 };
 use rustcn::{Button, Drawer, DrawerFooter, DrawerSnapPoint, DrawerSwipeDirection};
 
+use crate::modal_focus::assert_modal_traps_focus;
 use crate::support::{Log, click, open_window, rerender, target};
 
 fn title() -> impl IntoElement {
@@ -610,4 +611,20 @@ fn width_style_overrides_the_side_width(cx: &mut TestAppContext) {
     });
     settle(cx);
     assert_eq!(bounds(cx, "body").size.width, px(199.));
+}
+
+#[gpui::test]
+fn drawer_traps_focus_while_open(cx: &mut TestAppContext) {
+    assert_modal_traps_focus(
+        cx,
+        Box::new(|open, first, second| {
+            Drawer::new()
+                .open(open)
+                .title("Title")
+                .child(first)
+                .child(second)
+                .on_close(|_, _| {})
+                .into_any_element()
+        }),
+    );
 }

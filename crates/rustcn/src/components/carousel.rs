@@ -4,7 +4,8 @@ use std::{cell::Cell, panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Bounds, Div, DragMoveEvent, ElementId, Empty, Entity, EntityId, FocusHandle,
-    MouseButton, Pixels, Point, Stateful, StyleRefinement, Window, div, prelude::*, px, relative,
+    MouseButton, Pixels, Point, ScrollWheelEvent, Stateful, StyleRefinement, TouchPhase, Window,
+    div, prelude::*, px, relative,
 };
 
 use crate::{
@@ -475,6 +476,23 @@ impl Navigation {
         }
     }
 
+    /// Steps once per horizontal wheel gesture over a horizontal carousel, and keeps that
+    /// gesture from scrolling the page. Vertical wheels scroll the page.
+    fn wheel(&self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut App) {
+        let delta = event.delta.pixel_delta(window.line_height());
+        if self.orientation != CarouselOrientation::Horizontal || delta.x.abs() < delta.y.abs() {
+            return;
+        }
+        cx.stop_propagation();
+        let started = matches!(event.touch_phase, TouchPhase::Started);
+        let side = self
+            .state
+            .update(cx, |state, _| state.wheel(delta.x, started));
+        if let Some(side) = side {
+            self.step(side, window, cx);
+        }
+    }
+
     /// The coordinate of `position` along the axis.
     fn along(&self, position: Point<Pixels>) -> Pixels {
         match self.orientation {
@@ -543,11 +561,12 @@ fn root(
         })
 }
 
-/// The `overflow-hidden` box that clips the track and takes the drags.
+/// The `overflow-hidden` box that clips the track and takes the drags and the wheel.
 fn viewport(id: &ElementId, navigation: &Navigation) -> Stateful<Div> {
     let carousel = navigation.state.entity_id();
     let (press, dragged) = (navigation.clone(), navigation.clone());
     let (released, released_out) = (navigation.clone(), navigation.clone());
+    let wheeled = navigation.clone();
     div()
         .id(child_id(id, "viewport"))
         .flex()
@@ -564,6 +583,7 @@ fn viewport(id: &ElementId, navigation: &Navigation) -> Stateful<Div> {
         .on_mouse_up_out(MouseButton::Left, move |_, window, cx| {
             released_out.release(window, cx)
         })
+        .on_scroll_wheel(move |event, window, cx| wheeled.wheel(event, window, cx))
 }
 
 /// The wrapper that places a button 48px outside the carousel, centered on the other axis.

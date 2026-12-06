@@ -181,6 +181,27 @@ fn moving_onto_tooltip_closes_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn tooltip_near_the_window_top_opens_below_the_trigger(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        div()
+            .flex()
+            .items_start()
+            .pt(px(8.))
+            .pl(px(300.))
+            .child(tooltip().side(TooltipSide::Top))
+            .into_any_element()
+    });
+    open(cx);
+    let trigger = cx
+        .debug_bounds("trigger")
+        .expect("trigger was not rendered");
+    let content = cx
+        .debug_bounds("content")
+        .expect("content was not rendered");
+    assert_eq!(content.top(), trigger.bottom() + px(4.) + px(6.));
+}
+
+#[gpui::test]
 fn default_tooltip_opens_4px_above_trigger_centered(cx: &mut TestAppContext) {
     let cx = open_window(cx, |_, _| placed(tooltip()));
     open(cx);

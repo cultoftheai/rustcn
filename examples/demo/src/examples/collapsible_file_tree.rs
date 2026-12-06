@@ -96,6 +96,11 @@ impl CollapsibleFileTree {
             .iter()
             .map(|item| self.render_item(item, cx))
             .collect();
+        let chevron = if open {
+            IconName::ChevronDown
+        } else {
+            IconName::ChevronRight
+        };
         markup! {
             <Collapsible>
                 <CollapsibleTrigger
@@ -119,7 +124,7 @@ impl CollapsibleFileTree {
                         justify_start
                         expanded={open}
                     >
-                        {Icon::new(IconName::ChevronRight).size_3p5()}
+                        {Icon::new(chevron).size_3p5()}
                         {Icon::new(IconName::Folder).size_3p5()}
                         {name}
                     </Button>

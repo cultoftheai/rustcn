@@ -5,8 +5,8 @@ use std::ops::Range;
 
 use gpui::{
     App, Bounds, ContentMask, ElementId, ElementInputHandler, Entity, GlobalElementId, Hsla,
-    InspectorElementId, LayoutId, PaintQuad, Pixels, ShapedLine, SharedString, Style, TextRun,
-    UnderlineStyle, Window, fill, point, prelude::*, px, relative, size,
+    InspectorElementId, LayoutId, PaintQuad, Pixels, ShapedLine, SharedString, Style, TextAlign,
+    TextRun, UnderlineStyle, Window, fill, point, prelude::*, px, relative, size,
 };
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -83,6 +83,10 @@ impl Element for Line {
         let scroll = scroll_x(
             self.state.read(cx).scroll,
             caret_x,
+            line.width,
+            bounds.size.width,
+        ) - align_offset(
+            window.text_style().text_align,
             line.width,
             bounds.size.width,
         );
@@ -276,6 +280,18 @@ pub(super) fn scroll_x(
     scroll.clamp(px(0.), max)
 }
 
+/// How far a line of `line_width` starts after the left edge of a box of `width`, like CSS
+/// `text-align`: the free space left by the line and its 1px caret when right-aligned, half of
+/// it when centered, nothing when left-aligned or when the line does not fit.
+pub(super) fn align_offset(align: TextAlign, line_width: Pixels, width: Pixels) -> Pixels {
+    let free = (width - line_width - px(1.)).max(px(0.));
+    match align {
+        TextAlign::Left => px(0.),
+        TextAlign::Center => free / 2.,
+        TextAlign::Right => free,
+    }
+}
+
 /// The runs of the shown string: `base`, with the selected range in `selection_color` and the
 /// marked range underlined.
 pub(crate) fn runs(
@@ -351,6 +367,15 @@ mod tests {
         assert_eq!(from_display(TEXT, 9, true), TEXT.len());
         assert_eq!(to_display(TEXT, 9, false), 9);
         assert_eq!(from_display(TEXT, 9, false), 9);
+    }
+
+    #[test]
+    fn aligned_line_starts_after_the_free_space() {
+        let (line, width) = (px(20.), px(61.));
+        assert_eq!(align_offset(TextAlign::Left, line, width), px(0.));
+        assert_eq!(align_offset(TextAlign::Center, line, width), px(20.));
+        assert_eq!(align_offset(TextAlign::Right, line, width), px(40.));
+        assert_eq!(align_offset(TextAlign::Right, px(80.), width), px(0.));
     }
 
     #[test]

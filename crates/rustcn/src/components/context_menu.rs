@@ -246,6 +246,7 @@ fn panel_layout(anchor: Option<Bounds<Pixels>>) -> PanelLayout {
         sub_align_offset: px(4.),
         check_at_start: false,
         label_text_sm: false,
+        reopen_on_right_click: true,
     }
 }
 
@@ -319,6 +320,7 @@ mod tests {
                 sub_align_offset: px(4.),
                 check_at_start: false,
                 label_text_sm: false,
+                reopen_on_right_click: true,
             }
         );
     }

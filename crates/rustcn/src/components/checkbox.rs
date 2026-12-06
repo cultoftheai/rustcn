@@ -3,12 +3,13 @@
 use std::panic::Location;
 
 use gpui::{
-    App, Div, ElementId, Hsla, Stateful, StyleRefinement, Window, div, prelude::*, px,
+    App, Div, ElementId, FocusHandle, Hsla, Stateful, StyleRefinement, Window, div, prelude::*, px,
     transparent_black,
 };
 
 use crate::{
     components::native_select::invalid_ring,
+    focus::{focus_handle, focus_ring, focusable, on_press, shows_ring},
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme, ThemeMode},
 };
@@ -94,18 +95,22 @@ impl Checkbox {
 }
 
 impl RenderOnce for Checkbox {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = colors(self.checked, self.invalid, cx.theme());
+        let focus = (!self.disabled).then(|| focus_handle(&self.id, window, cx));
+        let ring = focus
+            .as_ref()
+            .is_some_and(|handle| shows_ring(handle, window, cx));
         let base = base(self.id, &colors);
-        let mut root = if self.disabled {
-            base.opacity(0.5).cursor_not_allowed()
-        } else {
-            interactive(base, self.checked, self.on_change)
+        let mut root = match focus {
+            None => base.opacity(0.5).cursor_not_allowed(),
+            Some(handle) => interactive(base, &handle, self.checked, self.on_change),
         };
         root.style().refine(&self.style);
         root.when_some(colors.ring, |root, ring| {
             root.child(invalid_ring(ring, px(4.)))
         })
+        .when(ring, |root| root.child(focus_ring(px(4.), cx.theme())))
         .when(shows_check(self.checked, self.indeterminate), |root| {
             root.child(indicator(colors.indicator))
         })
@@ -164,13 +169,15 @@ fn base(id: ElementId, colors: &CheckboxColors) -> Stateful<Div> {
         .bg(colors.background)
 }
 
+/// Focusable, toggled by a click and by Space.
 fn interactive(
     root: Stateful<Div>,
+    handle: &FocusHandle,
     checked: bool,
     on_change: Option<ChangeHandler>,
 ) -> Stateful<Div> {
-    root.when_some(on_change, |root, handler| {
-        root.on_click(move |_, window, cx| handler(!checked, window, cx))
+    focusable(root, handle).when_some(on_change, |root, handler| {
+        on_press(root, false, move |window, cx| handler(!checked, window, cx))
     })
 }
 

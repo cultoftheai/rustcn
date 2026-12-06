@@ -73,9 +73,10 @@ pub struct FieldContent {
     children: Vec<AnyElement>,
 }
 
-/// The label of a field: a [`Label`](crate::Label) on a 19.25px line. A label that wraps a
-/// [`Field`] becomes a bordered choice card. Its id defaults to the call site of
-/// [`FieldLabel::new`].
+/// The label of a field: a [`Label`](crate::Label) on a 14px line. shadcn `cn-label` comes
+/// after `cn-field-label` in the nova styles, so its `leading-none` wins over `leading-snug`.
+/// A label that wraps a [`Field`] becomes a bordered choice card. Its id defaults to the call
+/// site of [`FieldLabel::new`].
 #[derive(IntoElement)]
 pub struct FieldLabel {
     id: ElementId,
@@ -96,6 +97,7 @@ pub struct FieldTitle {
 /// 8px into the gaps above and below it.
 #[derive(IntoElement, Default)]
 pub struct FieldSeparator {
+    content_background: Option<Hsla>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -252,6 +254,13 @@ impl FieldSeparator {
     pub fn new() -> Self {
         Self::default()
     }
+
+    /// Sets the background behind the text, the page background by default. Inside a card,
+    /// pass `theme.card` (shadcn `*:data-[slot=field-separator-content]:bg-card`).
+    pub fn content_background(mut self, background: impl Into<Hsla>) -> Self {
+        self.content_background = Some(background.into());
+        self
+    }
 }
 
 impl FieldDescription {
@@ -332,7 +341,6 @@ impl RenderOnce for FieldLabel {
         let theme = cx.theme();
         let card = has_field(&mut self.children);
         let mut root = label::base(self.id, theme)
-            .line_height(px(19.25))
             .when(card, |root| {
                 as_card(root, card_colors(self.checked, theme), theme)
             })
@@ -359,7 +367,9 @@ impl RenderOnce for FieldTitle {
 impl RenderOnce for FieldSeparator {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        let content = (!self.children.is_empty()).then(|| separator_content(self.children, theme));
+        let background = self.content_background.unwrap_or(theme.background);
+        let content = (!self.children.is_empty())
+            .then(|| separator_content(self.children, background, theme));
         let mut root = div()
             .relative()
             .flex()
@@ -383,7 +393,7 @@ impl RenderOnce for FieldDescription {
             .line_height(px(21.))
             .font_weight(FontWeight::NORMAL)
             .text_color(theme.muted_foreground);
-        root.style().refine(&self.style);
+        refine_style(&mut root, &self.style);
         root.children(self.children)
     }
 }
@@ -551,10 +561,11 @@ fn legend(variant: FieldLegendVariant, theme: &Theme) -> Div {
         .line_height(line)
 }
 
-/// Applies the user style after the base styles of a [`FieldLabel`]. GPUI replaces the whole
-/// text style of an element on refine, so a user `font_weight` would drop the label text size
-/// and line height: the user text properties are merged into the base ones instead.
-fn refine_style(root: &mut Stateful<Div>, style: &StyleRefinement) {
+/// Applies the user style after the base styles of a [`FieldLabel`] or a [`FieldDescription`].
+/// GPUI replaces the whole text style of an element on refine, so a user `font_weight` or
+/// `text_center` would drop the base text size, line height and color: the user text
+/// properties are merged into the base ones instead.
+fn refine_style(root: &mut impl Styled, style: &StyleRefinement) {
     let mut text = root.style().text.clone().unwrap_or_default();
     if let Some(user_text) = &style.text {
         text.refine(user_text);
@@ -573,12 +584,12 @@ fn separator_line() -> Div {
         .child(Separator::new())
 }
 
-/// The muted text of a [`FieldSeparator`], on the page background so the line stops at it.
-fn separator_content(children: Vec<AnyElement>, theme: &Theme) -> Div {
+/// The muted text of a [`FieldSeparator`], on `background` so the line stops at it.
+fn separator_content(children: Vec<AnyElement>, background: Hsla, theme: &Theme) -> Div {
     div()
         .relative()
         .px_2()
-        .bg(theme.background)
+        .bg(background)
         .text_color(theme.muted_foreground)
         .children(children)
 }
@@ -676,6 +687,7 @@ mod tests {
         assert!(!label.checked);
         assert!(label.on_click.is_none());
         assert_ne!(FieldLabel::new().id, FieldLabel::default().id);
+        assert!(FieldSeparator::new().content_background.is_none());
     }
 
     #[test]
@@ -698,6 +710,9 @@ mod tests {
         assert_eq!(label.id, ElementId::Name("plan".into()));
         assert!(label.checked);
         assert!(label.on_click.is_some());
+        let card = Theme::light().card;
+        let separator = FieldSeparator::new().content_background(card);
+        assert_eq!(separator.content_background, Some(card));
     }
 
     #[test]

@@ -8,14 +8,19 @@
 mod macros;
 
 mod assets;
+mod clamped_text;
 mod components;
 mod cover;
+mod flip;
+mod focus;
 mod fonts;
+mod hover;
 mod icon;
 mod one_line;
 mod theme;
 
 pub use assets::Assets;
+pub use clamped_text::ClampedText;
 pub use components::accordion::{Accordion, AccordionItem};
 pub use components::alert::{Alert, AlertVariant};
 pub use components::alert_dialog::{AlertDialog, AlertDialogMedia, AlertDialogSize};
@@ -50,9 +55,9 @@ pub use components::carousel::{
     CarouselOrientation, CarouselPrevious,
 };
 pub use components::chart::{
-    Bar, BarChart, BarChartChild, CartesianGrid, ChartConfig, ChartConfigItem, ChartContainer,
-    ChartLegend, ChartLegendContent, ChartRow, ChartTooltip, ChartTooltipContent,
-    ChartTooltipIndicator, ChartTooltipItem, XAxis,
+    Area, AreaChart, AreaChartChild, Bar, BarChart, BarChartChild, CartesianGrid, ChartConfig,
+    ChartConfigItem, ChartContainer, ChartContainerChild, ChartLegend, ChartLegendContent,
+    ChartRow, ChartTooltip, ChartTooltipContent, ChartTooltipIndicator, ChartTooltipItem, XAxis,
 };
 pub use components::checkbox::Checkbox;
 pub use components::code_block::{
@@ -107,6 +112,7 @@ pub use components::item::{
 };
 pub use components::kbd::{Kbd, KbdGroup};
 pub use components::label::Label;
+pub use components::link::Link;
 pub use components::marker::{Marker, MarkerVariant};
 pub use components::menubar::{
     Menubar, MenubarAlign, MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup,
@@ -190,19 +196,20 @@ use gpui::App;
 pub mod prelude {
     pub use crate::{
         Accordion, AccordionItem, ActiveTheme, Alert, AlertDialog, AlertDialogMedia,
-        AlertDialogSize, AlertVariant, AspectRatio, Attachment, AttachmentAction, AttachmentGroup,
-        AttachmentMedia, AttachmentOrientation, AttachmentSize, AttachmentState, Avatar,
-        AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge, BadgeVariant, Bar, BarChart,
-        BarChartChild, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink,
-        BreadcrumbPage, BreadcrumbSeparator, Bubble, BubbleAlign, BubbleChild, BubbleContent,
-        BubbleGroup, BubbleReactions, BubbleSide, BubbleVariant, Button, ButtonGroup,
-        ButtonGroupOrientation, ButtonGroupSeparator, ButtonGroupText, ButtonSize, ButtonVariant,
-        Calendar, CalendarCaptionLayout, CalendarDay, CalendarMode, Card, CardAction, CardChild,
-        CardContent, CardDescription, CardFooter, CardHeader, CardHeaderChild, CardSize, CardTitle,
-        Carousel, CarouselAlign, CarouselChild, CarouselContent, CarouselItem, CarouselNext,
-        CarouselOrientation, CarouselPrevious, CartesianGrid, ChartConfig, ChartConfigItem,
-        ChartContainer, ChartLegend, ChartLegendContent, ChartRow, ChartTooltip,
-        ChartTooltipContent, ChartTooltipIndicator, ChartTooltipItem, Checkbox, CodeBlock,
+        AlertDialogSize, AlertVariant, Area, AreaChart, AreaChartChild, AspectRatio, Attachment,
+        AttachmentAction, AttachmentGroup, AttachmentMedia, AttachmentOrientation, AttachmentSize,
+        AttachmentState, Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount, AvatarSize, Badge,
+        BadgeVariant, Bar, BarChart, BarChartChild, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem,
+        BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, Bubble, BubbleAlign, BubbleChild,
+        BubbleContent, BubbleGroup, BubbleReactions, BubbleSide, BubbleVariant, Button,
+        ButtonGroup, ButtonGroupOrientation, ButtonGroupSeparator, ButtonGroupText, ButtonSize,
+        ButtonVariant, Calendar, CalendarCaptionLayout, CalendarDay, CalendarMode, Card,
+        CardAction, CardChild, CardContent, CardDescription, CardFooter, CardHeader,
+        CardHeaderChild, CardSize, CardTitle, Carousel, CarouselAlign, CarouselChild,
+        CarouselContent, CarouselItem, CarouselNext, CarouselOrientation, CarouselPrevious,
+        CartesianGrid, ChartConfig, ChartConfigItem, ChartContainer, ChartContainerChild,
+        ChartLegend, ChartLegendContent, ChartRow, ChartTooltip, ChartTooltipContent,
+        ChartTooltipIndicator, ChartTooltipItem, Checkbox, ClampedText, CodeBlock,
         CodeBlockActions, CodeBlockChild, CodeBlockContent, CodeBlockContentChild,
         CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockHeaderChild, CodeBlockLine,
         CodeBlockLineVariant, CodeBlockSize, CodeBlockTitle, CodeBlockVariant, Collapsible,
@@ -229,19 +236,20 @@ pub mod prelude {
         InputOtpSlot, InputOtpState, InputState, InputType, Item, ItemActions, ItemChild,
         ItemContent, ItemContentChild, ItemDescription, ItemFooter, ItemGroup, ItemGroupChild,
         ItemHeader, ItemMedia, ItemMediaVariant, ItemSeparator, ItemSize, ItemTitle, ItemVariant,
-        Kbd, KbdGroup, Label, Marker, MarkerVariant, Menubar, MenubarAlign, MenubarCheckboxItem,
-        MenubarContent, MenubarEntry, MenubarGroup, MenubarItem, MenubarItemVariant, MenubarLabel,
-        MenubarMenu, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarSide,
-        MenubarSub, MenubarSubTrigger, Message, MessageAlign, MessageGroup, MessageScroller,
-        MessageScrollerButton, MessageScrollerChild, MessageScrollerContent, MessageScrollerItem,
-        MessageScrollerPosition, MessageScrollerScrollable, MessageScrollerState, NativeSelect,
-        NativeSelectChild, NativeSelectOptGroup, NativeSelectOption, NativeSelectSize,
-        NavigationMenu, NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination,
-        PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext,
-        PaginationPrevious, Popover, PopoverAlign, PopoverContent, PopoverDescription,
-        PopoverHeader, PopoverSide, PopoverTitle, Progress, Questionnaire, QuestionnaireActions,
-        QuestionnaireAnswers, QuestionnaireChoice, QuestionnaireChoices, QuestionnaireError,
-        QuestionnaireEvent, QuestionnaireInput, QuestionnaireItem, QuestionnaireItemDefinition,
+        Kbd, KbdGroup, Label, Link, Marker, MarkerVariant, Menubar, MenubarAlign,
+        MenubarCheckboxItem, MenubarContent, MenubarEntry, MenubarGroup, MenubarItem,
+        MenubarItemVariant, MenubarLabel, MenubarMenu, MenubarRadioGroup, MenubarRadioItem,
+        MenubarSeparator, MenubarSide, MenubarSub, MenubarSubTrigger, Message, MessageAlign,
+        MessageGroup, MessageScroller, MessageScrollerButton, MessageScrollerChild,
+        MessageScrollerContent, MessageScrollerItem, MessageScrollerPosition,
+        MessageScrollerScrollable, MessageScrollerState, NativeSelect, NativeSelectChild,
+        NativeSelectOptGroup, NativeSelectOption, NativeSelectSize, NavigationMenu,
+        NavigationMenuAlign, NavigationMenuItem, NavigationMenuLink, Pagination, PaginationContent,
+        PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+        Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverHeader, PopoverSide,
+        PopoverTitle, Progress, Questionnaire, QuestionnaireActions, QuestionnaireAnswers,
+        QuestionnaireChoice, QuestionnaireChoices, QuestionnaireError, QuestionnaireEvent,
+        QuestionnaireInput, QuestionnaireItem, QuestionnaireItemDefinition,
         QuestionnaireItemStatus, QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress,
         QuestionnaireShortcuts, QuestionnaireSkip, QuestionnaireState, QuestionnaireSubmit,
         RadioGroup, RadioGroupItem, ResizableChild, ResizableHandle, ResizableOrientation,
@@ -269,7 +277,9 @@ pub mod prelude {
 /// [`Theme::font_mono`], and registers the key bindings used by [`AlertDialog`],
 /// [`Carousel`], [`Combobox`], [`Command`], [`ContextMenu`], [`Dialog`], [`Drawer`],
 /// [`DropdownMenu`], [`Input`], [`InputOtp`], [`Menubar`], [`NativeSelect`], [`Popover`],
-/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`].
+/// [`Select`], [`Sheet`], [`Sidebar`] and [`Textarea`], and the focus keys of [`Accordion`], [`Button`],
+/// [`Checkbox`], [`RadioGroup`], [`Slider`], [`Switch`], [`Tabs`], [`Toggle`] and
+/// [`ToggleGroup`].
 pub fn init(cx: &mut App) {
     cx.set_global(Theme::light());
     fonts::register(cx).ok();
@@ -288,4 +298,5 @@ pub fn init(cx: &mut App) {
     components::sheet::bind_keys(cx);
     components::sidebar::bind_keys(cx);
     components::textarea::bind_keys(cx);
+    focus::bind_keys(cx);
 }

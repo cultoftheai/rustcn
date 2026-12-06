@@ -3,6 +3,7 @@
 use gpui::{Bounds, Pixels, Point, Size, point};
 
 use super::{HoverCardAlign, HoverCardSide};
+use crate::flip::{Side, flips};
 
 /// Where the card goes, from the side, align and offsets of a [`HoverCard`](super::HoverCard).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -13,12 +14,19 @@ pub(super) struct Placement {
     pub(super) align_offset: Pixels,
 }
 
-/// The window position of the top left corner of the card.
+/// The window position of the top left corner of the card, in a window of `viewport`.
+/// Like floating-ui's `flip`, the card opens on the opposite side when it does not fit
+/// on its side and the opposite side has more room.
 pub(super) fn origin(
     placement: Placement,
     trigger: Bounds<Pixels>,
     card: Size<Pixels>,
+    viewport: Size<Pixels>,
 ) -> Point<Pixels> {
+    let placement = Placement {
+        side: fitted_side(placement, trigger, card, viewport),
+        ..placement
+    };
     let main = main_axis(placement, trigger, card);
     match placement.side {
         HoverCardSide::Top | HoverCardSide::Bottom => {
@@ -37,6 +45,45 @@ pub(super) fn origin(
             );
             point(main, y)
         }
+    }
+}
+
+/// The side of `placement`, or its opposite side when the card flips.
+fn fitted_side(
+    placement: Placement,
+    trigger: Bounds<Pixels>,
+    card: Size<Pixels>,
+    viewport: Size<Pixels>,
+) -> HoverCardSide {
+    let side = placement.side;
+    if flips(
+        flip_side(side),
+        placement.side_offset,
+        trigger,
+        card,
+        viewport,
+    ) {
+        opposite(side)
+    } else {
+        side
+    }
+}
+
+fn flip_side(side: HoverCardSide) -> Side {
+    match side {
+        HoverCardSide::Top => Side::Top,
+        HoverCardSide::Bottom => Side::Bottom,
+        HoverCardSide::Left => Side::Left,
+        HoverCardSide::Right => Side::Right,
+    }
+}
+
+fn opposite(side: HoverCardSide) -> HoverCardSide {
+    match side {
+        HoverCardSide::Top => HoverCardSide::Bottom,
+        HoverCardSide::Bottom => HoverCardSide::Top,
+        HoverCardSide::Left => HoverCardSide::Right,
+        HoverCardSide::Right => HoverCardSide::Left,
     }
 }
 
@@ -75,7 +122,8 @@ mod tests {
 
     #[test]
     fn origin_follows_side_and_align() {
-        let trigger = Bounds::new(point(px(100.), px(100.)), size(px(80.), px(32.)));
+        let trigger = Bounds::new(point(px(400.), px(100.)), size(px(80.), px(32.)));
+        let viewport = size(px(1000.), px(800.));
         let card = size(px(256.), px(60.));
         let cases = [
             (
@@ -83,63 +131,63 @@ mod tests {
                 HoverCardAlign::Center,
                 4.,
                 4.,
-                (12., 136.),
+                (312., 136.),
             ),
             (
                 HoverCardSide::Top,
                 HoverCardAlign::Center,
                 4.,
                 4.,
-                (12., 36.),
+                (312., 36.),
             ),
             (
                 HoverCardSide::Right,
                 HoverCardAlign::Center,
                 4.,
                 4.,
-                (184., 86.),
+                (484., 86.),
             ),
             (
                 HoverCardSide::Left,
                 HoverCardAlign::Center,
                 4.,
                 4.,
-                (-160., 86.),
+                (140., 86.),
             ),
             (
                 HoverCardSide::Bottom,
                 HoverCardAlign::Start,
                 4.,
                 4.,
-                (104., 136.),
+                (404., 136.),
             ),
             (
                 HoverCardSide::Bottom,
                 HoverCardAlign::End,
                 4.,
                 4.,
-                (-80., 136.),
+                (220., 136.),
             ),
             (
                 HoverCardSide::Right,
                 HoverCardAlign::Start,
                 4.,
                 4.,
-                (184., 104.),
+                (484., 104.),
             ),
             (
                 HoverCardSide::Right,
                 HoverCardAlign::End,
                 4.,
                 4.,
-                (184., 68.),
+                (484., 68.),
             ),
             (
                 HoverCardSide::Bottom,
                 HoverCardAlign::Start,
                 8.,
                 0.,
-                (100., 140.),
+                (400., 140.),
             ),
         ];
         for (side, align, side_offset, align_offset, (x, y)) in cases {
@@ -150,7 +198,7 @@ mod tests {
                 align_offset: px(align_offset),
             };
             assert_eq!(
-                origin(placement, trigger, card),
+                origin(placement, trigger, card, viewport),
                 point(px(x), px(y)),
                 "{side:?} {align:?} {side_offset} {align_offset}"
             );

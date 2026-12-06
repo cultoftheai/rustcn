@@ -81,6 +81,60 @@ fn block_addons_stack_with_the_input(cx: &mut TestAppContext) {
     assert_eq!(start.height, px(68.));
 }
 
+/// A textarea group with a block end addon holding a button `"plus"` and a button `"send"`
+/// pushed to the right with `ml_auto`, in a box `"group"`.
+fn prompt_group() -> AnyElement {
+    div()
+        .debug_selector(|| "group".into())
+        .child(
+            InputGroup::new()
+                .child(InputGroupTextarea::new().placeholder("Ask"))
+                .child(
+                    InputGroupAddon::new()
+                        .align(InputGroupAddonAlign::BlockEnd)
+                        .child(selected("plus", InputGroupButton::new().child("+")))
+                        .child(
+                            div()
+                                .debug_selector(|| "send".into())
+                                .ml_auto()
+                                .child(InputGroupButton::new().child("Send")),
+                        ),
+                ),
+        )
+        .into_any_element()
+}
+
+#[gpui::test]
+fn block_end_addon_of_a_textarea_spans_the_group(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        div()
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(800.))
+            .min_h(px(288.))
+            .p_10()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .w_full()
+                    .child(div().p_8().pt_0().child(prompt_group())),
+            )
+            .into_any_element()
+    });
+    let (group, plus, send) = (bounds(cx, "group"), bounds(cx, "plus"), bounds(cx, "send"));
+    assert_eq!(group.size.width, px(656.));
+    assert!(
+        plus.left() - group.left() < px(16.),
+        "{plus:?} in {group:?}"
+    );
+    assert!(
+        group.right() - send.right() < px(24.),
+        "{send:?} in {group:?}"
+    );
+}
+
 #[gpui::test]
 fn bordered_block_end_addon_gets_8px_top_padding(cx: &mut TestAppContext) {
     let size = measure(cx, || usd_group(InputGroupAddonAlign::BlockEnd, true));

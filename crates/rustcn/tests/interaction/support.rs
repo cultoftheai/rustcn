@@ -38,6 +38,30 @@ pub(crate) fn click(cx: &mut VisualTestContext, selector: &'static str) {
     cx.simulate_click(bounds.center(), Modifiers::none());
 }
 
+/// Presses and releases the left button `click_count` times at `position`, like a double or
+/// triple click.
+pub(crate) fn multi_click(
+    cx: &mut VisualTestContext,
+    position: gpui::Point<gpui::Pixels>,
+    click_count: usize,
+) {
+    for count in 1..=click_count {
+        cx.simulate_event(gpui::MouseDownEvent {
+            button: gpui::MouseButton::Left,
+            position,
+            modifiers: Modifiers::none(),
+            click_count: count,
+            first_mouse: false,
+        });
+        cx.simulate_event(gpui::MouseUpEvent {
+            button: gpui::MouseButton::Left,
+            position,
+            modifiers: Modifiers::none(),
+            click_count: count,
+        });
+    }
+}
+
 pub(crate) fn target(selector: &'static str, element: impl IntoElement) -> impl IntoElement {
     div()
         .debug_selector(move || selector.into())

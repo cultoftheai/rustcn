@@ -1,6 +1,6 @@
 //! Window tests of `ToggleGroup`.
 
-use gpui::{AnyElement, SharedString, TestAppContext, prelude::*, px, size};
+use gpui::{AnyElement, SharedString, TestAppContext, div, prelude::*, px, size};
 use rustcn::{
     IconName, ToggleGroup, ToggleGroupItem, ToggleGroupOrientation, ToggleSize, ToggleVariant,
 };
@@ -136,4 +136,49 @@ fn item_style_overrides_the_toggle_size(cx: &mut TestAppContext) {
             .into_any_element()
     });
     assert_eq!(measured, size(px(64.), px(64.)));
+}
+
+fn values_after_keys(
+    cx: &mut TestAppContext,
+    orientation: ToggleGroupOrientation,
+    keys: &str,
+) -> Vec<Vec<SharedString>> {
+    let values: Log<Vec<SharedString>> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        let item = |value: &'static str| {
+            ToggleGroupItem::new()
+                .value(value)
+                .child(div().debug_selector(move || value.into()).child(value))
+        };
+        ToggleGroup::new()
+            .orientation(orientation)
+            .on_change(move |value, _, _| log.borrow_mut().push(value))
+            .child(item("a"))
+            .child(item("b").disabled(true))
+            .child(item("c"))
+            .into_any_element()
+    });
+    click(cx, "a");
+    values.borrow_mut().clear();
+    cx.simulate_keystrokes(keys);
+    values.borrow().clone()
+}
+
+#[gpui::test]
+fn arrow_keys_move_focus_to_the_next_enabled_item_and_wrap(cx: &mut TestAppContext) {
+    let values = values_after_keys(
+        cx,
+        ToggleGroupOrientation::Horizontal,
+        "right space right enter left space",
+    );
+    let expected = ["c", "a", "c"].map(|value| vec![SharedString::from(value)]);
+    assert_eq!(values, expected);
+}
+
+#[gpui::test]
+fn vertical_group_moves_focus_with_up_and_down(cx: &mut TestAppContext) {
+    let values = values_after_keys(cx, ToggleGroupOrientation::Vertical, "right down space");
+    assert_eq!(values, vec![vec![SharedString::from("c")]]);
 }

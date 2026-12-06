@@ -482,13 +482,14 @@ struct Parts {
 }
 
 impl Parts {
-    /// The rounded popover panel with 4px padding that stacks the input and the list.
+    /// The rounded popover panel with 4px padding that stacks the input and the list. It is
+    /// as high as its content, like `size-full` in a parent of auto height.
     fn root(&self) -> Stateful<Div> {
         div()
             .id(self.id.clone())
             .flex()
             .flex_col()
-            .size_full()
+            .w_full()
             .overflow_hidden()
             .bg(self.theme.popover)
             .text_color(self.theme.popover_foreground)

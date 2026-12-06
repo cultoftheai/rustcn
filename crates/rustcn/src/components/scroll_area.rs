@@ -113,8 +113,10 @@ impl RenderOnce for ScrollArea {
         let bars = bars(measured, handle.bounds().size, self.horizontal_scrollbar);
         let mut root = root(self.id.clone(), &state, &bars, cx);
         root.style().refine(&self.style);
-        let viewport =
-            viewport(&self.id, &handle, self.horizontal_scrollbar).children(self.children);
+        let line_height =
+            window.with_text_style(self.style.text.clone(), |window| window.line_height());
+        let viewport = viewport(&self.id, &handle, self.horizontal_scrollbar, line_height)
+            .children(self.children);
         let grab = state.read(cx).grab.clone();
         let theme = cx.theme();
         let scrollbars = bars
@@ -255,7 +257,14 @@ fn root(id: ElementId, state: &Entity<ScrollAreaState>, bars: &[Bar], cx: &App) 
 
 /// The viewport that scrolls the children. A horizontal wheel always stops there. A vertical
 /// wheel stops there while it scrolls the viewport, and at its edge goes on to the page.
-fn viewport(id: &ElementId, handle: &ScrollHandle, horizontal: bool) -> Stateful<Div> {
+/// `line_height` turns a wheel's lines into pixels as GPUI does when it scrolls the viewport:
+/// with the line height around it, not the one of the window.
+fn viewport(
+    id: &ElementId,
+    handle: &ScrollHandle,
+    horizontal: bool,
+    line_height: Pixels,
+) -> Stateful<Div> {
     let mut viewport = div()
         .id(ElementId::NamedChild(
             Box::new(id.clone()),
@@ -271,8 +280,8 @@ fn viewport(id: &ElementId, handle: &ScrollHandle, horizontal: bool) -> Stateful
         });
     viewport.style().restrict_scroll_to_axis = Some(true);
     let handle = handle.clone();
-    viewport.on_scroll_wheel(move |event, window, cx| {
-        let delta = event.delta.pixel_delta(window.line_height());
+    viewport.on_scroll_wheel(move |event, _, cx| {
+        let delta = event.delta.pixel_delta(line_height);
         if keeps_wheel(metrics(&handle).0, delta) {
             cx.stop_propagation();
         }

@@ -11,7 +11,9 @@ use gpui::{
     Stateful, StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
 };
 
-use crate::components::alert_dialog::lifecycle::{DialogState, Phase, fade, sync_phase};
+use crate::components::alert_dialog::lifecycle::{
+    DialogState, Phase, fade, sync_phase, tab_bindings, trap_focus,
+};
 use crate::theme::{ActiveTheme, Theme};
 
 use swipe::Swipe;
@@ -24,9 +26,10 @@ const KEY_CONTEXT: &str = "Drawer";
 /// (`max-h-[calc(100dvh-6rem)]`).
 const TOP_GAP: Pixels = px(96.);
 
-/// Binds the Escape key that closes an open [`Drawer`].
+/// Binds the Escape key that closes an open [`Drawer`], and Tab and Shift-Tab inside it.
 pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([gpui::KeyBinding::new("escape", Close, Some(KEY_CONTEXT))]);
+    cx.bind_keys(tab_bindings(KEY_CONTEXT));
 }
 
 type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -272,7 +275,7 @@ impl Drawer {
             .id(ElementId::NamedChild(Box::new(id.clone()), "panel".into()))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .when(interactive, |panel| {
-                panel.occlude().key_context(KEY_CONTEXT).track_focus(handle)
+                trap_focus(panel.occlude().key_context(KEY_CONTEXT), handle)
             })
             .when_some(on_close.clone(), |panel, handler| {
                 panel.on_action(move |_: &Close, window, cx| handler(window, cx))

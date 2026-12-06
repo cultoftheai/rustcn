@@ -3,11 +3,12 @@
 use std::{panic::Location, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window,
-    div, prelude::*, transparent_black,
+    AnyElement, App, Div, ElementId, FocusHandle, FontWeight, SharedString, Stateful,
+    StyleRefinement, Window, div, prelude::*, transparent_black,
 };
 
 use crate::{
+    focus::{Arrows, Roving, focus_ring, focusable, item_handles, on_press, shows_ring},
     icon::{Icon, IconName},
     theme::{ActiveTheme, Theme},
 };
@@ -125,6 +126,7 @@ impl RenderOnce for Accordion {
             ..
         } = self;
         let count = items.len();
+        let roving = roving(&items, item_handles(&id, count, window, cx));
         let mut rendered = Vec::with_capacity(count);
         for (ix, item) in items.into_iter().enumerate() {
             let open = value.contains(&item.value);
@@ -132,9 +134,18 @@ impl RenderOnce for Accordion {
                 .as_ref()
                 .map(|on_change| toggle_handler(&value, &item.value, multiple, on_change));
             let panel = Panel::sync(&id, &item.value, open, window, cx);
-            rendered.push(item.render(&theme, open, panel, ix + 1 == count, toggle));
+            let focus = roving.enabled[ix].then(|| roving.handles[ix].clone().tab_stop(true));
+            let ring = focus
+                .as_ref()
+                .is_some_and(|handle| shows_ring(handle, window, cx));
+            let trigger = Trigger {
+                focus,
+                ring,
+                toggle,
+            };
+            rendered.push(item.render(&theme, open, panel, ix + 1 == count, trigger));
         }
-        root.children(rendered)
+        roving.keys(root, |_, _, _| {}).children(rendered)
     }
 }
 
@@ -168,20 +179,42 @@ impl AccordionItem {
         open: bool,
         panel: Panel,
         last: bool,
-        toggle: Option<ToggleHandler>,
+        trigger: Trigger,
     ) -> AnyElement {
         let mut root = div()
             .flex()
             .flex_col()
             .when(!last, |item| item.border_b_1().border_color(theme.border));
         root.style().refine(&self.style);
-        root.child(interactive(
-            trigger_element(self.value, self.trigger, open, theme),
-            self.disabled,
-            toggle,
-        ))
+        root.child(
+            interactive(
+                trigger_element(self.value, self.trigger, open, theme),
+                trigger.focus,
+                trigger.toggle,
+            )
+            .when(trigger.ring, |trigger| {
+                trigger.child(focus_ring(theme.radius_lg, theme))
+            }),
+        )
         .children(panel.render(content(theme, self.children)))
         .into_any_element()
+    }
+}
+
+/// What the trigger of an item needs from its [`Accordion`]: its focus handle unless it is
+/// disabled, whether it shows the focus ring, and its toggle handler.
+struct Trigger {
+    focus: Option<FocusHandle>,
+    ring: bool,
+    toggle: Option<ToggleHandler>,
+}
+
+/// Up, Down, Home and End: they move the focus between the enabled triggers.
+fn roving(items: &[AccordionItem], handles: Vec<FocusHandle>) -> Roving {
+    Roving {
+        handles,
+        enabled: items.iter().map(|item| !item.disabled).collect(),
+        arrows: Arrows::Vertical,
     }
 }
 
@@ -214,6 +247,7 @@ fn trigger_element(
 ) -> Stateful<Div> {
     div()
         .id(ElementId::Name(id))
+        .relative()
         .flex()
         .w_full()
         .items_start()
@@ -243,18 +277,23 @@ fn chevron_icon(open: bool, theme: &Theme) -> Icon {
         .text_color(theme.muted_foreground)
 }
 
+/// A disabled trigger is muted; an enabled one is focusable and toggled by a click, Space and
+/// Enter.
 fn interactive(
     trigger: Stateful<Div>,
-    disabled: bool,
+    focus: Option<FocusHandle>,
     toggle: Option<ToggleHandler>,
 ) -> Stateful<Div> {
-    match (disabled, toggle) {
-        (true, _) => trigger.opacity(0.5).cursor_default(),
-        (false, Some(toggle)) => trigger
-            .cursor_pointer()
-            .hover(|style| style.underline())
-            .on_click(move |_, window, cx| toggle(window, cx)),
-        (false, None) => trigger,
+    match (focus, toggle) {
+        (None, _) => trigger.opacity(0.5).cursor_default(),
+        (Some(handle), Some(toggle)) => on_press(
+            focusable(trigger, &handle)
+                .cursor_pointer()
+                .hover(|style| style.underline()),
+            true,
+            toggle,
+        ),
+        (Some(handle), None) => focusable(trigger, &handle),
     }
 }
 

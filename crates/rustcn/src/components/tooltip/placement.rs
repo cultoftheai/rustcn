@@ -3,6 +3,7 @@
 use gpui::{Bounds, Pixels, Point, Size, point, px};
 
 use super::{TooltipAlign, TooltipSide};
+use crate::flip::{Side, flips};
 
 /// Where the popup goes, from the side, align and offsets of a [`Tooltip`](super::Tooltip).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -11,6 +12,20 @@ pub(super) struct Placement {
     pub(super) align: TooltipAlign,
     pub(super) side_offset: Pixels,
     pub(super) align_offset: Pixels,
+}
+
+/// `placement` in a window of `viewport`. Like floating-ui's `flip`, the popup opens on the
+/// opposite side when it does not fit on its side and the opposite side has more room.
+pub(super) fn fitted(
+    placement: Placement,
+    trigger: Bounds<Pixels>,
+    popup: Size<Pixels>,
+    viewport: Size<Pixels>,
+) -> Placement {
+    Placement {
+        side: fitted_side(placement, trigger, popup, viewport),
+        ..placement
+    }
 }
 
 /// The window position of the top left corner of the popup.
@@ -37,6 +52,45 @@ pub(super) fn origin(
             );
             point(main, y)
         }
+    }
+}
+
+/// The side of `placement`, or its opposite side when the popup flips.
+fn fitted_side(
+    placement: Placement,
+    trigger: Bounds<Pixels>,
+    popup: Size<Pixels>,
+    viewport: Size<Pixels>,
+) -> TooltipSide {
+    let side = placement.side;
+    if flips(
+        flip_side(side),
+        placement.side_offset,
+        trigger,
+        popup,
+        viewport,
+    ) {
+        opposite(side)
+    } else {
+        side
+    }
+}
+
+fn flip_side(side: TooltipSide) -> Side {
+    match side {
+        TooltipSide::Top => Side::Top,
+        TooltipSide::Bottom => Side::Bottom,
+        TooltipSide::Left => Side::Left,
+        TooltipSide::Right => Side::Right,
+    }
+}
+
+fn opposite(side: TooltipSide) -> TooltipSide {
+    match side {
+        TooltipSide::Top => TooltipSide::Bottom,
+        TooltipSide::Bottom => TooltipSide::Top,
+        TooltipSide::Left => TooltipSide::Right,
+        TooltipSide::Right => TooltipSide::Left,
     }
 }
 
@@ -105,44 +159,44 @@ mod tests {
 
     #[test]
     fn origin_follows_side_and_align() {
-        let trigger = Bounds::new(point(px(100.), px(100.)), size(px(80.), px(32.)));
+        let trigger = Bounds::new(point(px(400.), px(100.)), size(px(80.), px(32.)));
         let popup = size(px(120.), px(28.));
         let cases = [
-            (TooltipSide::Top, TooltipAlign::Center, 4., 0., (80., 68.)),
+            (TooltipSide::Top, TooltipAlign::Center, 4., 0., (380., 68.)),
             (
                 TooltipSide::Bottom,
                 TooltipAlign::Center,
                 4.,
                 0.,
-                (80., 136.),
+                (380., 136.),
             ),
             (
                 TooltipSide::Left,
                 TooltipAlign::Center,
                 4.,
                 0.,
-                (-24., 102.),
+                (276., 102.),
             ),
             (
                 TooltipSide::Right,
                 TooltipAlign::Center,
                 4.,
                 0.,
-                (184., 102.),
+                (484., 102.),
             ),
-            (TooltipSide::Top, TooltipAlign::Start, 4., 0., (100., 68.)),
-            (TooltipSide::Top, TooltipAlign::End, 4., 0., (60., 68.)),
+            (TooltipSide::Top, TooltipAlign::Start, 4., 0., (400., 68.)),
+            (TooltipSide::Top, TooltipAlign::End, 4., 0., (360., 68.)),
             (
                 TooltipSide::Right,
                 TooltipAlign::Start,
                 4.,
                 0.,
-                (184., 100.),
+                (484., 100.),
             ),
-            (TooltipSide::Right, TooltipAlign::End, 4., 0., (184., 104.)),
-            (TooltipSide::Top, TooltipAlign::Start, 4., 8., (108., 68.)),
-            (TooltipSide::Top, TooltipAlign::End, 4., 8., (52., 68.)),
-            (TooltipSide::Top, TooltipAlign::Center, 8., 0., (80., 64.)),
+            (TooltipSide::Right, TooltipAlign::End, 4., 0., (484., 104.)),
+            (TooltipSide::Top, TooltipAlign::Start, 4., 8., (408., 68.)),
+            (TooltipSide::Top, TooltipAlign::End, 4., 8., (352., 68.)),
+            (TooltipSide::Top, TooltipAlign::Center, 8., 0., (380., 64.)),
         ];
         for (side, align, side_offset, align_offset, (x, y)) in cases {
             let placement = Placement {

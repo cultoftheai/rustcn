@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::components::alert_dialog::{
-    lifecycle::{DialogState, Phase, fade, sync_phase},
+    lifecycle::{DialogState, Phase, fade, sync_phase, tab_bindings, trap_focus},
     ring,
 };
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
@@ -19,9 +19,10 @@ gpui::actions!(dialog, [Close]);
 
 const KEY_CONTEXT: &str = "Dialog";
 
-/// Binds the Escape key that closes an open [`Dialog`].
+/// Binds the Escape key that closes an open [`Dialog`], and Tab and Shift-Tab inside it.
 pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([gpui::KeyBinding::new("escape", Close, Some(KEY_CONTEXT))]);
+    cx.bind_keys(tab_bindings(KEY_CONTEXT));
 }
 
 type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -172,7 +173,7 @@ impl Dialog {
             .shadow(ring(theme))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .when(interactive, |panel| {
-                panel.occlude().key_context(KEY_CONTEXT).track_focus(handle)
+                trap_focus(panel.occlude().key_context(KEY_CONTEXT), handle)
             })
             .when_some(on_close.clone(), |panel, handler| {
                 panel.on_action(move |_: &Close, window, cx| handler(window, cx))

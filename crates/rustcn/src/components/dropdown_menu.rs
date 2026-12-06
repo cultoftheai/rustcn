@@ -78,6 +78,7 @@ pub enum DropdownMenuItemVariant {
 pub(crate) type OpenChangeHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 type SelectHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type CheckedHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+type RightClick = Rc<dyn Fn(Point<Pixels>, &mut Window, &mut App)>;
 type ValueHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
 
 /// A menu that opens from a trigger. It is controlled: keep `open` in your view and set it
@@ -701,6 +702,9 @@ pub(crate) struct PanelLayout {
     pub(crate) check_at_start: bool,
     /// Shows labels in small text instead of extra-small text.
     pub(crate) label_text_sm: bool,
+    /// Moves the open menu to the pointer on a right mouse down on the trigger, instead of
+    /// closing it.
+    pub(crate) reopen_on_right_click: bool,
 }
 
 /// The keyed state of the menu `id`, synced with `open` (see [`sync_open`]).
@@ -739,6 +743,7 @@ fn panel_layout(anchor: Option<Bounds<Pixels>>) -> PanelLayout {
         sub_align_offset: px(-3.),
         check_at_start: false,
         label_text_sm: false,
+        reopen_on_right_click: false,
     }
 }
 
@@ -822,11 +827,29 @@ impl Overlay {
             window.request_animation_frame();
         }
         self.state.update(cx, |state, _| state.nav = nav);
-        let close = self.close.clone();
-        let layer = layer(self.viewport, close).children(panels);
+        let right = self.right_click_handler();
+        let layer = layer(self.viewport, self.close.clone(), right).children(panels);
         deferred(anchored().position(point(px(0.), px(0.))).child(layer))
             .with_priority(1)
             .into_any_element()
+    }
+
+    /// What a right mouse down outside the panels does: it moves a menu that reopens on a
+    /// right click to the pointer when the pointer is on the trigger, and closes the menu
+    /// otherwise.
+    fn right_click_handler(&self) -> RightClick {
+        let (state, close) = (self.state.clone(), self.close.clone());
+        let reopen = self.layout.reopen_on_right_click;
+        Rc::new(move |position, window, cx| {
+            if reopen && state.read(cx).on_trigger(position) {
+                state.update(cx, |state, cx| {
+                    state.reopen_at(position);
+                    cx.notify();
+                });
+            } else {
+                close(window, cx);
+            }
+        })
     }
 
     fn panels(
@@ -1287,16 +1310,17 @@ fn step(state: &Entity<MenuState>, forward: bool, cx: &mut App) {
     })
 }
 
-/// The transparent layer over the whole window: it blocks the page and closes the menu on a
-/// left or right mouse down outside the panels.
-fn layer(viewport: Size<Pixels>, close: Activation) -> Div {
-    let right = close.clone();
+/// The transparent layer over the whole window: it blocks the page, closes the menu on a left
+/// mouse down outside the panels and hands a right mouse down to `right`.
+fn layer(viewport: Size<Pixels>, close: Activation, right: RightClick) -> Div {
     div()
         .w(viewport.width)
         .h(viewport.height)
         .occlude()
         .on_mouse_down(MouseButton::Left, move |_, window, cx| close(window, cx))
-        .on_mouse_down(MouseButton::Right, move |_, window, cx| right(window, cx))
+        .on_mouse_down(MouseButton::Right, move |event, window, cx| {
+            right(event.position, window, cx)
+        })
 }
 
 fn anchor_at(corner: Corner, position: Point<Pixels>, panel: impl IntoElement) -> AnyElement {
@@ -1646,6 +1670,7 @@ mod tests {
                 sub_align_offset: px(-3.),
                 check_at_start: false,
                 label_text_sm: false,
+                reopen_on_right_click: false,
             }
         );
     }

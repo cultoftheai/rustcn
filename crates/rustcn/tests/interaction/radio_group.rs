@@ -1,7 +1,7 @@
 //! Window tests of `RadioGroup`.
 
 use gpui::{FontWeight, SharedString, TestAppContext, div, prelude::*, px, size};
-use rustcn::{RadioGroup, RadioGroupItem};
+use rustcn::{Checkbox, RadioGroup, RadioGroupItem};
 
 use crate::support::{Log, click, measure, open_window, target};
 
@@ -113,4 +113,69 @@ fn item_font_weight_keeps_the_label_text_size(cx: &mut TestAppContext) {
             .into_any_element()
     });
     assert_eq!(measured.height, px(16.));
+}
+
+fn item(value: &'static str) -> RadioGroupItem {
+    RadioGroupItem::new()
+        .value(value)
+        .child(div().debug_selector(move || value.into()).child(value))
+}
+
+fn values_after_keys(
+    cx: &mut TestAppContext,
+    value: &'static str,
+    clicked: &'static str,
+    keys: &str,
+) -> Vec<SharedString> {
+    let values: Log<SharedString> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        RadioGroup::new()
+            .value(value)
+            .on_change(move |value, _, _| log.borrow_mut().push(value))
+            .child(item("a"))
+            .child(item("b").disabled(true))
+            .child(item("c"))
+            .into_any_element()
+    });
+    click(cx, clicked);
+    values.borrow_mut().clear();
+    cx.simulate_keystrokes(keys);
+    values.borrow().clone()
+}
+
+#[gpui::test]
+fn arrow_keys_check_the_next_enabled_item_and_wrap(cx: &mut TestAppContext) {
+    let values = values_after_keys(cx, "a", "a", "down down up left right");
+    assert_eq!(values, ["c", "c", "c"].map(SharedString::from));
+}
+
+#[gpui::test]
+fn space_checks_focused_item(cx: &mut TestAppContext) {
+    let values = values_after_keys(cx, "", "c", "space");
+    assert_eq!(values, vec![SharedString::from("c")]);
+}
+
+#[gpui::test]
+fn tab_reaches_only_the_checked_item(cx: &mut TestAppContext) {
+    let values: Log<SharedString> = Log::default();
+    let log = values.clone();
+    let cx = open_window(cx, move |_, _| {
+        let log = log.clone();
+        div()
+            .child(target("before", Checkbox::new().size_full()))
+            .child(
+                RadioGroup::new()
+                    .value("c")
+                    .on_change(move |value, _, _| log.borrow_mut().push(value))
+                    .child(item("a"))
+                    .child(item("c"))
+                    .child(item("d")),
+            )
+            .into_any_element()
+    });
+    click(cx, "before");
+    cx.simulate_keystrokes("tab down");
+    assert_eq!(*values.borrow(), vec![SharedString::from("d")]);
 }
