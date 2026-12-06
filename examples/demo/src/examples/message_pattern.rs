@@ -88,7 +88,7 @@ impl Render for MessagePattern {
                                 "How do I add a settings dialog? It should open from the gear icon in the header."
                             </BubbleContent>
                         </Bubble>
-                        <div flex items_center>
+                        <div flex items_center text_color={cx.theme().muted_foreground}>
                             {message_action(
                                 "user-copy",
                                 "Copy",
@@ -141,7 +141,7 @@ impl Render for MessagePattern {
                                 )}
                             </div>
                         </div>
-                        <div flex items_center>
+                        <div flex items_center text_color={cx.theme().muted_foreground}>
                             {message_action(
                                 "reply-copy",
                                 copy_label,
