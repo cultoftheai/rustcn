@@ -96,35 +96,33 @@ impl Render for ToolDemo {
             .collect();
         let theme = cx.theme();
         markup! {
-            <div>
-                <div flex flex_col w={px(384.)} min_h={px(288.)} gap_4 py_6 text_size={theme.text_sm}>
-                    <Message align={MessageAlign::End}>
-                        <Bubble align={BubbleAlign::End} variant={BubbleVariant::Muted}>
-                            <BubbleContent>{QUESTION}</BubbleContent>
-                        </Bubble>
-                    </Message>
-                    if !tools.is_empty() {
-                        <Message>
-                            <div flex flex_col gap_4 w_full>
-                                <Trace>{..tools}</Trace>
-                                if !self.answer.is_empty() {
-                                    <div>{self.answer.clone()}</div>
-                                }
-                            </div>
-                        </Message>
-                    }
-                    if !self.busy {
-                        <div flex flex_1 items_end>
-                            <Button
-                                variant={ButtonVariant::Outline}
-                                size={ButtonSize::Small}
-                                on_click={cx.listener(|this, _, _, cx| this.replay(cx))}
-                            >
-                                "Replay"
-                            </Button>
+            <div flex flex_col w={px(384.)} min_h={px(288.)} gap_4 py_6 text_size={theme.text_sm}>
+                <Message align={MessageAlign::End}>
+                    <Bubble align={BubbleAlign::End} variant={BubbleVariant::Muted}>
+                        <BubbleContent>{QUESTION}</BubbleContent>
+                    </Bubble>
+                </Message>
+                if !tools.is_empty() {
+                    <Message>
+                        <div flex flex_col gap_4 w_full>
+                            <Trace>{..tools}</Trace>
+                            if !self.answer.is_empty() {
+                                <div>{self.answer.clone()}</div>
+                            }
                         </div>
-                    }
-                </div>
+                    </Message>
+                }
+                if !self.busy {
+                    <div flex flex_1 items_end>
+                        <Button
+                            variant={ButtonVariant::Outline}
+                            size={ButtonSize::Small}
+                            on_click={cx.listener(|this, _, _, cx| this.replay(cx))}
+                        >
+                            "Replay"
+                        </Button>
+                    </div>
+                }
             </div>
         }
     }

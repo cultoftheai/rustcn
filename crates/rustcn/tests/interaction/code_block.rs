@@ -3,7 +3,8 @@
 use gpui::{Modifiers, SharedString, TestAppContext, div, point, prelude::*, px};
 use rustcn::{
     CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader,
-    CodeBlockLine, CodeBlockTitle,
+    CodeBlockLine, CodeBlockTitle, Message, Trace, TraceCollapsible, TraceCollapsibleContent,
+    TraceCollapsibleTrigger, TraceLine, TraceTitle,
 };
 
 use crate::support::{click, measure, open_window, rerender};
@@ -185,5 +186,64 @@ fn wrapped_lines_keep_their_height_when_the_content_scrolls(cx: &mut TestAppCont
     assert!(
         next.top() >= wrapped.bottom(),
         "wrapped {wrapped:?}, next {next:?}"
+    );
+}
+
+#[gpui::test]
+fn wrapped_block_in_an_open_trace_keeps_the_message_as_high_as_its_parts(cx: &mut TestAppContext) {
+    let cx = open_window(cx, |_, _| {
+        let row = TraceCollapsible::new()
+            .open(true)
+            .child(
+                TraceCollapsibleTrigger::new()
+                    .child(TraceLine::new().child(TraceTitle::new().child("Ran node --version"))),
+            )
+            .child(
+                TraceCollapsibleContent::new().child(
+                    CodeBlock::new().child(
+                        CodeBlockContent::new()
+                            .wrap(true)
+                            .max_h(px(256.))
+                            .child("v24.18.0"),
+                    ),
+                ),
+            );
+        div()
+            .flex()
+            .justify_center()
+            .items_center()
+            .w(px(800.))
+            .p_10()
+            .child(
+                div().flex().flex_col().w(px(384.)).gap_4().child(
+                    Message::new().child(
+                        div()
+                            .debug_selector(|| "column".into())
+                            .flex()
+                            .flex_col()
+                            .gap_4()
+                            .w_full()
+                            .child(
+                                div()
+                                    .debug_selector(|| "trace".into())
+                                    .child(Trace::new().child(row)),
+                            )
+                            .child(
+                                div()
+                                    .debug_selector(|| "reply".into())
+                                    .child("Node 24 and npm 11 are installed. pnpm is not."),
+                            ),
+                    ),
+                ),
+            )
+            .into_any_element()
+    });
+    rerender(cx);
+    let mut bounds = |selector| cx.debug_bounds(selector).expect("part was not rendered");
+    let (column, trace, reply) = (bounds("column"), bounds("trace"), bounds("reply"));
+    assert_eq!(
+        column.size.height,
+        trace.size.height + px(16.) + reply.size.height,
+        "column {column:?}, trace {trace:?}, reply {reply:?}"
     );
 }
