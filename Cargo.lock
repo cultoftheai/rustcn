@@ -4575,7 +4575,7 @@ dependencies = [
 
 [[package]]
 name = "rustcn"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "gpui",
@@ -4586,7 +4586,7 @@ dependencies = [
 
 [[package]]
 name = "rustcn_blocks"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "rsmarkup",
@@ -4595,7 +4595,7 @@ dependencies = [
 
 [[package]]
 name = "rustcn_demo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "gpui",
