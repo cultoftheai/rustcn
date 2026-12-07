@@ -5,12 +5,13 @@ use std::{cell::Cell, panic::Location, rc::Rc};
 use gpui::{
     AnyElement, App, Bounds, BoxShadow, Canvas, Div, ElementId, Entity, FocusHandle, FontWeight,
     KeyBinding, Pixels, Point, SharedString, Size, Stateful, StyleRefinement, Window, anchored,
-    black, canvas, deferred, div, point, prelude::*, px,
+    black, canvas, div, point, prelude::*, px,
 };
 
 use crate::{
     components::hover_card::{bounds_changed, size_changed},
     flip::MARGIN,
+    overlay::top_layer,
     theme::{ActiveTheme, Theme},
 };
 
@@ -427,7 +428,7 @@ fn content_probe(stored: Rc<Cell<Option<Size<Pixels>>>>) -> Canvas<()> {
 /// Draws the panel above the rest of the window at `position`, kept 5px inside the window
 /// like Base UI's `collisionPadding`.
 fn above_page(position: Point<Pixels>, panel: AnyElement) -> AnyElement {
-    deferred(
+    top_layer(
         anchored()
             .position(position)
             .snap_to_window_with_margin(MARGIN)

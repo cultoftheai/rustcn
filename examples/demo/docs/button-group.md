@@ -24,9 +24,15 @@ markup! {
 
 A `ButtonGroup` holds `Button` or `Input` children, `ButtonGroupSeparator` and `ButtonGroupText`. A `Select`, a `DropdownMenu` or a `Popover` joins the group through its trigger, and a nested `ButtonGroup` adds spacing.
 
+## Accessibility
+
+- Every enabled `Button` in a `ButtonGroup` is a tab stop.
+- Use Tab to navigate between the buttons in the group, and Enter or Space to press the focused one.
+
 ## ButtonGroup vs ToggleGroup
 
-Use the `ButtonGroup` component when you want to group buttons that perform an action. Use the `ToggleGroup` component when you want to group buttons that toggle a state.
+- Use the `ButtonGroup` component when you want to group buttons that perform an action.
+- Use the `ToggleGroup` component when you want to group buttons that toggle a state.
 
 ## Orientation
 

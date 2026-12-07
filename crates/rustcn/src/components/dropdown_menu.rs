@@ -5,11 +5,12 @@ use std::{panic::Location, rc::Rc};
 use gpui::{
     AnyElement, App, Bounds, BoxShadow, Corner, Div, ElementId, Entity, FocusHandle, FontWeight,
     Hsla, KeyBinding, MouseButton, Pixels, Point, SharedString, Size, Stateful, StyleRefinement,
-    Window, anchored, black, deferred, div, point, prelude::*, px, transparent_black,
+    Window, anchored, black, div, point, prelude::*, px, transparent_black,
 };
 
 use crate::{
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -829,7 +830,7 @@ impl Overlay {
         self.state.update(cx, |state, _| state.nav = nav);
         let right = self.right_click_handler();
         let layer = layer(self.viewport, self.close.clone(), right).children(panels);
-        deferred(anchored().position(point(px(0.), px(0.))).child(layer))
+        top_layer(anchored().position(point(px(0.), px(0.))).child(layer))
             .with_priority(1)
             .into_any_element()
     }

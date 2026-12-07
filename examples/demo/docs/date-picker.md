@@ -57,6 +57,12 @@ A date picker component for selecting a range of dates.
 
 <ComponentPreview name="date_picker_range" />
 
+## Date of Birth
+
+A date picker component for selecting a date of birth. This component includes a dropdown caption layout for date and month selection.
+
+<ComponentPreview name="date_picker_dob" />
+
 ## Input
 
 A date picker component with an input field for selecting a date.
@@ -80,6 +86,7 @@ The date picker has no attributes of its own. These are the attributes of `Popov
 | `Calendar::on_select_range` | `Fn(Option<DateRange>, &mut Window, &mut App)` | - |
 | `Calendar::default_month` | `NaiveDate` | the month of today |
 | `Calendar::number_of_months` | `usize` | `1` |
+| `Calendar::caption_layout` | `CalendarCaptionLayout::Label \| Dropdown` | `Label` |
 | `Button::expanded` | `bool` | `false` |
 | `Button::icon_start` | `IconName` | - |
 | `Button::icon_end` | `IconName` | - |

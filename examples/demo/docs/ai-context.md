@@ -4,7 +4,7 @@ description: How much of the context window the conversation has used.
 group: ai-elements
 ---
 
-<ComponentPreview name="context_demo" />
+<ComponentPreview name="context_demo" compact />
 
 Context shows how much of the model's context window the conversation has used. It is a `HoverCard` with a `Progress` bar.
 

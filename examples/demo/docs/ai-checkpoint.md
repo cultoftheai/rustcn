@@ -4,7 +4,7 @@ description: Marks a point in the conversation you can return to.
 group: ai-elements
 ---
 
-<ComponentPreview name="checkpoint_demo" />
+<ComponentPreview name="checkpoint_demo" compact />
 
 Checkpoint is a point in the conversation you can return to. It is a `Marker` after a turn, with a Restore button. Restore keeps that turn and drops every message after it.
 

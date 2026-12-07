@@ -3,7 +3,7 @@ title: Bubble
 description: Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.
 ---
 
-<ComponentPreview name="bubble_demo" />
+<ComponentPreview name="bubble_demo" compact theme="blue" />
 
 The `Bubble` component displays framed conversational content. Use it for chat text, short structured output, quoted replies, suggestions, and reactions.
 
@@ -44,13 +44,18 @@ BubbleGroup::new()
 
 ## Features
 
-Seven visual variants, from a strong primary bubble to unframed ghost content. Start and end alignment for sender and receiver bubbles. Reactions that anchor to the bubble edge with configurable side and alignment. Bubbles size to their content, up to 80% of the container width. Clickable content with `on_click` for button bubbles. Customizable styling through the `Styled` methods on every part.
+- Seven visual variants, from a strong primary bubble to unframed ghost content
+- Start and end alignment for sender and receiver bubbles
+- Reactions that anchor to the bubble edge with configurable side and alignment
+- Bubbles size to their content, up to 80% of the container width
+- Clickable content with `on_click` for button bubbles
+- Customizable styling through the `Styled` methods on every part
 
 ## Variants
 
 Use `variant` to change the visual treatment of the bubble.
 
-<ComponentPreview name="bubble_variants" />
+<ComponentPreview name="bubble_variants" compact theme="blue" />
 
 | Variant | Description |
 | --- | --- |
@@ -68,7 +73,7 @@ A bubble sizes to its content, up to 80% of the container width. The `Ghost` var
 
 Use `align` on `Bubble` to align the bubble to the start or end of the conversation.
 
-<ComponentPreview name="bubble_alignment" />
+<ComponentPreview name="bubble_alignment" compact theme="blue" />
 
 | align | Description |
 | --- | --- |
@@ -81,13 +86,19 @@ When building chat interfaces, set `align` on the `Message` component to place t
 
 Use `BubbleGroup` to group consecutive bubbles from the same sender. Note the `align` attribute should be set on the `Bubble` itself, not the `BubbleGroup`.
 
-<ComponentPreview name="bubble_group_demo" />
+```rust
+BubbleGroup::new()
+    .child(Bubble::new().child(BubbleContent::new().child("...")))
+    .child(Bubble::new().child(BubbleContent::new().child("...")))
+```
+
+<ComponentPreview name="bubble_group_demo" compact theme="blue" />
 
 ## Links and Buttons
 
 You can turn a bubble into a button with the `on_click` attribute of `BubbleContent`.
 
-<ComponentPreview name="bubble_link_button" />
+<ComponentPreview name="bubble_link_button" compact theme="blue" />
 
 ```rust
 markup! {
@@ -101,25 +112,25 @@ markup! {
 
 Use `BubbleReactions` for bubble reactions. You can use it to display reactions or quick action buttons. Use `side` and `align` to position the row: `side={BubbleSide::Top}` anchors it to the upper edge. Reactions overlap the bubble edge, so leave vertical space between rows. The examples below use a larger gap for this reason. A row that holds a button takes `p_0`.
 
-<ComponentPreview name="bubble_reactions" />
+<ComponentPreview name="bubble_reactions" compact theme="blue" />
 
 ## Show More / Collapsible
 
 Long bubble content can be composed with `Collapsible` to allow for a show more or show less interaction. Use the `CollapsibleTrigger` component to trigger the collapsible content.
 
-<ComponentPreview name="bubble_collapsible" />
+<ComponentPreview name="bubble_collapsible" compact theme="blue" />
 
 ## Tooltip
 
 Wrap a bubble in a `Tooltip` to reveal metadata on hover, such as when a message was read.
 
-<ComponentPreview name="bubble_tooltip" />
+<ComponentPreview name="bubble_tooltip" compact theme="blue" />
 
 ## Popover
 
 Pair a bubble with a `Popover` to surface more information on demand, such as the full error message for a failed action.
 
-<ComponentPreview name="bubble_popover" />
+<ComponentPreview name="bubble_popover" compact theme="blue" />
 
 ## API Reference
 

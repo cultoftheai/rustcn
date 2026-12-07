@@ -146,7 +146,9 @@ mod tests {
                 .iter()
                 .flat_map(|page| page.examples())
                 .filter(|example| matches!(example.preview, model::Preview::View(_)))
-                .count()
+                .map(|example| example.name)
+                .collect::<std::collections::HashSet<_>>()
+                .len()
         });
         assert_eq!(example_views, stateful_examples);
     }
@@ -339,7 +341,7 @@ mod tests {
                 content
                     .blocks
                     .iter()
-                    .position(|block| matches!(block, model::Block::Preview(example) if example.name == name))
+                    .position(|block| matches!(block, model::Block::Preview(example, _) if example.name == name))
                     .map(|block| (page, block))
             })
             .expect("example exists")
@@ -355,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn every_example_is_shown_exactly_once() {
+    fn every_example_is_shown() {
         let pages = pages::all();
         let mut shown: Vec<_> = pages
             .iter()
@@ -364,6 +366,7 @@ mod tests {
             .collect();
         let mut registered: Vec<_> = examples::all().iter().map(|example| example.name).collect();
         shown.sort();
+        shown.dedup();
         registered.sort();
         assert_eq!(shown, registered);
     }

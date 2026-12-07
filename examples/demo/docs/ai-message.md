@@ -4,7 +4,7 @@ description: One turn. The person's message, and the agent's reply with its acti
 group: ai-elements
 ---
 
-<ComponentPreview name="message_pattern" />
+<ComponentPreview name="message_pattern" compact />
 
 Use Message for one turn in a thread. The person's text is a `Bubble` on a `Message` with `align={MessageAlign::End}`. The agent's reply is markdown on a `Message`, with actions under it. A thread of these turns is Chat.
 
@@ -42,7 +42,10 @@ See the Message component page.
 
 Put actions in a row under the message content, inside the same column, with `gap_2` above it. The column follows the message alignment, so on the person's turn the actions sit on the right. Use ghost icon buttons (`variant={ButtonVariant::Ghost}`, `size={ButtonSize::IconSmall}`) with a `Tooltip` for each.
 
-Copy writes the reply to the clipboard and swaps to a check for two seconds. Good response and Bad response are toggles: fill the icon of the pressed one with `Icon::filled`. Retry runs the turn again. Edit on the person's turn puts the text back in the field.
+- Copy writes the reply to the clipboard and swaps to a check for two seconds.
+- Good response and Bad response are toggles: fill the icon of the pressed one with `Icon::filled`.
+- Retry runs the turn again.
+- Edit on the person's turn puts the text back in the field.
 
 ## Markdown
 

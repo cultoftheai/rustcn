@@ -1,4 +1,7 @@
-use gpui::{Context, FontWeight, IntoElement, Render, Window, prelude::*, px};
+use gpui::{
+    Context, FontWeight, HighlightStyle, IntoElement, Render, StyledText, UnderlineStyle, Window,
+    prelude::*, px,
+};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
@@ -49,6 +52,19 @@ impl FieldGroupExample {
 
 impl Render for FieldGroupExample {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let tasks =
+            StyledText::new("Get notified when tasks you've created have updates. Manage tasks")
+                .with_highlights([(
+                    53..65,
+                    HighlightStyle {
+                        underline: Some(UnderlineStyle {
+                            thickness: px(1.),
+                            color: None,
+                            wavy: false,
+                        }),
+                        ..Default::default()
+                    },
+                )]);
         markup! {
             <FieldGroup w={px(320.)}>
                 <FieldSet>
@@ -66,9 +82,7 @@ impl Render for FieldGroupExample {
                 <FieldSeparator />
                 <FieldSet>
                     <FieldLabel>"Tasks"</FieldLabel>
-                    <FieldDescription mt={px(-4.)}>
-                        "Get notified when tasks you've created have updates."
-                    </FieldDescription>
+                    <FieldDescription mt={px(-4.)}>{tasks}</FieldDescription>
                     <FieldGroup gap_3 mt={px(-4.)}>
                         {self.notification(1, "push-tasks", "Push notifications", cx)}
                         {self.notification(2, "email-tasks", "Email notifications", cx)}

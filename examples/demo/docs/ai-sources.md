@@ -4,7 +4,7 @@ description: Displays the links the agent used for a reply.
 group: ai-elements
 ---
 
-<ComponentPreview name="sources_demo" />
+<ComponentPreview name="sources_demo" compact />
 
 Sources is a line that lists the links the agent used for a reply. It says how many there are, like "Used 3 sources", and opens into a link for each one.
 
@@ -53,7 +53,9 @@ markup! {
 
 ## Accessibility
 
-Each source is a `TraceLine` with an `on_click` that opens the page in the browser. The arrow-up-right icon says that the line opens a page. The count in the trigger, like "Used 3 sources", tells the reader what opens before they open it.
+- Each source is a `TraceLine` with an `on_click` that opens the page in the browser.
+- The arrow-up-right icon says that the line opens a page.
+- The count in the trigger, like "Used 3 sources", tells the reader what opens before they open it.
 
 ## API Reference
 

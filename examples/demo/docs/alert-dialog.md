@@ -3,7 +3,7 @@ title: Alert Dialog
 description: A modal dialog that interrupts the user with important content and expects a response.
 ---
 
-<ComponentPreview name="alert_dialog_demo" />
+<ComponentPreview name="alert_dialog_demo" height="224" />
 
 ## Usage
 
@@ -43,31 +43,31 @@ Use the `media`, `title`, `description`, `cancel` and `action` attributes to bui
 
 A basic alert dialog with a title, description, and cancel and continue buttons.
 
-<ComponentPreview name="alert_dialog_basic" />
+<ComponentPreview name="alert_dialog_basic" height="224" />
 
 ## Small
 
 Use `size={AlertDialogSize::Small}` to make the alert dialog smaller.
 
-<ComponentPreview name="alert_dialog_small" />
+<ComponentPreview name="alert_dialog_small" height="224" />
 
 ## Media
 
 Use the `AlertDialogMedia` component in the `media` attribute to add a media element such as an icon or image to the alert dialog.
 
-<ComponentPreview name="alert_dialog_media" />
+<ComponentPreview name="alert_dialog_media" height="224" />
 
 ## Small with Media
 
 Use `size={AlertDialogSize::Small}` to make the alert dialog smaller and the `AlertDialogMedia` component to add a media element such as an icon or image to the alert dialog.
 
-<ComponentPreview name="alert_dialog_small_media" />
+<ComponentPreview name="alert_dialog_small_media" height="224" />
 
 ## Destructive
 
 Use a `Button` with `variant={ButtonVariant::Destructive}` in the `action` attribute to add a destructive action button to the alert dialog.
 
-<ComponentPreview name="alert_dialog_destructive" />
+<ComponentPreview name="alert_dialog_destructive" height="224" />
 
 ## API Reference
 

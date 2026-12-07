@@ -4,7 +4,7 @@ description: A short prompt you can send to the agent in one click.
 group: ai-elements
 ---
 
-<ComponentPreview name="suggestion_demo" />
+<ComponentPreview name="suggestion_demo" compact />
 
 Suggestion is a prompt you send without typing. Each one is a `Button` with the prompt as its label. Put a row of them above the Prompt Input.
 

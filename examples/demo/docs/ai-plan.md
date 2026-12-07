@@ -4,7 +4,7 @@ description: Displays the steps the agent plans to take, and how far it has got.
 group: ai-elements
 ---
 
-<ComponentPreview name="plan_demo" />
+<ComponentPreview name="plan_demo" compact />
 
 Plan is the list of steps the agent decides on before it starts, such as the steps of a migration. Each step is done, running or pending, and the title counts how many are done.
 
@@ -63,7 +63,7 @@ markup! {
 
 Put a description above the steps, inside `TraceCollapsibleContent`.
 
-<ComponentPreview name="plan_description" />
+<ComponentPreview name="plan_description" compact />
 
 ## API Reference
 

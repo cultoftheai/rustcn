@@ -77,14 +77,7 @@ Render a `Spinner` inside the button to show a loading state. Use the `spinner_s
 
 To create a button group, use the `ButtonGroup` component. See the Button Group page for more details.
 
-```rust
-markup! {
-    <ButtonGroup>
-        <Button variant={ButtonVariant::Outline}>"Archive"</Button>
-        <Button variant={ButtonVariant::Outline}>"Report"</Button>
-    </ButtonGroup>
-}
-```
+<ComponentPreview name="button_group_demo" />
 
 ## API Reference
 

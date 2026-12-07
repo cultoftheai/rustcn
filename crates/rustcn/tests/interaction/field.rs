@@ -164,11 +164,11 @@ fn field_label_click_calls_handler(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn field_label_line_is_14px_high(cx: &mut TestAppContext) {
+fn field_label_line_is_19_25px_high(cx: &mut TestAppContext) {
     let size = measure(cx, || {
         FieldLabel::new().child("Username").into_any_element()
     });
-    assert_eq!(size.height, px(14.));
+    assert_eq!(size.height, px(19.5));
 }
 
 #[gpui::test]

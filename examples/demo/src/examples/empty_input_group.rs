@@ -1,8 +1,8 @@
-use gpui::{IntoElement, prelude::*, relative};
+use gpui::{App, IntoElement, div, prelude::*, relative};
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
-pub fn empty_input_group() -> impl IntoElement {
+pub fn empty_input_group(cx: &App) -> impl IntoElement {
     markup! {
         <Empty>
             <EmptyHeader>
@@ -19,7 +19,12 @@ pub fn empty_input_group() -> impl IntoElement {
                         <Kbd>"/"</Kbd>
                     </InputGroupAddon>
                 </InputGroup>
-                <EmptyDescription>"Need help? Contact support"</EmptyDescription>
+                <EmptyDescription>
+                    <div flex justify_center>
+                        "Need help? "
+                        <Link underline hover_text_color={cx.theme().primary}>"Contact support"</Link>
+                    </div>
+                </EmptyDescription>
             </EmptyContent>
         </Empty>
     }

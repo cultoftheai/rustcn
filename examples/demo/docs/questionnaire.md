@@ -3,7 +3,7 @@ title: Questionnaire
 description: A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
 ---
 
-<ComponentPreview name="questionnaire_demo" />
+<ComponentPreview name="questionnaire_demo" min-height="560" padding="32" align="end" />
 
 ## Usage
 
@@ -77,73 +77,79 @@ Questionnaire owns the ordered items, active item, answer state, validation, pro
 
 Use `multiple` on the item definition for an item that accepts more than one fixed answer.
 
-<ComponentPreview name="questionnaire_multiple" />
+<ComponentPreview name="questionnaire_multiple" min-height="420" padding="32" align="end" />
 
 ## Freeform Answer
 
 Compose `QuestionnaireInput` with fixed choices when the user can provide another answer.
 
-<ComponentPreview name="questionnaire_freeform" />
+<ComponentPreview name="questionnaire_freeform" min-height="420" padding="32" align="end" />
 
 ## Explicit Skip
 
 Add `QuestionnaireSkip` when an optional item may be intentionally left unanswered.
 
-<ComponentPreview name="questionnaire_skip" />
+<ComponentPreview name="questionnaire_skip" min-height="520" padding="32" align="end" />
 
 ## Shortcuts
 
 Assign a letter or number key to each answer with `shortcuts`.
 
-<ComponentPreview name="questionnaire_shortcuts" />
+<ComponentPreview name="questionnaire_shortcuts" min-height="480" padding="32" align="end" />
 
 ## Custom Validation
 
 Combine controlled navigation with your own validation to return to an invalid item and present its error.
 
-<ComponentPreview name="questionnaire_validation" />
+<ComponentPreview name="questionnaire_validation" min-height="520" padding="32" align="end" />
 
 ## Controlled
 
 Keep a `QuestionnaireState` in your view to read and set the active item, such as returning to an invalid step.
 
-<ComponentPreview name="questionnaire_controlled" />
+<ComponentPreview name="questionnaire_controlled" min-height="520" padding="32" align="end" />
 
 ## Resume
 
 Restore a saved active item and default answers, then reset changes back to that saved state.
 
-<ComponentPreview name="questionnaire_resume" />
+<ComponentPreview name="questionnaire_resume" min-height="520" padding="32" align="end" />
 
 ## Conditional Items
 
 Disable items that do not apply to the user's earlier answers.
 
-<ComponentPreview name="questionnaire_conditional" />
+<ComponentPreview name="questionnaire_conditional" min-height="520" padding="32" align="end" />
 
 ## Navigation State
 
 Read the item status to disable navigation and restyle an action.
 
-<ComponentPreview name="questionnaire_navigation_state" />
+<ComponentPreview name="questionnaire_navigation_state" min-height="480" padding="32" align="end" />
 
 ## Custom Progress
 
 Use the `content` attribute of `QuestionnaireProgress` to build a custom progress indicator.
 
-<ComponentPreview name="questionnaire_progress" />
+<ComponentPreview name="questionnaire_progress" min-height="520" padding="32" align="end" />
+
+## Animated Items
+
+Animate the active item while keeping progress and navigation stationary. Set `animated=true` on each `QuestionnaireItem`: it fades in and slides up each time it becomes active.
+
+<ComponentPreview name="questionnaire_animated" />
 
 ## Card
 
 Compose Questionnaire with a `Card`: each item shows its question in the card header and its answers in the card content.
 
-<ComponentPreview name="questionnaire_card" />
+<ComponentPreview name="questionnaire_card" min-height="560" padding="32" align="end" />
 
 ## Dialog
 
 Compose Questionnaire inside a Dialog while keeping cancellation and dismissal host-owned.
 
-<ComponentPreview name="questionnaire_dialog" />
+<ComponentPreview name="questionnaire_dialog" min-height="320" padding="32" align="end" />
 
 ## API Reference
 
@@ -174,6 +180,7 @@ Compose Questionnaire inside a Dialog while keeping cancellation and dismissal h
 | `QuestionnaireItem::title` | `impl IntoElement` | - |
 | `QuestionnaireItem::description` | `impl IntoElement` | - |
 | `QuestionnaireItem::invalid` | `bool` | `false` |
+| `QuestionnaireItem::animated` | `bool` | `false` |
 | `QuestionnaireChoice::value` | `impl Into<SharedString>` | Empty |
 | `QuestionnaireChoice::description` | `impl IntoElement` | - |
 | `QuestionnaireInput::placeholder` | `impl Into<SharedString>` | Empty |

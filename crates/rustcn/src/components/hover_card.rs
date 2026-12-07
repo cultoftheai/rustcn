@@ -4,11 +4,11 @@ use std::{cell::Cell, panic::Location, rc::Rc, time::Duration};
 
 use gpui::{
     AnyElement, App, Bounds, BoxShadow, Canvas, Div, ElementId, Entity, Pixels, Point, Size,
-    Stateful, StyleRefinement, Window, anchored, black, canvas, deferred, div, point, prelude::*,
-    px,
+    Stateful, StyleRefinement, Window, anchored, black, canvas, div, point, prelude::*, px,
 };
 
 use crate::flip::MARGIN;
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 mod lifecycle;
@@ -278,7 +278,7 @@ fn card_probe(stored: Rc<Cell<Option<Size<Pixels>>>>) -> Canvas<()> {
 /// Draws the card above the rest of the window at `position`, kept 5px inside the window
 /// like Base UI's `collisionPadding`.
 fn above_page(position: Point<Pixels>, card: AnyElement) -> AnyElement {
-    deferred(
+    top_layer(
         anchored()
             .position(position)
             .snap_to_window_with_margin(MARGIN)

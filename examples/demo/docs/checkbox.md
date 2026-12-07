@@ -74,7 +74,7 @@ Use multiple fields to create a checkbox list.
 
 ## Table
 
-<ComponentPreview name="checkbox_table" />
+<ComponentPreview name="checkbox_table" padding="32" />
 
 ## API Reference
 

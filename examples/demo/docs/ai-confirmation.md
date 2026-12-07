@@ -4,9 +4,9 @@ description: Asks for approval before a tool runs.
 group: ai-elements
 ---
 
-<ComponentPreview name="confirmation_demo" />
+<ComponentPreview name="confirmation_demo" compact />
 
-Confirmation asks the person for a yes or no before a tool runs. The question is an `Item` with Deny and Approve buttons. Once the person answers, the call becomes a `TraceLine`.
+Confirmation asks the person for a yes or no before a tool runs. The question is an `Item` with Deny and Approve buttons. Once the person answers, the call becomes a Tool line.
 
 ## Usage
 

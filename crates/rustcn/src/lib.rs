@@ -16,7 +16,10 @@ mod focus;
 mod fonts;
 mod hover;
 mod icon;
+mod oklch;
 mod one_line;
+mod overlay;
+mod shimmer;
 mod theme;
 
 pub use assets::Assets;
@@ -188,6 +191,7 @@ pub use components::trace::{
 pub use components::typography::{Typography, TypographyVariant};
 pub use cover::cover_image;
 pub use icon::{Icon, IconName};
+pub use shimmer::Shimmer;
 pub use theme::{ActiveTheme, Theme, ThemeMode};
 
 use gpui::App;
@@ -255,7 +259,7 @@ pub mod prelude {
         RadioGroup, RadioGroupItem, ResizableChild, ResizableHandle, ResizableOrientation,
         ResizablePanel, ResizablePanelGroup, ScrollArea, Select, SelectContent, SelectEntry,
         SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectSize, SelectTrigger,
-        Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide, Sidebar,
+        Separator, SeparatorOrientation, Sheet, SheetFooter, SheetSide, Shimmer, Sidebar,
         SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction,
         SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset,
         SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize,

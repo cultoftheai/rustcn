@@ -4,7 +4,7 @@ description: Displays a subagent run, with its tool calls and result.
 group: ai-elements
 ---
 
-<ComponentPreview name="subagent_demo" />
+<ComponentPreview name="subagent_demo" compact />
 
 Subagent is a line for work the agent hands to a subagent. The run is the title, like "Ran the research agent". Open it for the tool calls the subagent made and what it found.
 
@@ -53,13 +53,13 @@ markup! {
 
 While the subagent runs, the line has `status={TraceStatus::Running}` and its content shows the tool calls so far. Add the result when the subagent finishes.
 
-<ComponentPreview name="subagent_running" />
+<ComponentPreview name="subagent_running" compact />
 
 ## Details
 
 Put the task the subagent was given at the top of the content, with its model and tools as `Badge` items. Show how long it ran in a `TraceDescription` after the title.
 
-<ComponentPreview name="subagent_details" />
+<ComponentPreview name="subagent_details" compact />
 
 ## API Reference
 

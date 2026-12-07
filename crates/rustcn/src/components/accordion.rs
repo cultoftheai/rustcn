@@ -4,7 +4,7 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Div, ElementId, FocusHandle, FontWeight, SharedString, Stateful,
-    StyleRefinement, Window, div, prelude::*, transparent_black,
+    StyleRefinement, Window, div, prelude::*, px, transparent_black,
 };
 
 use crate::{
@@ -257,6 +257,7 @@ fn trigger_element(
         .rounded(theme.radius_lg)
         .py_2p5()
         .text_size(theme.text_sm)
+        .line_height(px(20.))
         .font_weight(FontWeight::MEDIUM)
         .children(label)
         .child(chevron_icon(open, theme))
@@ -301,6 +302,7 @@ fn content(theme: &Theme, children: Vec<AnyElement>) -> Div {
     div()
         .overflow_hidden()
         .text_size(theme.text_sm)
+        .line_height(px(20.))
         .pb_2p5()
         .children(children)
 }

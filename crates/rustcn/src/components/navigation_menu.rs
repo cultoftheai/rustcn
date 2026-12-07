@@ -4,12 +4,13 @@ use std::panic::Location;
 
 use gpui::{
     AnyElement, App, Bounds, BoxShadow, ClickEvent, Div, ElementId, Entity, FontWeight, Hsla,
-    Pixels, Point, Stateful, StyleRefinement, Window, anchored, black, deferred, div, point,
-    prelude::*, px, transparent_black,
+    Pixels, Point, Stateful, StyleRefinement, Window, anchored, black, div, point, prelude::*, px,
+    transparent_black,
 };
 
 use crate::{
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme},
 };
 
@@ -476,7 +477,7 @@ fn origin(
 /// Draws the content above the rest of the window at `position`, kept 5px inside the window
 /// like Base UI's `collisionPadding`.
 fn above_page(position: Point<Pixels>, content: AnyElement) -> AnyElement {
-    deferred(
+    top_layer(
         anchored()
             .position(position)
             .snap_to_window_with_margin(px(5.))

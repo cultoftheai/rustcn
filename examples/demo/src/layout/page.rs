@@ -1,12 +1,13 @@
 //! The middle column: the page title, its blocks and the previous / next links.
 
 use gpui::{
-    AnyElement, App, Context, Div, Font, FontWeight, IntoElement, Pixels, SharedString, Stateful,
-    StyledText, TextRun, Window, div, prelude::*, px, relative,
+    AnyElement, App, Context, Div, Font, FontWeight, Hsla, IntoElement, Pixels, SharedString,
+    Stateful, StyledText, TextRun, Window, div, prelude::*, px, relative,
 };
 use rsmarkup::prelude::*;
 use rustcn::prelude::*;
 
+use super::code::code_background;
 use crate::docs::Docs;
 use crate::model::{Block, Group, Span, Table};
 
@@ -109,11 +110,15 @@ impl Docs {
         match block {
             Block::Heading(title) => heading(title.clone()).into_any_element(),
             Block::Text(spans) => paragraph(spans, window, cx).into_any_element(),
+            Block::List(items) => list(items, window, cx).into_any_element(),
+            Block::Callout { title, text } => {
+                callout(title.clone(), text, window, cx).into_any_element()
+            }
             Block::Code(code) => self
                 .render_code_block(ix, code.clone(), cx)
                 .into_any_element(),
-            Block::Preview(example) => self
-                .render_preview(ix, example, window, cx)
+            Block::Preview(example, layout) => self
+                .render_preview(ix, example, *layout, window, cx)
                 .into_any_element(),
             Block::Table(table) => render_table(table, cx).into_any_element(),
             Block::ComponentsList => self.render_components_list(cx).into_any_element(),
@@ -186,7 +191,7 @@ fn top_spacing(block: &Block, previous: Option<&Block>) -> Pixels {
         (_, None) => px(40.),
         (Block::Heading(_), _) => px(48.),
         (_, Some(Block::Heading(_))) => px(12.),
-        (Block::Code(_), _) => px(24.),
+        (Block::Code(_) | Block::Callout { .. }, _) => px(24.),
         _ => px(16.),
     }
 }
@@ -199,6 +204,53 @@ fn heading(title: SharedString) -> Div {
 
 /// A paragraph where code spans are shown as inline code.
 fn paragraph(spans: &[Span], window: &Window, cx: &App) -> Div {
+    markup! {
+        <div text_size={px(15.)} line_height={relative(1.625)}>
+            {styled_spans(spans, cx.theme().foreground, window, cx)}
+        </div>
+    }
+}
+
+/// A bulleted list, with muted bullets in the indent like the shadcn docs.
+fn list(items: &[Vec<Span>], window: &Window, cx: &App) -> Div {
+    let bullet = cx.theme().muted_foreground;
+    markup! {
+        <div flex flex_col gap_2 pl={px(22.5)} text_size={px(15.)} line_height={relative(1.625)}>
+            for item in items {
+                <div relative pl={px(6.)}>
+                    <div absolute left={px(-10.)} text_color={bullet}>"•"</div>
+                    {styled_spans(item, cx.theme().foreground, window, cx)}
+                </div>
+            }
+        </div>
+    }
+}
+
+/// A note on a muted surface, like `<Callout>` in the shadcn docs.
+fn callout(title: Option<SharedString>, text: &[Span], window: &Window, cx: &App) -> Div {
+    let theme = cx.theme();
+    markup! {
+        <div
+            flex
+            flex_col
+            gap_0p5
+            px_4
+            py_3
+            rounded_2xl
+            bg={code_background(theme)}
+            text_sm
+            line_height={relative(1.625)}
+        >
+            if let Some(title) = title {
+                <div font_weight={FontWeight::MEDIUM} text_color={theme.card_foreground}>{title}</div>
+            }
+            {styled_spans(text, theme.card_foreground.opacity(0.8), window, cx)}
+        </div>
+    }
+}
+
+/// Text in `color` where code spans are shown as inline code.
+fn styled_spans(spans: &[Span], color: Hsla, window: &Window, cx: &App) -> StyledText {
     let theme = cx.theme();
     let font = window.text_style().font();
     let font = Font {
@@ -219,17 +271,13 @@ fn paragraph(spans: &[Span], window: &Window, cx: &App) -> Div {
             } else {
                 font.clone()
             },
-            color: theme.foreground,
+            color,
             background_color: span.code.then_some(theme.muted),
             underline: None,
             strikethrough: None,
         })
         .collect();
-    markup! {
-        <div text_size={px(15.)} line_height={relative(1.625)}>
-            {StyledText::new(content).with_runs(runs)}
-        </div>
-    }
+    StyledText::new(content).with_runs(runs)
 }
 
 /// A table whose column widths follow the length of their longest cell.

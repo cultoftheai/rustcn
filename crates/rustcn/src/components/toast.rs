@@ -5,7 +5,7 @@ use std::{cell::Cell, rc::Rc};
 
 use gpui::{
     AnyElement, App, Canvas, Div, Empty, FontWeight, Hsla, Pixels, SharedString, Stateful, Task,
-    Window, anchored, canvas, deferred, div, point, prelude::*, px, svg,
+    Window, anchored, canvas, div, point, prelude::*, px, svg,
 };
 
 use crate::{
@@ -14,6 +14,7 @@ use crate::{
         spinner::Spinner,
     },
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -162,7 +163,7 @@ impl RenderOnce for Toaster {
         let toasts = place(entries, layout.slots, width, cx.theme());
         let container = stack_container(width, layout.height).children(toasts.into_iter().rev());
         let origin = point(x, viewport.height - px(16.) - layout.height);
-        deferred(anchored().position(origin).child(container))
+        top_layer(anchored().position(origin).child(container))
             .with_priority(3)
             .into_any_element()
     }

@@ -4,8 +4,7 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Bounds, Div, ElementId, Entity, FontWeight, Hsla, MouseButton, Pixels,
-    SharedString, StyleRefinement, Window, anchored, deferred, div, prelude::*, px,
-    transparent_black,
+    SharedString, StyleRefinement, Window, anchored, div, prelude::*, px, transparent_black,
 };
 
 use super::dropdown_menu::{
@@ -15,6 +14,7 @@ use super::dropdown_menu::{
     DropdownMenuSide, DropdownMenuSub, DropdownMenuSubTrigger, MenuState, OpenChangeHandler,
     OpenSubmenu, PanelLayout,
 };
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 /// The [`DropdownMenuSide`] enum under its menubar name.
@@ -376,7 +376,7 @@ impl Bar {
             .on_mouse_down(MouseButton::Left, move |_, _, cx| {
                 set_open(&press, clicked(open, ix), cx)
             });
-        deferred(anchored().position(bounds.origin).child(zone))
+        top_layer(anchored().position(bounds.origin).child(zone))
             .with_priority(2)
             .into_any_element()
     }

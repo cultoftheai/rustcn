@@ -3,7 +3,7 @@ title: Marker
 description: Displays an inline status, system note, bordered row, or labeled separator in a conversation.
 ---
 
-<ComponentPreview name="marker_demo" />
+<ComponentPreview name="marker_demo" compact theme="blue" />
 
 The `Marker` component displays inline conversation markers such as status updates, system notes, bordered rows, and labeled separators. Compose it with `Message` in a conversation thread.
 
@@ -31,13 +31,17 @@ Marker::new()
 
 ## Features
 
-Inline marker, bordered row, and labeled separator variants. An icon slot in front of the content. Clickable markers with `on_click`, and link markers with `link`. Custom styles through the `Styled` attributes of the marker.
+- Inline marker, bordered row, and labeled separator variants
+- An icon slot in front of the content
+- Clickable markers with `on_click`, and link markers with `link`
+- Pairs with `Shimmer` for streaming status text
+- Custom styles through the `Styled` attributes of the marker
 
 ## Variants
 
 Use `variant` to switch between an inline marker, bordered row, and labeled separator.
 
-<ComponentPreview name="marker_variants" />
+<ComponentPreview name="marker_variants" compact theme="blue" />
 
 | Variant | Description |
 | --- | --- |
@@ -49,31 +53,43 @@ Use `variant` to switch between an inline marker, bordered row, and labeled sepa
 
 Put a `Spinner` in the `icon` attribute for streaming or in-progress markers.
 
-<ComponentPreview name="marker_status" />
+<ComponentPreview name="marker_status" compact theme="blue" />
+
+## Shimmer
+
+Put a `Shimmer` in the marker for an animated streaming-text effect. A highlight derived from the text color sweeps across the text every 2 seconds.
+
+<ComponentPreview name="marker_shimmer" compact theme="blue" />
+
+```rust
+markup! {
+    <Marker>{Shimmer::new("Thinking...")}</Marker>
+}
+```
 
 ## Separator
 
 Use the `Separator` variant for labeled dividers, such as dates or section breaks, in a conversation. A Checkpoint is a separator with a button that restores the thread to that point.
 
-<ComponentPreview name="marker_separator" />
+<ComponentPreview name="marker_separator" compact theme="blue" />
 
 ## Border
 
 Use the `Border` variant for status rows that should keep the default marker alignment while separating the next row.
 
-<ComponentPreview name="marker_border" />
+<ComponentPreview name="marker_border" compact theme="blue" />
 
 ## With Icon
 
 Use the `icon` attribute to render an icon alongside the content. Use `flex_col` to stack the icon above the content.
 
-<ComponentPreview name="marker_icon" />
+<ComponentPreview name="marker_icon" compact theme="blue" />
 
 ## Links and Buttons
 
 Use the `on_click` attribute to make a marker clickable, and `link=true` to underline it like a link.
 
-<ComponentPreview name="marker_link_button" />
+<ComponentPreview name="marker_link_button" compact theme="blue" />
 
 ```rust
 markup! {

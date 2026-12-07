@@ -170,6 +170,7 @@ mod context_menu_submenu;
 mod data_table_demo;
 mod date_picker_basic;
 mod date_picker_demo;
+mod date_picker_dob;
 mod date_picker_input;
 mod date_picker_range;
 mod dialog_close_button;
@@ -224,6 +225,7 @@ mod input_demo;
 mod input_disabled;
 mod input_field;
 mod input_fieldgroup;
+mod input_file;
 mod input_form;
 mod input_grid;
 mod input_group_block_end;
@@ -273,6 +275,7 @@ mod marker_demo;
 mod marker_icon;
 mod marker_link_button;
 mod marker_separator;
+mod marker_shimmer;
 mod marker_status;
 mod marker_variants;
 mod menubar_checkbox;
@@ -316,6 +319,7 @@ mod progress_controlled;
 mod progress_demo;
 mod progress_label;
 mod prompt_input_demo;
+mod questionnaire_animated;
 mod questionnaire_card;
 mod questionnaire_conditional;
 mod questionnaire_controlled;
@@ -668,6 +672,7 @@ pub fn all() -> Vec<Example> {
         view_example!(data_table_demo, DataTableDemo),
         view_example!(date_picker_basic, DatePickerBasic),
         view_example!(date_picker_demo, DatePickerDemo),
+        view_example!(date_picker_dob, DatePickerDob),
         view_example!(date_picker_input, DatePickerInput),
         view_example!(date_picker_range, DatePickerRange),
         view_example!(dialog_close_button, DialogCloseButton),
@@ -698,7 +703,7 @@ pub fn all() -> Vec<Example> {
         element_example!(empty_avatar_group, cx),
         element_example!(empty_background, cx),
         element_example!(empty_demo, cx),
-        element_example!(empty_input_group),
+        element_example!(empty_input_group, cx),
         element_example!(empty_outline),
         view_example!(field_checkbox, FieldCheckbox),
         view_example!(field_choice_card, FieldChoiceCard),
@@ -722,6 +727,7 @@ pub fn all() -> Vec<Example> {
         element_example!(input_disabled, cx),
         element_example!(input_field, cx),
         view_example!(input_fieldgroup, InputFieldgroup),
+        element_example!(input_file, cx),
         view_example!(input_form, InputForm),
         element_example!(input_grid, cx),
         element_example!(input_group_block_end),
@@ -771,6 +777,7 @@ pub fn all() -> Vec<Example> {
         element_example!(marker_icon),
         element_example!(marker_link_button),
         element_example!(marker_separator),
+        element_example!(marker_shimmer),
         element_example!(marker_status),
         element_example!(marker_variants),
         view_example!(menubar_checkbox, MenubarCheckbox),
@@ -823,6 +830,7 @@ pub fn all() -> Vec<Example> {
         view_example!(progress_demo, ProgressDemo),
         element_example!(progress_label),
         view_example!(prompt_input_demo, PromptInputDemo),
+        element_example!(questionnaire_animated),
         element_example!(questionnaire_card, cx),
         view_example!(questionnaire_conditional, QuestionnaireConditional),
         view_example!(questionnaire_controlled, QuestionnaireControlled),

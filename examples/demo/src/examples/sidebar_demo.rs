@@ -106,7 +106,7 @@ impl Render for SidebarDemo {
         markup! {
             <SidebarProvider
                 w_full
-                h={px(480.)}
+                h_full
                 overflow_hidden
                 open={self.open}
                 on_open_change={move |open, _, cx| view.update(cx, |this, cx| {

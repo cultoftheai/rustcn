@@ -1,12 +1,13 @@
 //! shadcn `<Input>`: a one-line text field.
 
-use std::{ops::Range, panic::Location};
+use std::{ops::Range, panic::Location, path::PathBuf};
 
 use gpui::{
     Action, App, Bounds, ClipboardItem, Context, CursorStyle, Div, ElementId, Entity,
-    EntityInputHandler, EventEmitter, FocusHandle, Focusable, Hsla, KeyBinding, MouseButton,
-    MouseDownEvent, MouseMoveEvent, Pixels, ShapedLine, SharedString, Stateful, StyleRefinement,
-    UTF16Selection, Window, div, point, prelude::*, px, transparent_black,
+    EntityInputHandler, EventEmitter, FocusHandle, Focusable, FontWeight, Hsla, KeyBinding,
+    MouseButton, MouseDownEvent, MouseMoveEvent, PathPromptOptions, Pixels, ShapedLine,
+    SharedString, Stateful, StyleRefinement, UTF16Selection, Window, div, point, prelude::*, px,
+    transparent_black,
 };
 
 use crate::{
@@ -67,15 +68,19 @@ pub(crate) fn bind_keys(cx: &mut App) {
     ]);
 }
 
-/// What an [`Input`] shows: plain text, or one bullet per character (shadcn `type="password"`).
+/// What an [`Input`] shows: plain text, one bullet per character (shadcn `type="password"`),
+/// or a file picker (shadcn `type="file"`).
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InputType {
     #[default]
     Text,
     Password,
+    /// A "Choose File" button and the name of the chosen file. A click opens the file dialog
+    /// of the system; [`InputState::paths`] holds the choice.
+    File,
 }
 
-/// Emitted by [`InputState`] when the user changes the text.
+/// Emitted by [`InputState`] when the user changes the text or chooses a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InputEvent {
     Change,
@@ -92,6 +97,7 @@ pub struct InputState {
     selecting: bool,
     last_bounds: Option<Bounds<Pixels>>,
     last_line: Option<ShapedLine>,
+    paths: Vec<PathBuf>,
 }
 
 /// A one-line text field. Without [`Input::state`] it keeps its own text, keyed by its id,
@@ -187,15 +193,19 @@ impl RenderOnce for Input {
             .when(self.bare, strip)
             .when_some(take_joint(cx), |root, joint| joint.apply(root));
         refine_style(&mut root, &self.style);
+        let file = self.input_type == InputType::File;
         let root = root
-            .child(Line::new(state.clone(), self.placeholder))
+            .when(file, |root| root.child(file_picker(state.read(cx).paths())))
+            .when(!file, |root| {
+                root.child(Line::new(state.clone(), self.placeholder))
+            })
             .when_some(colors.ring.filter(|_| !self.bare), |root, ring| {
                 root.child(invalid_ring(ring, theme.radius_lg))
             });
-        if self.disabled {
-            root
-        } else {
-            interactive(root, &state, cx)
+        match (self.disabled, file) {
+            (true, _) => root,
+            (false, true) => picks_a_file(root, &state),
+            (false, false) => interactive(root, &state, cx),
         }
     }
 }
@@ -232,6 +242,7 @@ impl Input {
             .rounded(theme.radius_lg)
             .text_size(theme.text_sm)
             .line_height(px(20.))
+            .text_left()
             .text_color(theme.foreground)
             .when(self.disabled, |root| root.opacity(0.5).cursor_default())
     }
@@ -241,6 +252,54 @@ impl Input {
 /// corners.
 pub(crate) fn strip(root: Stateful<Div>) -> Stateful<Div> {
     root.border_0().bg(transparent_black()).rounded(px(0.))
+}
+
+/// The "Choose File" button, in medium text on a 24px line, 4px before the name of the chosen
+/// file.
+fn file_picker(paths: &[PathBuf]) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap_1()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .h(px(24.))
+                .font_weight(FontWeight::MEDIUM)
+                .child("Choose File"),
+        )
+        .child(file_label(paths))
+}
+
+/// The name of the chosen file, or "No file chosen".
+fn file_label(paths: &[PathBuf]) -> SharedString {
+    paths
+        .first()
+        .and_then(|path| path.file_name())
+        .map(|name| SharedString::from(name.to_string_lossy().into_owned()))
+        .unwrap_or_else(|| SharedString::from("No file chosen"))
+}
+
+/// A click opens the file dialog of the system and keeps the chosen file in the state.
+fn picks_a_file(root: Stateful<Div>, state: &Entity<InputState>) -> Stateful<Div> {
+    let state = state.clone();
+    root.cursor_pointer().on_click(move |_, window, cx| {
+        let chosen = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        let state = state.clone();
+        window
+            .spawn(cx, async move |cx| {
+                if let Ok(Ok(Some(paths))) = chosen.await {
+                    state.update(cx, |state, cx| state.choose(paths, cx)).ok();
+                }
+            })
+            .detach();
+    })
 }
 
 /// Focus, mouse and keyboard handling of an enabled input.
@@ -333,6 +392,7 @@ impl InputState {
             selecting: false,
             last_bounds: None,
             last_line: None,
+            paths: Vec::new(),
         }
     }
 
@@ -344,6 +404,18 @@ impl InputState {
     /// Replaces the text and puts the caret at its end. Does not emit [`InputEvent::Change`].
     pub fn set_text(&mut self, text: impl Into<SharedString>, cx: &mut Context<Self>) {
         self.buffer.set_text(&text.into());
+        cx.notify();
+    }
+
+    /// The file chosen in an input of [`InputType::File`], or none.
+    pub fn paths(&self) -> &[PathBuf] {
+        &self.paths
+    }
+
+    /// Keeps the files chosen in the file dialog and emits [`InputEvent::Change`].
+    fn choose(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
+        self.paths = paths;
+        cx.emit(InputEvent::Change);
         cx.notify();
     }
 
@@ -585,6 +657,13 @@ mod tests {
         assert!(input.disabled);
         assert!(input.invalid);
         assert!(input.style.max_size.width.is_some());
+    }
+
+    #[test]
+    fn file_label_names_the_chosen_file() {
+        assert_eq!(file_label(&[]), SharedString::from("No file chosen"));
+        let chosen = [PathBuf::from("/photos/avatar.png")];
+        assert_eq!(file_label(&chosen), SharedString::from("avatar.png"));
     }
 
     #[test]

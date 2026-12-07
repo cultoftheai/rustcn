@@ -30,7 +30,7 @@ pub fn input_otp_form(cx: &App) -> impl IntoElement {
         )]);
     let theme = cx.theme();
     markup! {
-        <Card w={px(448.)}>
+        <Card w={px(346.)}>
             <CardHeader>
                 <CardTitle>"Verify your login"</CardTitle>
                 <CardDescription>{description}</CardDescription>

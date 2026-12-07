@@ -4,7 +4,7 @@ description: A message field with attachments and a send button.
 group: ai-elements
 ---
 
-<ComponentPreview name="prompt_input_demo" />
+<ComponentPreview name="prompt_input_demo" compact />
 
 Prompt Input is the field the person types into to message the agent. It is an `InputGroup` with a textarea, an attach button, two `DropdownMenu` menus for the model and the effort, and a send button. Attached files show as `Attachment` chips above the text.
 

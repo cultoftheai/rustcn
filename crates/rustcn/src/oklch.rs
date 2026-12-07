@@ -1,5 +1,5 @@
-//! The OKLCH color math of the bubble variants: CSS relative colors
-//! (`oklch(from color l c h)`) and `color-mix(in oklch, ...)`.
+//! OKLCH color math: CSS relative colors (`oklch(from color l c h)`) and
+//! `color-mix(in oklch, ...)`, shared by the bubble variants and the shimmer.
 
 use gpui::{Hsla, Rgba};
 
@@ -17,7 +17,7 @@ struct Oklch {
 
 /// `oklch(from color lightness calc(c * chroma_scale) h)`: the color with a new OKLCH
 /// lightness and its chroma scaled. Keeps the alpha.
-pub(super) fn tint(color: Hsla, lightness: f32, chroma_scale: f32) -> Hsla {
+pub(crate) fn tint(color: Hsla, lightness: f32, chroma_scale: f32) -> Hsla {
     let source = Oklch::from_hsla(color);
     let chroma = if source.is_gray() {
         0.
@@ -32,8 +32,13 @@ pub(super) fn tint(color: Hsla, lightness: f32, chroma_scale: f32) -> Hsla {
     .to_hsla()
 }
 
+/// The OKLCH lightness of a color, from 0 to 1.
+pub(crate) fn lightness(color: Hsla) -> f32 {
+    Oklch::from_hsla(color).l
+}
+
 /// `color-mix(in oklch, from, to amount)`: `amount` (0 to 1) of `to` mixed into `from`.
-pub(super) fn mix(from: Hsla, to: Hsla, amount: f32) -> Hsla {
+pub(crate) fn mix(from: Hsla, to: Hsla, amount: f32) -> Hsla {
     let (from, to) = (Oklch::from_hsla(from), Oklch::from_hsla(to));
     let (from_hue, to_hue) = interpolation_hues(from, to);
     Oklch {
@@ -185,6 +190,13 @@ mod tests {
         assert_gray(mix(light_secondary, light_foreground, 0.05), 0.898);
         assert_gray(mix(dark_secondary, dark_foreground, 0.05), 0.184);
         assert_gray(mix(light_secondary, light_foreground, 0.), 0.961);
+    }
+
+    #[test]
+    fn lightness_is_the_oklch_lightness() {
+        assert!((lightness(gray(0.)) - 0.).abs() < 1e-3);
+        assert!((lightness(gray(1.)) - 1.).abs() < 1e-3);
+        assert!((lightness(tint(gray(0.5), 0.7, 1.)) - 0.7).abs() < 1e-3);
     }
 
     #[test]

@@ -3,7 +3,7 @@ title: Sidebar
 description: A composable, themeable and customizable sidebar component.
 ---
 
-<ComponentPreview name="sidebar_demo" />
+<ComponentPreview name="sidebar_demo" height="400" padding="0" />
 
 A sidebar that collapses to icons.
 

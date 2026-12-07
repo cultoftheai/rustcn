@@ -4,7 +4,7 @@ description: Displays a failed tool call and its stack frames.
 group: ai-elements
 ---
 
-<ComponentPreview name="stack_trace_demo" />
+<ComponentPreview name="stack_trace_demo" compact />
 
 Stack Trace is a line for a tool call that failed. The error is the title, like "Failed: TypeError". Open it for the stack frames, which can link to the file and line.
 
@@ -69,7 +69,7 @@ The title truncates, so repeat the full error at the top of the content. Frames 
 
 Turn your own frames into lines with an `on_click` that opens the file at the line. Fold the framework frames into a collapsible line of their own, so the frames you can fix come first.
 
-<ComponentPreview name="stack_trace_frames" />
+<ComponentPreview name="stack_trace_frames" compact />
 
 ## API Reference
 

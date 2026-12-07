@@ -11,7 +11,7 @@ use rustcn::{
     AttachmentSize, IconName,
 };
 
-use crate::support::{Log, measure, open_window};
+use crate::support::{Log, measure, open_window, rerender};
 
 /// Opens a 200px wide card with a titled attachment and one action. The action logs to
 /// `actions`; the attachment logs to `cards` when `clickable`.
@@ -237,18 +237,32 @@ fn laid_out_title(
     title: &'static str,
     attachment: impl Fn() -> Attachment + 'static,
 ) -> String {
+    laid_out_title_in(cx, title, px(384.), attachment)
+}
+
+/// Renders `attachment` with `title` at the start of a `width` wide column and returns the title
+/// as laid out after the frames that measure it.
+fn laid_out_title_in(
+    cx: &mut TestAppContext,
+    title: &'static str,
+    width: Pixels,
+    attachment: impl Fn() -> Attachment + 'static,
+) -> String {
     let layout: Rc<RefCell<Option<TextLayout>>> = Rc::default();
     let slot = layout.clone();
-    open_window(cx, move |_, _| {
+    let cx = open_window(cx, move |_, _| {
         let text = StyledText::new(title);
         slot.borrow_mut().replace(text.layout().clone());
         div()
-            .w(px(384.))
+            .w(width)
             .flex()
             .flex_col()
+            .items_start()
             .child(attachment().title(text).description("PDF"))
             .into_any_element()
     });
+    rerender(cx);
+    rerender(cx);
     let text = layout.borrow().as_ref().map(TextLayout::text);
     text.unwrap_or_default()
 }
@@ -272,4 +286,24 @@ fn long_title_is_cut_with_an_ellipsis(cx: &mut TestAppContext) {
     });
     assert!(title.ends_with('…'), "{title}");
     assert!(title.len() < "office-reference.jpg".len(), "{title}");
+}
+
+#[gpui::test]
+fn attachment_without_width_fits_its_title(cx: &mut TestAppContext) {
+    let title = laid_out_title_in(cx, "sales-dashboard.pdf", px(384.), || {
+        Attachment::new()
+            .media(AttachmentMedia::Icon(IconName::FileText))
+            .child(AttachmentAction::new().icon(IconName::Download))
+    });
+    assert_eq!(title, "sales-dashboard.pdf");
+}
+
+#[gpui::test]
+fn horizontal_title_is_cut_when_the_row_is_too_narrow(cx: &mut TestAppContext) {
+    let title = laid_out_title_in(cx, "quarterly-sales-dashboard-final.pdf", px(200.), || {
+        Attachment::new()
+            .w_full()
+            .media(AttachmentMedia::Icon(IconName::FileText))
+    });
+    assert!(title.ends_with('…'), "{title}");
 }

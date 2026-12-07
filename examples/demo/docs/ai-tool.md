@@ -4,7 +4,7 @@ description: Displays a tool call the agent makes, from input to output.
 group: ai-elements
 ---
 
-<ComponentPreview name="tool_demo" />
+<ComponentPreview name="tool_demo" compact />
 
 Tool is a tool call the agent makes, such as running a command or reading a file. The line follows the call from input to output, including errors and calls that wait for approval.
 
@@ -49,7 +49,7 @@ markup! {
 
 Trace does not read tool calls. Map the state of each call to a `status` and a title.
 
-<ComponentPreview name="tool_states" />
+<ComponentPreview name="tool_states" compact />
 
 | Tool call state | `status` | Title |
 |---|---|---|
@@ -141,7 +141,7 @@ markup! {
 
 For long output, give the `TraceLine` an `on_click` that opens a `Sheet`, and show the output in the sheet.
 
-<ComponentPreview name="tool_sheet" />
+<ComponentPreview name="tool_sheet" compact />
 
 See the Sheet section of the Trace page.
 
@@ -149,7 +149,7 @@ See the Sheet section of the Trace page.
 
 A pending approval is a question for the person, not a step the agent took, so it sits outside `Trace` as an `Item`. Once the person answers, the tool goes back to being a line. See Confirmation.
 
-<ComponentPreview name="tool_approval" />
+<ComponentPreview name="tool_approval" compact />
 
 ```rust
 markup! {

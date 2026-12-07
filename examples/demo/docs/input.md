@@ -45,6 +45,12 @@ Use the `invalid` attribute to mark the input as invalid. To show the label of a
 
 <ComponentPreview name="input_invalid" />
 
+## File
+
+Use `input_type={InputType::File}` to create a file input. A click opens the file dialog of the system, and `InputState::paths` returns the chosen file.
+
+<ComponentPreview name="input_file" />
+
 ## Inline
 
 Place an `Input` and a `Button` in a row to create a search input with a button.
@@ -55,7 +61,7 @@ Place an `Input` and a `Button` in a row to create a search input with a button.
 
 Use a row of equal columns to place multiple inputs side by side.
 
-<ComponentPreview name="input_grid" />
+<ComponentPreview name="input_grid" padding="24" />
 
 ## Required
 
@@ -89,15 +95,16 @@ A full form example with multiple inputs, a select, and a button.
 
 ## API Reference
 
-Without `state`, the input keeps its own text. Pass an `Entity<InputState>` created with `cx.new(InputState::new)` to read the text with `text()`, change it with `set_text` and listen to `InputEvent::Change`.
+Without `state`, the input keeps its own text. Pass an `Entity<InputState>` created with `cx.new(InputState::new)` to read the text with `text()`, change it with `set_text` and listen to `InputEvent::Change`. A file input emits `InputEvent::Change` when the user chooses a file.
 
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `Input::id` | `impl Into<ElementId>` | call site |
 | `Input::state` | `&Entity<InputState>` | its own state |
 | `Input::placeholder` | `impl Into<SharedString>` | empty |
-| `Input::input_type` | `InputType::Text \| Password` | `Text` |
+| `Input::input_type` | `InputType::Text \| Password \| File` | `Text` |
 | `Input::disabled` | `bool` | `false` |
 | `Input::invalid` | `bool` | `false` |
 | `InputState::text` | returns `SharedString` | - |
 | `InputState::set_text` | `impl Into<SharedString>` | - |
+| `InputState::paths` | returns `&[PathBuf]` | - |

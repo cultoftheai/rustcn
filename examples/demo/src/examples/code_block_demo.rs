@@ -46,7 +46,7 @@ impl Render for CodeBlockDemo {
                                     cx.notify();
                                 })}
                             >
-                                {Icon::new(IconName::WrapText)}
+                                {Icon::new(IconName::WrapText).size_3()}
                             </Button>
                             <Button
                                 variant={ButtonVariant::Ghost}
@@ -54,7 +54,7 @@ impl Render for CodeBlockDemo {
                                 text_color={muted}
                                 on_click={|_, _, cx| download(CODE, "route.ts", cx)}
                             >
-                                {Icon::new(IconName::Download)}
+                                {Icon::new(IconName::Download).size_3()}
                             </Button>
                             <CodeBlockCopyButton value={CODE} />
                         </CodeBlockActions>

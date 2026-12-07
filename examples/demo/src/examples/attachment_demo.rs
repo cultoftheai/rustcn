@@ -38,7 +38,7 @@ pub fn attachment_demo() -> impl IntoElement {
                 state={AttachmentState::Uploading}
                 w_full
                 media={AttachmentMedia::Spinner}
-                title="sales-dashboard.pdf"
+                title={Shimmer::new("sales-dashboard.pdf")}
                 description="Uploading · 64%"
             >
                 <AttachmentAction icon={IconName::X} />

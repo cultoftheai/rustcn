@@ -94,6 +94,16 @@ fn open_item_is_taller_than_closed_item(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn closed_item_is_42px_high(cx: &mut TestAppContext) {
+    let size = measure(cx, || {
+        Accordion::new()
+            .child(AccordionItem::new().value("a").trigger("A"))
+            .into_any_element()
+    });
+    assert_eq!(size.height, px(42.));
+}
+
+#[gpui::test]
 fn items_are_separated_by_one_pixel_border(cx: &mut TestAppContext) {
     let one = measure(cx, || {
         Accordion::new()

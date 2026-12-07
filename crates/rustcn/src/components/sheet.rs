@@ -7,7 +7,7 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, Div, ElementId, Empty, FocusHandle, FontWeight, MouseButton, Pixels, Size,
-    StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
+    StyleRefinement, Window, anchored, black, div, point, prelude::*, px,
 };
 
 use crate::components::alert_dialog::lifecycle::{
@@ -15,6 +15,7 @@ use crate::components::alert_dialog::lifecycle::{
 };
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::icon::{Icon, IconName};
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 gpui::actions!(sheet, [Close]);
@@ -169,7 +170,7 @@ impl RenderOnce for Sheet {
         if in_place {
             return overlay.into_any_element();
         }
-        deferred(overlay).with_priority(1).into_any_element()
+        top_layer(overlay).with_priority(1).into_any_element()
     }
 }
 

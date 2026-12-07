@@ -4,10 +4,11 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, BoxShadow, Div, ElementId, Empty, FocusHandle, FontWeight, Pixels, Size,
-    StyleRefinement, Window, anchored, black, deferred, div, point, prelude::*, px,
+    StyleRefinement, Window, anchored, black, div, point, prelude::*, px,
 };
 
 use crate::components::button::{Button, ButtonVariant};
+use crate::overlay::top_layer;
 use crate::theme::{ActiveTheme, Theme};
 
 pub(crate) mod lifecycle;
@@ -145,7 +146,7 @@ impl RenderOnce for AlertDialog {
         let id = self.id.clone();
         let panel = self.panel(interactive, &handle, viewport.width, cx.theme());
         let backdrop = fade(&id, backdrop(viewport, interactive).child(panel), phase);
-        deferred(anchored().position(point(px(0.), px(0.))).child(backdrop))
+        top_layer(anchored().position(point(px(0.), px(0.))).child(backdrop))
             .with_priority(1)
             .into_any_element()
     }

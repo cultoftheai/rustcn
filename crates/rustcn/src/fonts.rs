@@ -12,7 +12,8 @@ pub(crate) const FONT_MONO: &str = "Geist Mono";
 
 /// The font files: the weights of Geist that the nova style uses, Geist Italic, and Geist Mono
 /// in regular and semibold.
-const FONTS: [&[u8]; 8] = [
+const FONTS: [&[u8]; 9] = [
+    include_bytes!("../assets/fonts/Geist-Light.ttf"),
     include_bytes!("../assets/fonts/Geist-Regular.ttf"),
     include_bytes!("../assets/fonts/Geist-Medium.ttf"),
     include_bytes!("../assets/fonts/Geist-SemiBold.ttf"),
@@ -65,6 +66,7 @@ mod tests {
             })
             .collect();
         let expected = [
+            (FONT_SANS, 300, false),
             (FONT_SANS, 400, false),
             (FONT_SANS, 500, false),
             (FONT_SANS, 600, false),

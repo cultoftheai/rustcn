@@ -1,9 +1,9 @@
 //! Window tests of `Alert`.
 
-use gpui::{TestAppContext, div, prelude::*, px};
+use gpui::{TestAppContext, div, prelude::*, px, red};
 use rustcn::{Alert, Button, Icon, IconName};
 
-use crate::support::{Log, click, open_window, target};
+use crate::support::{Log, click, measure, open_window, target};
 
 #[gpui::test]
 fn alert_action_button_receives_clicks(cx: &mut TestAppContext) {
@@ -41,4 +41,16 @@ fn alert_icon_sits_left_of_title(cx: &mut TestAppContext) {
     let icon = cx.debug_bounds("icon").expect("icon was not rendered");
     let title = cx.debug_bounds("title").expect("title was not rendered");
     assert_eq!(title.origin.x, icon.origin.x + icon.size.width + px(8.));
+}
+
+#[gpui::test]
+fn text_color_keeps_alert_text_size(cx: &mut TestAppContext) {
+    let plain = measure(cx, || Alert::new().title("Heads up!").into_any_element());
+    let colored = measure(cx, || {
+        Alert::new()
+            .text_color(red())
+            .title("Heads up!")
+            .into_any_element()
+    });
+    assert_eq!(colored, plain);
 }

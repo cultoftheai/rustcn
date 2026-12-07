@@ -3,7 +3,7 @@ title: Input Group
 description: Add addons, buttons, and helper content to inputs.
 ---
 
-<ComponentPreview name="input_group_demo" />
+<ComponentPreview name="input_group_demo" height="416" />
 
 ## Usage
 
@@ -34,31 +34,35 @@ InputGroup::new()
 
 ## Align
 
-Use the `align` attribute on `InputGroupAddon` to position the addon relative to the input. The group places each addon by its `align`, wherever you add it.
+Use the `align` attribute on `InputGroupAddon` to position the addon relative to the input.
+
+<Callout>
+  The group places each addon by its `align`, wherever you add it, so the focus moves through the addons and the input in the order they are shown.
+</Callout>
 
 Use `align={InputGroupAddonAlign::InlineStart}` to position the addon at the start of the input. This is the default.
 
-<ComponentPreview name="input_group_inline_start" />
+<ComponentPreview name="input_group_inline_start" height="192" />
 
 Use `align={InputGroupAddonAlign::InlineEnd}` to position the addon at the end of the input.
 
-<ComponentPreview name="input_group_inline_end" />
+<ComponentPreview name="input_group_inline_end" height="192" />
 
 Use `align={InputGroupAddonAlign::BlockStart}` to position the addon above the input.
 
-<ComponentPreview name="input_group_block_start" />
+<ComponentPreview name="input_group_block_start" height="384" />
 
 Use `align={InputGroupAddonAlign::BlockEnd}` to position the addon below the input.
 
-<ComponentPreview name="input_group_block_end" />
+<ComponentPreview name="input_group_block_end" height="416" />
 
 ## Icon
 
-<ComponentPreview name="input_group_icon" />
+<ComponentPreview name="input_group_icon" height="320" />
 
 ## Text
 
-<ComponentPreview name="input_group_text" />
+<ComponentPreview name="input_group_text" height="320" />
 
 ## Button
 
@@ -66,19 +70,19 @@ Use `align={InputGroupAddonAlign::BlockEnd}` to position the addon below the inp
 
 ## Kbd
 
-<ComponentPreview name="input_group_kbd" />
+<ComponentPreview name="input_group_kbd" height="160" />
 
 ## Dropdown
 
-<ComponentPreview name="input_group_dropdown" />
+<ComponentPreview name="input_group_dropdown" height="224" />
 
 ## Spinner
 
-<ComponentPreview name="input_group_spinner" />
+<ComponentPreview name="input_group_spinner" height="320" />
 
 ## Textarea
 
-<ComponentPreview name="input_group_textarea" />
+<ComponentPreview name="input_group_textarea" height="384" />
 
 ## API Reference
 

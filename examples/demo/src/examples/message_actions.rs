@@ -31,7 +31,7 @@ pub fn message_actions(cx: &App) -> impl IntoElement {
                         "Failed to send"
                     </div>
                     <Button variant={ButtonVariant::Ghost} size={ButtonSize::IconExtraSmall}>
-                        {Icon::new(IconName::RefreshCcw)}
+                        {Icon::new(IconName::RefreshCcw).size_3()}
                     </Button>
                 </div>
             >

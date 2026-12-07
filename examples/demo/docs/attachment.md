@@ -3,7 +3,7 @@ title: Attachment
 description: Displays a file or image attachment with media, metadata, upload state, and actions.
 ---
 
-<ComponentPreview name="attachment_demo" />
+<ComponentPreview name="attachment_demo" compact theme="blue" />
 
 The `Attachment` component displays a file or image attachment, its media, name, and metadata, with optional actions and upload state. Use it for files and images in chat composers, message threads, and upload lists.
 
@@ -43,37 +43,60 @@ AttachmentGroup::new().child(
 
 ## Features
 
-Icon and image media through `AttachmentMedia`. Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling. Three sizes and horizontal or vertical orientation. A full-card `on_click` while the actions stay independently clickable. A scrollable `AttachmentGroup`. Custom styling through the style attributes of `Attachment`.
+- Icon and image media through `AttachmentMedia`
+- Upload states `Idle`, `Uploading`, `Processing`, `Error` and `Done` with built-in styling, and a `Shimmer` title while in progress
+- Three sizes and horizontal or vertical orientation
+- A full-card `on_click` while the actions stay independently clickable
+- A scrollable `AttachmentGroup`
+- Custom styling through the style attributes of `Attachment`
 
 ## Image
 
 Set `media={AttachmentMedia::Image(...)}` to show an image. Use `orientation={AttachmentOrientation::Vertical}` to stack the media above the content.
 
-<ComponentPreview name="attachment_image" />
+<ComponentPreview name="attachment_image" compact theme="blue" />
 
 ## States
 
-Set `state` to reflect the upload lifecycle. `Uploading` and `Processing` dim an image, and `Error` switches to a destructive treatment.
+Set `state` to reflect the upload lifecycle. `Uploading` and `Processing` dim an image, and a `Shimmer` as their title shimmers it. `Error` switches to a destructive treatment.
 
-<ComponentPreview name="attachment_states" />
+<ComponentPreview name="attachment_states" compact theme="blue" />
 
 ## Sizes
 
 Use `size` to switch between `AttachmentSize::Default`, `Small`, and `ExtraSmall`.
 
-<ComponentPreview name="attachment_sizes" />
+<ComponentPreview name="attachment_sizes" compact theme="blue" />
 
 ## Group
 
 Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollable row.
 
-<ComponentPreview name="attachment_group" />
+<ComponentPreview name="attachment_group" compact theme="blue" />
 
 ## Trigger
 
 Set `on_click` to make the whole card open a dialog. The actions stay clickable: a click on an action does not reach `on_click`.
 
-<ComponentPreview name="attachment_trigger" />
+<ComponentPreview name="attachment_trigger" compact theme="blue" />
+
+```rust
+markup! {
+    <div>
+        <Attachment
+            media={AttachmentMedia::Icon(IconName::FileSearch)}
+            title="research-summary.pdf"
+            on_click={cx.listener(|this, _, _, cx| {
+                this.open = true;
+                cx.notify();
+            })}
+        >
+            <AttachmentAction icon={IconName::X} />
+        </Attachment>
+        <Dialog open={self.open} on_close={on_close} />
+    </div>
+}
+```
 
 ## API Reference
 

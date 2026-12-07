@@ -4,12 +4,13 @@ use std::{panic::Location, rc::Rc};
 
 use gpui::{
     AnyElement, App, BoxShadow, Div, ElementId, Entity, FocusHandle, FontWeight, Hsla, MouseButton,
-    Pixels, SharedString, Size, Stateful, StyleRefinement, Window, anchored, black, deferred, div,
-    point, prelude::*, px, transparent_black,
+    Pixels, SharedString, Size, Stateful, StyleRefinement, Window, anchored, black, div, point,
+    prelude::*, px, transparent_black,
 };
 
 use crate::{
     icon::{Icon, IconName},
+    overlay::top_layer,
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
@@ -474,11 +475,9 @@ fn chevron(theme: &Theme) -> Div {
 
 /// Places the list below the trigger, kept inside the window.
 fn list_placement(list: impl IntoElement) -> Div {
-    div()
-        .absolute()
-        .top_full()
-        .left_0()
-        .child(deferred(anchored().snap_to_window_with_margin(px(5.)).child(list)).with_priority(2))
+    div().absolute().top_full().left_0().child(
+        top_layer(anchored().snap_to_window_with_margin(px(5.)).child(list)).with_priority(2),
+    )
 }
 
 /// A transparent layer over the window, below the list: a mouse down on it closes the list.
@@ -494,7 +493,7 @@ fn outside_click_catcher(state: &Entity<PopupState>, viewport: Size<Pixels>) -> 
         .occlude()
         .on_mouse_down(MouseButton::Left, close(state.clone()))
         .on_mouse_down(MouseButton::Right, close(state.clone()));
-    deferred(anchored().position(point(px(0.), px(0.))).child(layer))
+    top_layer(anchored().position(point(px(0.), px(0.))).child(layer))
         .with_priority(1)
         .into_any_element()
 }

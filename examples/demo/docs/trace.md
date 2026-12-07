@@ -3,7 +3,7 @@ title: Trace
 description: The building block for reasoning, tool calls, sources and more.
 ---
 
-<ComponentPreview name="trace_demo" />
+<ComponentPreview name="trace_demo" compact />
 
 `Trace` is a list of lines. Each line has an icon, a title, and an optional description and status. A line can expand to show more detail, link to a page, or open a dialog or sheet.
 
@@ -115,13 +115,13 @@ One row for reasoning, tool calls, sources, plans and tasks. Rows expand, or ope
 
 Use a `TraceLine` on its own for a step with no detail to show. It reads as plain text.
 
-<ComponentPreview name="trace_static" />
+<ComponentPreview name="trace_static" compact />
 
 ## Status
 
 Set `status` on `TraceLine` when a step is running, has failed or hasn't started yet.
 
-<ComponentPreview name="trace_status" />
+<ComponentPreview name="trace_status" compact />
 
 | Status | Use for |
 | --- | --- |
@@ -134,19 +134,19 @@ Set `status` on `TraceLine` when a step is running, has failed or hasn't started
 
 Put secondary text such as a diff stat, a duration or a count in a `TraceDescription` after the `TraceTitle`. It does not truncate.
 
-<ComponentPreview name="trace_description" />
+<ComponentPreview name="trace_description" compact />
 
 ## Collapsible
 
 Wrap the line in a `TraceCollapsible` to show more detail when it expands. Put the `TraceLine` inside `TraceCollapsibleTrigger` and the detail in `TraceCollapsibleContent`.
 
-<ComponentPreview name="trace_collapsible" />
+<ComponentPreview name="trace_collapsible" compact />
 
 ## Open State
 
 Rows start closed. Keep `open` in your view: start it at `true` to start open, and update it in `on_open_change`.
 
-<ComponentPreview name="trace_open" />
+<ComponentPreview name="trace_open" compact />
 
 To open a row while it streams and let the reader's click win, keep an `Option<bool>` and pass `open.unwrap_or(running)`.
 
@@ -177,7 +177,7 @@ markup! {
 
 Give the `TraceLine` an `on_click` that opens the page. For a page in the browser, use an arrow-up-right icon.
 
-<ComponentPreview name="trace_link" />
+<ComponentPreview name="trace_link" compact />
 
 ```rust
 markup! {
@@ -192,7 +192,7 @@ markup! {
 
 Give the `TraceLine` an `on_click` that opens the dialog. The dialog owns Escape and closing.
 
-<ComponentPreview name="trace_dialog" />
+<ComponentPreview name="trace_dialog" compact />
 
 ```rust
 markup! {
@@ -213,49 +213,49 @@ markup! {
 
 The same shape as the dialog. `Drawer` works the same way.
 
-<ComponentPreview name="trace_sheet" />
+<ComponentPreview name="trace_sheet" compact />
 
 ## Group
 
 Put rows that sit next to each other in a `Trace`. Each row keeps its own width.
 
-<ComponentPreview name="trace_group" />
+<ComponentPreview name="trace_group" compact />
 
 ## Sources
 
 A collapsible row whose detail is a `Trace` of link rows.
 
-<ComponentPreview name="trace_sources" />
+<ComponentPreview name="trace_sources" compact />
 
 ## Chain of Thought
 
 A chain of thought is a collapsible row with step rows inside. Set the parent's status and title from its children.
 
-<ComponentPreview name="trace_steps" />
+<ComponentPreview name="trace_steps" compact />
 
 ## Commit
 
 A commit is a collapsible row with a line for each changed file. Say what changed in the title, Added, Edited or Deleted, and put the line counts in the description. Each file opens its diff in a sheet.
 
-<ComponentPreview name="trace_commit" />
+<ComponentPreview name="trace_commit" compact />
 
 ## Whole Turn
 
 Three levels: the turn, a summary, and the rows. Text between steps sits between two `Trace` lists.
 
-<ComponentPreview name="trace_turn" />
+<ComponentPreview name="trace_turn" compact />
 
 ## Reasoning
 
 Show the reasoning of a reply. The row is a `TraceLine` until the first text arrives. See Open State.
 
-<ComponentPreview name="trace_thinking" />
+<ComponentPreview name="trace_thinking" compact />
 
 ## Tool
 
 Show the tool calls of a reply, from running to done or failed.
 
-<ComponentPreview name="trace_tool_calls" />
+<ComponentPreview name="trace_tool_calls" compact />
 
 ## API Reference
 

@@ -18,6 +18,7 @@ use crate::{
     theme::{ActiveTheme, Theme, ThemeMode},
 };
 
+mod enter;
 mod scope;
 mod state;
 
@@ -72,6 +73,7 @@ pub struct QuestionnaireItem {
     title: Option<AnyElement>,
     description: Option<AnyElement>,
     invalid: bool,
+    animated: bool,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -351,6 +353,13 @@ impl QuestionnaireItem {
         self.invalid = invalid;
         self
     }
+
+    /// Fades the item in and slides it up 8px over 300ms each time it becomes active, like
+    /// `animate-in fade-in-0 slide-in-from-bottom-2 duration-300`.
+    pub fn animated(mut self, animated: bool) -> Self {
+        self.animated = animated;
+        self
+    }
 }
 
 impl QuestionnaireChoices {
@@ -487,14 +496,20 @@ impl RenderOnce for QuestionnaireItem {
         let theme = cx.theme();
         let mut item = div().flex().flex_col().gap_4().min_w_0();
         item.style().refine(&self.style);
+        let id = ElementId::Name(self.name.clone());
         let scope = scope.with_item(self.name);
-        item.children(header(self.title, self.description, theme))
+        let item = item
+            .children(header(self.title, self.description, theme))
             .children(
                 self.children
                     .into_iter()
                     .map(|child| Scoped::new(scope.clone(), child)),
-            )
-            .into_any_element()
+            );
+        if self.animated {
+            enter::enter(item, id).into_any_element()
+        } else {
+            item.into_any_element()
+        }
     }
 }
 
@@ -1053,11 +1068,13 @@ mod tests {
             .title("Title")
             .description("Description")
             .invalid(true)
+            .animated(true)
             .child("choices");
         assert_eq!(item.name, SharedString::from("task"));
         assert!(item.title.is_some());
         assert!(item.description.is_some());
         assert!(item.invalid);
+        assert!(item.animated);
         assert_eq!(item.children.len(), 1);
 
         assert_eq!(QuestionnaireChoices::new().child("a").children.len(), 1);
@@ -1101,6 +1118,7 @@ mod tests {
         assert!(item.title.is_none());
         assert!(item.description.is_none());
         assert!(!item.invalid);
+        assert!(!item.animated);
         let choice = QuestionnaireChoice::new();
         assert!(choice.value.is_empty());
         assert!(choice.description.is_none());

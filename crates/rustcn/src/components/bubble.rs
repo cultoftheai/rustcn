@@ -1,8 +1,6 @@
 //! shadcn `<Bubble>` and its parts: framed conversational content with optional reactions,
 //! grouped in a `<BubbleGroup>`.
 
-mod oklch;
-
 use std::panic::Location;
 
 use gpui::{
@@ -10,9 +8,10 @@ use gpui::{
     StyleRefinement, Window, div, point, prelude::*, px, relative, transparent_black,
 };
 
-use crate::theme::{ActiveTheme, Theme, ThemeMode};
-
-use oklch::{mix, tint};
+use crate::{
+    oklch::{mix, tint},
+    theme::{ActiveTheme, Theme, ThemeMode},
+};
 
 /// Visual style of a [`Bubble`]: the colors of its content.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
