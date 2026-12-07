@@ -557,7 +557,7 @@ impl CodeBlockContent {
             (self.start_line, gutter_width(last_number, digit_width))
         });
         let wrap_width = self.wrap.then(|| WrapWidth::of(&self.id, window, cx));
-        let column = code_column(wrap_width.as_ref().and_then(WrapWidth::get));
+        let measured_width = wrap_width.as_ref().and_then(WrapWidth::get);
         let content = content_box(metrics, theme);
         let mut content = match wrap_width {
             Some(wrap_width) => wrap_width.track(content),
@@ -567,12 +567,13 @@ impl CodeBlockContent {
         .overflow_scroll();
         content.style().refine(&self.style);
         let wrap = self.wrap;
-        content.child(
-            column.children(lines.into_iter().enumerate().map(|(index, line)| {
+        let column = code_column(measured_width).children(lines.into_iter().enumerate().map(
+            |(index, line)| {
                 let number = numbers.map(|(start, gutter)| (start + index, gutter));
                 line.render(number, wrap, metrics, theme)
-            })),
-        )
+            },
+        ));
+        content.child(hide_measured_width(column, measured_width))
     }
 }
 
@@ -801,6 +802,19 @@ fn code_column(wrap_width: Option<Pixels>) -> Div {
     match wrap_width {
         Some(width) => column.w(width),
         None => column.min_w(relative(1.)).whitespace_nowrap(),
+    }
+}
+
+/// Keeps a column laid out at its measured width out of the intrinsic width of the
+/// ancestors: it sits in a box that is 0px wide when GPUI sizes the ancestors and fills the
+/// content afterwards. Without the box the measured width becomes the min-content width of
+/// every ancestor, and GPUI then measures a wrapping text next to the block, such as the
+/// reply under a `Trace`, about one character wide: the message comes out thousands of
+/// pixels high.
+fn hide_measured_width(column: Div, measured_width: Option<Pixels>) -> Div {
+    match measured_width {
+        Some(_) => div().flex_none().w_0().min_w(relative(1.)).child(column),
+        None => column,
     }
 }
 
